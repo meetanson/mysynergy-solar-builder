@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import {
   CATEGORY_ICON,
@@ -84,6 +84,27 @@ export function CategoryTabs() {
   const { t } = useT();
   const reduce = useReducedMotion();
   const [active, setActive] = useState<Category>('panel');
+
+  // 捲動清單時，分頁跟著標示目前類別 / keep the highlighted tab in step with the list
+  useEffect(() => {
+    const onScroll = () => {
+      const line = window.innerHeight * 0.4;
+      let current: Category = CATEGORY_ORDER[0];
+      for (const cat of CATEGORY_ORDER) {
+        const el = document.getElementById(sectionId(cat));
+        if (el && el.getBoundingClientRect().top <= line) current = cat;
+      }
+      const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      setActive(atEnd ? CATEGORY_ORDER[CATEGORY_ORDER.length - 1] : current);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
   return (
     <nav aria-label={t('tabsLabel')} className="min-w-0">
       <div className="grid grid-cols-[1fr_1.55fr_1fr_1.25fr] gap-1 sm:grid-cols-4 rounded-xl bg-zinc-100 p-1">
@@ -96,7 +117,6 @@ export function CategoryTabs() {
               aria-label={t(`cat_${cat}` as DictKey)}
               aria-current={on ? 'true' : undefined}
               onClick={() => {
-                setActive(cat);
                 document.getElementById(sectionId(cat))?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
               }}
               className={`ui flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-center text-[11px] font-medium leading-tight xl:flex-row xl:gap-2 xl:px-2 lg:text-sm ${

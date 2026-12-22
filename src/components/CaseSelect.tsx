@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'framer-motion';
 import { CASE_TYPES, type CaseType } from '../config/components';
 import { useT } from '../i18n/LanguageContext';
 import { HouseArt } from './HouseArt';
@@ -26,7 +25,6 @@ function FactoryArt() {
 
 export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
   const { t } = useT();
-  const reduce = useReducedMotion();
   const cases: { id: CaseType; title: string; desc: string; Art: () => JSX.Element }[] = [
     { id: 'residential', title: t('residential'), desc: t('residentialDesc'), Art: HouseArt },
     { id: 'commercial', title: t('commercial'), desc: t('commercialDesc'), Art: FactoryArt },
@@ -39,14 +37,12 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
         {cases.map(({ id, title, desc, Art }, i) => {
           const [min, max] = CASE_TYPES[id].kwpRange;
           return (
-            <motion.button
+            <button
               key={id}
               type="button"
               onClick={() => onPick(id)}
-              initial={reduce ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: reduce ? 0 : 0.06 * i, duration: 0.2, ease: 'easeOut' }}
-              className="ui group flex min-h-11 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white text-left hover:-translate-y-0.5 hover:border-zinc-300 active:translate-y-0 active:bg-zinc-50"
+              style={{ animationDelay: `${0.06 * i}s` }}
+              className="rise-in ui group flex min-h-11 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white text-left hover:-translate-y-0.5 hover:border-zinc-300 active:translate-y-0 active:bg-zinc-50"
             >
               <div className="w-full border-b border-zinc-200/80 bg-zinc-50 px-6 py-4 sm:py-6">
                 <div className="h-28 sm:aspect-[16/9] sm:h-auto">
@@ -70,7 +66,7 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
                   </svg>
                 </span>
               </div>
-            </motion.button>
+            </button>
           );
         })}
       </div>

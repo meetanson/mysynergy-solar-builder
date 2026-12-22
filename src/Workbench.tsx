@@ -27,9 +27,9 @@ export default function Workbench({ caseType, summary, impact, qty, bill, dispat
   return (
     <LoadSim impact={impact}>
       <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:gap-12">
-        <div className="pt-4 lg:[@media(min-height:792px)]:sticky lg:top-16 lg:flex lg:h-[calc(100dvh-152px)] lg:min-h-[640px] lg:flex-col lg:gap-4 lg:self-start lg:pt-8">
+        <div className="pt-4 lg:sticky lg:top-16 lg:flex lg:h-[calc(100dvh-152px)] lg:flex-col lg:gap-4 lg:self-start lg:pt-8 short:!gap-3 short:!pt-4">
           <div className="lg:min-h-0 lg:flex-1">
-            <Stage ref={stageRef} caseType={caseType} summary={summary} impact={impact} />
+            <Stage ref={stageRef} caseType={caseType} summary={summary} impact={impact} bill={bill} onRecommend={applyRecommended} />
           </div>
           <div className="hidden lg:block">
             <CategoryTabs />

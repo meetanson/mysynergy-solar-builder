@@ -186,3 +186,10 @@
     transition: none;
   }
 }
+
+/* 換頁淡入用 CSS，動畫幀被限速時也不會空白 / CSS entrances, so content still appears when frames are throttled */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+.fade-in { animation: fade-in 0.2s ease-out backwards; }
+.rise-in { animation: rise-in 0.2s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) { .fade-in, .rise-in { animation: none; } }

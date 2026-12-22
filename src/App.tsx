@@ -174,19 +174,14 @@ export default function App() {
       {!leadDone ? (
         <LeadGate onDone={() => setLeadDone(true)} />
       ) : (
-      <AnimatePresence mode="wait">
-        {!caseType || !summary || !impact ? (
-          <motion.div key="choose" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+        !caseType || !summary || !impact ? (
+          <div key="choose" className="fade-in">
             <CaseSelect onPick={(c) => dispatch({ type: 'setCase', caseType: c })} />
-          </motion.div>
+          </div>
         ) : (
-          <motion.main
+          <main
             key={caseType}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="mx-auto max-w-workbench px-4 sm:px-6"
+            className="fade-in mx-auto max-w-workbench px-4 sm:px-6"
           >
             <Suspense fallback={<WorkbenchSkeleton />}>
               <Workbench
@@ -201,9 +196,8 @@ export default function App() {
                 backToCases={backToCases}
               />
             </Suspense>
-          </motion.main>
-        )}
-      </AnimatePresence>
+          </main>
+        )
       )}
 
       {leadDone && summary && impact && <CheckoutBar submitting={submitting} summary={summary} impact={impact} onSubmit={submit} onOpenImpact={() => setImpactOpen(true)} />}

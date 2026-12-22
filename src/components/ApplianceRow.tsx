@@ -135,7 +135,7 @@ export function ApplianceChips() {
   const { t, l } = useT();
   const { chips, counts, setCount } = useSim();
   return (
-    <ul className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap">
+    <ul className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap short:!flex-nowrap short:overflow-x-auto short:pb-1 short:[scrollbar-width:thin]">
       {chips.map((chip) => {
         const count = counts[chip.key] ?? 0;
         const on = count > 0;
@@ -143,8 +143,8 @@ export function ApplianceChips() {
         const kwLabel = fmtKw(chip.kw);
         const countable = chip.icon === 'aircon';
         return (
-          <li key={chip.key} className={`min-w-0 max-w-full ${countable ? 'col-span-2 lg:col-auto' : ''}`}>
-            <div className={`flex w-full max-w-full flex-wrap items-center rounded-full border lg:w-auto ${on ? 'border-amber-line bg-amber-soft' : 'border-zinc-200/80 bg-white'}`}>
+          <li key={chip.key} className={`min-w-0 max-w-full short:shrink-0 ${countable ? 'col-span-2 lg:col-auto' : ''}`}>
+            <div className={`flex w-full max-w-full flex-wrap items-center rounded-full border lg:w-auto short:!flex-nowrap ${on ? 'border-amber-line bg-amber-soft' : 'border-zinc-200/80 bg-white'}`}>
               <button
                 type="button"
                 aria-pressed={on}
@@ -187,7 +187,7 @@ export function ApplianceRow() {
   const { impact, custom, used, peak, over, fill, remain, shortfall, reset } = useSim();
 
   return (
-    <div className="shrink-0 border-t border-zinc-200/80 bg-white px-4 py-2 sm:px-6 sm:py-3">
+    <div className="shrink-0 border-t border-zinc-200/80 bg-white px-4 py-2 sm:px-6 sm:py-3 short:!py-2">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
           <p className="tnum text-xs leading-[1.6] text-zinc-500">{t('peakCap', { kw: fmtKw(peak) })}</p>
@@ -229,7 +229,7 @@ export function ApplianceRow() {
             ? t('loadOver', { kw: fmtKw(shortfall) })
             : t('loadOk', { kw: fmtKw(remain) })}
       </p>
-      <p className="mt-1 text-[11px] leading-[1.6] text-zinc-500">{t('loadNote')}</p>
+      <p className="mt-1 text-[11px] leading-[1.6] text-zinc-500 short:hidden">{t('loadNote')}</p>
     </div>
   );
 }
