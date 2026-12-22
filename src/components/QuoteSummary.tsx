@@ -5,6 +5,7 @@ import { warningText } from '../i18n/warningText';
 import { useT } from '../i18n/LanguageContext';
 import { formatMoney, round, summarize } from '../lib/calc';
 import { computeImpact } from '../lib/impact';
+import { ContactCard } from './ContactCard';
 import { EmptyState } from './EmptyState';
 import { useFmtHours } from './ImpactPanel';
 import type { QuoteEntry } from '../state/useBuild';
@@ -100,6 +101,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
             />
           ) : (
             <div className="space-y-8">
+              <ContactCard quoteText={describe(quotes[0])} />
               {quotes.map((q, idx) => {
                 const s = summarize(q.caseType, q.qty);
                 const im = computeImpact(s, q.caseType, q.bill);

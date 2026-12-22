@@ -17,6 +17,8 @@ interface Props {
   caseType: CaseType;
   summary: Summary;
   impact: Impact;
+  bill: number;
+  onRecommend: () => void;
 }
 
 /** 數值增減時在舞台上冒出「+0.47 kW」/ spawn "+0.47 kW" pops on the stage when totals change */
@@ -85,7 +87,7 @@ function KwpInfo() {
   );
 }
 
-export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType, summary, impact }, ref) {
+export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType, summary, impact, bill, onRecommend }, ref) {
   const { t } = useT();
   const fmtH = useFmtHours();
   const savings = useCountUp(impact.savingsRm, 0.7);
@@ -139,9 +141,16 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
       <div className="relative h-40 overflow-hidden px-2 lg:h-full lg:min-h-40">
         <Scene caseType={caseType} summary={summary} intensity={intensity} />
         {summary.kwp === 0 && (
-          <p className="pointer-events-none absolute inset-x-6 top-[34%] mx-auto max-w-[28ch] rounded-xl border border-zinc-200/80 bg-white/90 px-3 py-2 text-center text-sm leading-[1.6] text-zinc-600">
-            {t('emptyStage')}
-          </p>
+          <div className="absolute inset-x-4 top-1/2 z-10 mx-auto flex w-fit max-w-[34ch] -translate-y-1/2 flex-col items-center gap-2 rounded-xl border border-zinc-200/80 bg-white/90 px-3 py-3 text-center">
+            <button
+              type="button"
+              onClick={onRecommend}
+              className="ui tnum min-h-11 rounded-full bg-ink px-4 text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.98] active:bg-zinc-950"
+            >
+              {t('emptyCta', { bill: formatMoney(bill) })}
+            </button>
+            <p className="text-xs leading-[1.6] text-zinc-600">{t('emptyStage')}</p>
+          </div>
         )}
         <AnimatePresence>
           {warning && (
