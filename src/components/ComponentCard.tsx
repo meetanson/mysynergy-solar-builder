@@ -53,7 +53,7 @@ export function ComponentCard({ comp, qty, onInc, onDec, badge, extraChip }: Pro
   };
   return (
     <div
-      className={`ui flex items-center gap-3 rounded-xl border bg-white p-3 sm:p-4 ${
+      className={`ui flex flex-col items-stretch gap-3 rounded-xl sm:flex-row sm:items-center border bg-white p-3 sm:p-4 ${
         selected ? 'border-amber bg-amber-soft/40' : 'border-zinc-200/80 hover:border-zinc-300'
       }`}
     >
@@ -88,7 +88,7 @@ export function ComponentCard({ comp, qty, onInc, onDec, badge, extraChip }: Pro
           </div>
         )}
       </div>
-      <div className={`relative flex shrink-0 items-center rounded-full ${selected ? 'bg-amber-soft' : 'bg-zinc-50'}`}>
+      <div className={`relative flex shrink-0 items-center self-end rounded-full sm:self-center ${selected ? 'bg-amber-soft' : 'bg-zinc-50'}`}>
         <GainPops pops={pops} onDone={dropPop} size="sm" />
         <StepButton label={t('remove', { name })} onClick={dec} disabled={qty === 0}>
           −

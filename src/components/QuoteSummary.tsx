@@ -1,12 +1,12 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { CURRENCY, PEAK_SUN_HOURS } from '../config/components';
+import { warningText } from '../i18n/warningText';
 import { useT } from '../i18n/LanguageContext';
 import { formatMoney, round, summarize } from '../lib/calc';
 import { computeImpact } from '../lib/impact';
 import { EmptyState } from './EmptyState';
 import { useFmtHours } from './ImpactPanel';
-import { QuoteSkeleton } from './Skeleton';
 import type { QuoteEntry } from '../state/useBuild';
 
 interface Props {
@@ -18,9 +18,7 @@ interface Props {
 
 export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: Props) {
   const { t, l } = useT();
-  const reduce = useReducedMotion();
   const [copied, setCopied] = useState(false);
-  const [ready, setReady] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const fmtH = useFmtHours();
 
@@ -36,16 +34,6 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
     };
   }, [onClose]);
 
-  useEffect(() => {
-    if (reduce) {
-      setReady(true);
-      return;
-    }
-    setReady(false);
-    const id = window.setTimeout(() => setReady(true), 280);
-    return () => window.clearTimeout(id);
-  }, [reduce]);
-
   const describe = (q: QuoteEntry) => {
     const s = summarize(q.caseType, q.qty);
     const im = computeImpact(s, q.caseType, q.bill);
@@ -54,6 +42,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
       `${round(s.kwp, 2)} kWp, ${round(s.dailyKwh, 1)} ${t('unitDay')}${s.batteryKwh ? `, ${s.batteryKwh} kWh` : ''}`,
       `${t('sumSave', { v: formatMoney(Math.round(im.savingsRm)) })} (${t('sumCover', { v: Math.round(im.coverage * 100) })}, ${t('estimate')})`,
       ...(im.usableKwh > 0 ? [`${t('kpiBackup')}: ${fmtH(im.backupBasicH)}`] : []),
+      ...s.warnings.map((warning) => warningText(warning, t)),
       ...s.items.map((i) => `• ${l(i.comp.name)} × ${i.qty}${i.subtotal !== null ? ` — ${CURRENCY} ${formatMoney(i.subtotal)}` : ''}`),
       `${t('total')}: ${s.total !== null ? `${CURRENCY} ${formatMoney(s.total)}` : t('priceTbd')}`,
     ];
@@ -78,7 +67,6 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
         role="dialog"
         aria-modal="true"
         aria-labelledby="summary-title"
-        aria-busy={!ready}
         className="relative flex max-h-[88vh] w-full max-w-xl flex-col rounded-t-2xl border border-zinc-200/80 bg-white sm:rounded-2xl"
         initial={{ y: 16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -104,9 +92,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 pb-4 sm:px-6">
-          {!ready ? (
-            <QuoteSkeleton />
-          ) : quotes.length === 0 ? (
+          {quotes.length === 0 ? (
             <EmptyState
               icon={selectionEmpty ? 'parts' : 'quote'}
               title={t(selectionEmpty ? 'emptyPartsTitle' : 'emptyQuoteTitle')}
@@ -123,23 +109,23 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
                       {t('configN', { n: q.id })} <span className="text-zinc-500">{t(q.caseType)}</span>
                     </h3>
                     <div className="tnum mt-4 grid grid-cols-3 divide-x divide-zinc-200/80 rounded-xl border border-zinc-200/80">
-                      <div className="px-3 py-3">
+                      <div className="px-1.5 py-3 sm:px-3">
                         <div className="text-xs text-zinc-500">{t('statKwp')}</div>
-                        <div className="mt-1 font-display text-xl font-semibold tracking-[-0.02em]">
+                        <div className="mt-1 font-display text-base sm:text-xl font-semibold tracking-[-0.02em]">
                           {round(s.kwp, 2).toFixed(2)}
                           <span className="ml-1 text-xs font-normal text-zinc-500">kWp</span>
                         </div>
                       </div>
-                      <div className="px-3 py-3">
+                      <div className="px-1.5 py-3 sm:px-3">
                         <div className="text-xs text-zinc-500">{t('statDaily')}</div>
-                        <div className="mt-1 font-display text-xl font-semibold tracking-[-0.02em]">
+                        <div className="mt-1 font-display text-base sm:text-xl font-semibold tracking-[-0.02em]">
                           {round(s.dailyKwh, 1).toFixed(1)}
                           <span className="ml-1 text-xs font-normal text-zinc-500">kWh</span>
                         </div>
                       </div>
-                      <div className="px-3 py-3">
+                      <div className="px-1.5 py-3 sm:px-3">
                         <div className="text-xs text-zinc-500">{t('statBattery')}</div>
-                        <div className="mt-1 font-display text-xl font-semibold tracking-[-0.02em]">
+                        <div className="mt-1 font-display text-base sm:text-xl font-semibold tracking-[-0.02em]">
                           {s.batteryKwh}
                           <span className="ml-1 text-xs font-normal text-zinc-500">kWh</span>
                         </div>
@@ -157,15 +143,18 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
                           {t('kpiBackup')}: <span className="font-medium text-ink">{fmtH(im.backupBasicH)}</span>
                         </li>
                       )}
+                      {s.warnings.map((warning) => (
+                        <li key={warning.kind} className="text-amber-deep">{warningText(warning, t)}</li>
+                      ))}
                     </ul>
                     {s.items.length === 0 ? (
                       <EmptyState icon="parts" title={t('emptyPartsTitle')} body={t('emptyPartsBody')} />
                     ) : (
-                      <table className="tnum mt-4 w-full text-sm">
+                      <table className="tnum mt-4 w-full table-fixed text-xs [overflow-wrap:anywhere] sm:table-auto sm:text-sm">
                         <thead>
                           <tr className="text-left text-zinc-500">
                             <th className="pb-2 font-normal">{t('colItem')}</th>
-                            <th className="pb-2 text-right font-normal">{t('colQty')}</th>
+                            <th className="w-1/5 pb-2 text-right font-normal sm:w-auto">{t('colQty')}</th>
                             <th className="pb-2 text-right font-normal">{t('colPrice')}</th>
                           </tr>
                         </thead>
@@ -173,10 +162,10 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
                           {s.items.map((i) => (
                             <tr key={i.comp.id} className="border-t border-zinc-200/80">
                               <td className="py-2 pr-2">{l(i.comp.name)}</td>
-                              <td className="whitespace-nowrap py-2 text-right">
+                              <td className="py-2 text-right">
                                 {i.qty} {l(i.comp.unit)}
                               </td>
-                              <td className="whitespace-nowrap py-2 pl-3 text-right text-zinc-500">
+                              <td className="py-2 pl-3 text-right text-zinc-500">
                                 {i.subtotal !== null ? `${CURRENCY} ${formatMoney(i.subtotal)}` : t('priceTbd')}
                               </td>
                             </tr>
@@ -187,7 +176,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
                             <td className="pt-3 font-medium" colSpan={2}>
                               {t('total')}
                             </td>
-                            <td className="whitespace-nowrap pt-3 text-right font-display text-base font-semibold">
+                            <td className="pt-3 text-right font-display text-sm sm:text-base font-semibold">
                               {s.total !== null ? `${CURRENCY} ${formatMoney(s.total)}` : t('priceTbd')}
                             </td>
                           </tr>
@@ -204,35 +193,33 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
           )}
         </div>
 
-        {ready && (
-          <div className="flex flex-wrap gap-2 border-t border-zinc-200/80 px-4 py-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-6">
-            {quotes.length > 0 && (
-              <button
-                type="button"
-                onClick={copy}
-                className="ui min-h-11 rounded-full bg-ink px-4 text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.98] active:bg-zinc-950"
-              >
-                {copied ? t('copied') : t('copy')}
-              </button>
-            )}
+        <div className="flex flex-wrap gap-2 border-t border-zinc-200/80 px-4 py-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-6">
+          {quotes.length > 0 && (
             <button
               type="button"
-              onClick={onClose}
-              className="ui min-h-11 rounded-full border border-zinc-200/80 bg-white px-4 text-sm font-medium hover:border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
+              onClick={copy}
+              className="ui min-h-11 rounded-full bg-ink px-4 text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.98] active:bg-zinc-950"
             >
-              {t('keepEditing')}
+              {copied ? t('copied') : t('copy')}
             </button>
-            {quotes.length > 0 && (
-              <button
-                type="button"
-                onClick={onStartOver}
-                className="ui ml-auto min-h-11 rounded-full px-4 text-sm text-zinc-500 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200"
-              >
-                {t('startOver')}
-              </button>
-            )}
-          </div>
-        )}
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="ui min-h-11 rounded-full border border-zinc-200/80 bg-white px-4 text-sm font-medium hover:border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
+          >
+            {t('keepEditing')}
+          </button>
+          {quotes.length > 0 && (
+            <button
+              type="button"
+              onClick={onStartOver}
+              className="ui ml-auto min-h-11 rounded-full px-4 text-sm text-zinc-500 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200"
+            >
+              {t('startOver')}
+            </button>
+          )}
+        </div>
       </motion.div>
     </motion.div>
   );

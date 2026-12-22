@@ -1,6 +1,7 @@
+import { IMPACT } from '../config/components';
 import { describe, expect, it } from 'vitest';
 import { round, summarize } from './calc';
-import { computeImpact, fmtTime, recommend, type Segment } from './impact';
+import { computeImpact, fmtTime, recommend, recommendInverter, type Segment } from './impact';
 
 /** Same display rule as ImpactPanel.useFmtHours, without rendering React. */
 function backupReadout(hours: number): string {
@@ -19,6 +20,27 @@ function expectSegments(actual: Segment[], expected: Array<[Segment['kind'], num
 }
 
 describe('recommend', () => {
+  it.each(['residential', 'commercial'] as const)('keeps each %s slider step in range with matching inverter guidance', (site) => {
+    const { billRange: [min, max], billStep } = IMPACT[site];
+    for (let bill = min; bill <= max; bill += billStep) {
+      const qty = recommend(site, bill);
+      const summary = summarize(site, qty);
+      const inv = recommendInverter(site, summary.kwp);
+      expect(summary.warnings).toEqual([]);
+      expect(inv).not.toBeNull();
+      expect(qty[inv!.id]).toBe(inv!.units);
+      const impact = computeImpact(summary, site, bill);
+      expect(impact.savingsRm).toBeLessThanOrEqual(bill + 1e-8);
+      expect(impact.segments.reduce((hours, s) => hours + s.to - s.from, 0)).toBeCloseTo(24);
+    }
+  });
+
+  it('shows the seven smaller inverters preferred for a 427.8 kWp factory', () => {
+    expect(recommendInverter('commercial', 427.8)).toMatchObject({ id: 'com-inv-string-50', units: 7 });
+    expect(recommendInverter('residential', 0)).toBeNull();
+    expect(recommendInverter('residential', 18.6)).toBeNull();
+  });
+
   it('configures a RM 300 home as 11 × 550W, 5 kW, 10 kWh, and Wi-Fi monitoring (HANDOFF 5.6)', () => {
     expect(recommend('residential', 300)).toEqual({
       'res-panel-550': 11,
@@ -54,7 +76,7 @@ describe('recommend', () => {
 
   it('caps a high bill at panel and battery limits, and picks the smaller inverter combination', () => {
     expect(recommend('residential', 10_000)).toEqual({
-      'res-panel-550': 28,
+      'res-panel-550': 27,
       'res-inv-hybrid-12': 1,
       'res-bat-15': 10,
       'res-ctrl-monitor': 1,

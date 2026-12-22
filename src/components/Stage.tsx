@@ -1,14 +1,17 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import { forwardRef, memo, useCallback, useEffect, useRef, useState } from 'react';
 import { CASE_TYPES, PEAK_DERATE, type CaseType } from '../config/components';
+import { warningText } from '../i18n/warningText';
 import { useT } from '../i18n/LanguageContext';
-import { formatMoney, round, type Gain, type Summary, type Warning } from '../lib/calc';
+import { formatMoney, round, type Gain, type Summary } from '../lib/calc';
 import type { Impact } from '../lib/impact';
 import { useCountUp } from '../lib/useCountUp';
 import { ApplianceRow } from './ApplianceRow';
 import { GainPops, type Pop } from './GainPop';
 import { useFmtHours } from './ImpactPanel';
-import { Scene } from './Scene';
+import { Scene as SolarScene } from './Scene';
+
+const Scene = memo(SolarScene);
 
 interface Props {
   caseType: CaseType;
@@ -36,12 +39,6 @@ function useStagePops(summary: Summary) {
   }, [summary]);
   const drop = useCallback((id: number) => setPops((ps) => ps.filter((x) => x.id !== id)), []);
   return { pops, drop };
-}
-
-function warningText(w: Warning, t: ReturnType<typeof useT>['t']) {
-  if (w.kind === 'noInverter') return t('warnNoInverter');
-  if (w.kind === 'oversize') return t('warnOversize');
-  return t('warnRange', { kwp: w.kwp, min: w.min, max: w.max });
 }
 
 function AlertIcon() {
@@ -78,7 +75,7 @@ function KwpInfo() {
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="absolute left-0 top-8 z-20 w-60 rounded-xl border border-zinc-200/80 bg-white p-3 text-xs leading-[1.6] text-ink"
+            className="absolute right-0 top-8 z-20 w-56 lg:-right-12 rounded-xl border border-zinc-200/80 bg-white p-3 text-xs leading-[1.6] text-ink"
           >
             {t('kwpInfo')}
           </motion.span>
@@ -99,7 +96,7 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
   const { pops, drop } = useStagePops(summary);
 
   return (
-    <div ref={ref} className="relative flex h-auto min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white text-ink lg:h-full">
+    <div ref={ref} className="relative flex h-auto min-h-0 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-zinc-200/80 bg-white text-ink lg:h-full">
       <div className="tnum flex items-start justify-between gap-2 px-4 pt-3 text-xs leading-[1.6] text-zinc-500 lg:hidden">
         <span className="min-w-0">{t('sizeLine', { kwp: round(summary.kwp, 2).toFixed(2), kwh: summary.dailyKwh >= 100 ? formatMoney(Math.round(summary.dailyKwh)) : round(summary.dailyKwh, 1) })}</span>
         <span className="shrink-0"><KwpInfo /></span>
@@ -139,7 +136,7 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
         </div>
       </div>
 
-      <div className="relative h-[112px] overflow-hidden px-2 lg:h-full lg:min-h-0">
+      <div className="relative h-40 overflow-hidden px-2 lg:h-full lg:min-h-40">
         <Scene caseType={caseType} summary={summary} intensity={intensity} />
         {summary.kwp === 0 && (
           <p className="pointer-events-none absolute inset-x-6 top-[34%] mx-auto max-w-[28ch] rounded-xl border border-zinc-200/80 bg-white/90 px-3 py-2 text-center text-sm leading-[1.6] text-zinc-600">
@@ -161,8 +158,8 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
             </motion.div>
           )}
         </AnimatePresence>
-        {caseType === 'commercial' && (
-          <div className="tnum pointer-events-none absolute bottom-1 left-4 text-xs text-zinc-500">{t('tileNote', { n: CASE_TYPES.commercial.panelsPerTile })}</div>
+        {caseType === 'commercial' && !warning && (
+          <div className="tnum pointer-events-none absolute left-4 top-2 rounded bg-white/90 px-1 text-xs text-zinc-500">{t('tileNote', { n: CASE_TYPES.commercial.panelsPerTile })}</div>
         )}
       </div>
 

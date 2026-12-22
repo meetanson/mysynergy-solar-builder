@@ -55,7 +55,7 @@ export function spamGuard(lead: Lead): 'rate' | 'duplicate' | null {
   return null;
 }
 
-export function validateLead(name: string, mobile: string, state: string, tnc: boolean): string | null {
+export function validateLead(name: string, mobile: string, state: string, tnc: boolean): 'name' | 'mobile' | 'state' | 'tnc' | null {
   if (name.trim().length < 2) return 'name';
   const digits = mobile.replace(/[\s-]/g, '');
   if (!/^(\+?60|0)1\d{8,9}$/.test(digits)) return 'mobile';
@@ -64,15 +64,15 @@ export function validateLead(name: string, mobile: string, state: string, tnc: b
   return null;
 }
 
-export type SubmitResult = 'sent' | 'queued' | 'dropped';
+export type SubmitResult = 'sent' | 'preview' | 'dropped';
 
 export async function submitLead(lead: Lead, honeypot = ''): Promise<SubmitResult> {
   // Honeypot: real users never see/fill the hidden field. Bots that fill it
   // get a fake success — nothing is stored or sent.
   if (honeypot.trim() !== '') return 'dropped';
-  if (spamGuard(lead)) return 'dropped';
-  try { localStorage.setItem('mysynergy-lead', JSON.stringify(lead)); } catch { /* private mode */ }
-  if (!LEAD_CONFIG.sheetWebhookUrl) return 'queued'; // stored locally until webhook configured
+  if (LEAD_CONFIG.sheetWebhookUrl && spamGuard(lead)) return 'dropped';
+  try { localStorage.setItem('mysynergy-lead', LEAD_CONFIG.sheetWebhookUrl ? 'complete' : 'preview'); } catch { /* private mode */ }
+  if (!LEAD_CONFIG.sheetWebhookUrl) return 'preview';
   await fetch(LEAD_CONFIG.sheetWebhookUrl, {
     method: 'POST', mode: 'no-cors',
     // X-Lead-Token header is for a future real backend; Apps Script cannot read

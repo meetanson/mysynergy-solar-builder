@@ -5,7 +5,6 @@ import {
   CATEGORY_ORDER,
   IMPACT,
   BATTERY_USABLE,
-  INVERTER_OVERSIZE_RATIO,
   OPTIONAL_CATEGORIES,
   componentsFor,
   type CaseType,
@@ -14,6 +13,7 @@ import {
 import type { DictKey } from '../i18n/dict';
 import { useT } from '../i18n/LanguageContext';
 import { round, type Qty } from '../lib/calc';
+import { recommendInverter } from '../lib/impact';
 import { ComponentCard } from './ComponentCard';
 import { Icon } from './Icon';
 
@@ -34,9 +34,7 @@ export const sectionId = (cat: Category) => `cat-section-${cat}`;
 
 export function ComponentGrid({ caseType, qty, kwp, onInc, onDec }: Props) {
   const { t } = useT();
-  const invs = componentsFor(caseType, 'inverter');
-  const need = kwp / INVERTER_OVERSIZE_RATIO;
-  const recommendedInv = kwp > 0 ? (invs.find((i) => (i.specs.kw ?? 0) >= need) ?? invs[invs.length - 1]) : undefined;
+  const recommendedInv = recommendInverter(caseType, kwp);
   const basicKw = IMPACT[caseType].backupBasicKw;
 
   return (
@@ -69,7 +67,7 @@ export function ComponentGrid({ caseType, qty, kwp, onInc, onDec }: Props) {
                   qty={qty[c.id] ?? 0}
                   onInc={() => onInc(c.id)}
                   onDec={() => onDec(c.id)}
-                  badge={c.id === recommendedInv?.id ? t('recommended') : undefined}
+                  badge={recommendedInv?.id === c.id ? `${t('recommended')} × ${recommendedInv.units}` : undefined}
                   extraChip={c.specs.kwh ? t('gainBackup', { v: round(((c.specs.kwh * BATTERY_USABLE) / basicKw), 1) }) : undefined}
                 />
               ))}
@@ -81,33 +79,34 @@ export function ComponentGrid({ caseType, qty, kwp, onInc, onDec }: Props) {
   );
 }
 
-/** Four equal tabs. On phones they wrap inside 375px; on desktop they sit under the stage. */
+/** Reserve extra space for longer translated labels on narrow phones. */
 export function CategoryTabs() {
   const { t } = useT();
   const reduce = useReducedMotion();
   const [active, setActive] = useState<Category>('panel');
   return (
     <nav aria-label={t('tabsLabel')} className="min-w-0">
-      <div className="grid grid-cols-4 gap-1 rounded-xl bg-zinc-100 p-1">
+      <div className="grid grid-cols-[1fr_1.55fr_1fr_1.25fr] gap-1 sm:grid-cols-4 rounded-xl bg-zinc-100 p-1">
         {CATEGORY_ORDER.map((cat) => {
           const on = active === cat;
           return (
             <button
               key={cat}
               type="button"
+              aria-label={t(`cat_${cat}` as DictKey)}
               aria-current={on ? 'true' : undefined}
               onClick={() => {
                 setActive(cat);
                 document.getElementById(sectionId(cat))?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
               }}
-              className={`ui flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-center text-[11px] font-medium leading-tight lg:flex-row lg:gap-2 lg:px-2 lg:text-sm ${
+              className={`ui flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-center text-[11px] font-medium leading-tight xl:flex-row xl:gap-2 xl:px-2 lg:text-sm ${
                 on
                   ? 'border border-zinc-200/80 bg-white text-ink'
                   : 'border border-transparent text-zinc-600 hover:text-ink active:bg-zinc-200/70'
               }`}
             >
               <Icon name={CATEGORY_ICON[cat]} className="h-4 w-4 shrink-0" />
-              <span className="w-full whitespace-normal break-words text-balance">{t(`cat_${cat}` as DictKey)}</span>
+              <span className="w-full whitespace-normal break-words text-balance">{cat === 'controller' ? t('controllerTab') : t(`cat_${cat}` as DictKey)}</span>
             </button>
           );
         })}

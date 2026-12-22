@@ -1,23 +1,21 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BillInput } from './components/BillInput';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CaseSelect } from './components/CaseSelect';
 import { CheckoutBar } from './components/CheckoutBar';
-import { CategoryTabs, ComponentGrid } from './components/ComponentGrid';
 import { FlyToCart, type Flyer } from './components/FlyToCart';
 import { LangToggle, Logo, QuoteButton } from './components/Header';
 import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
 import { WorkbenchSkeleton } from './components/Skeleton';
-import { ApplianceChips, LoadSim } from './components/ApplianceRow';
-import { Stage } from './components/Stage';
 import { Toast } from './components/Toast';
 import { LeadGate } from './components/LeadGate';
-import type { CaseType } from './config/components';
 import { useT } from './i18n/LanguageContext';
 import { summarize } from './lib/calc';
 import { computeImpact, recommend } from './lib/impact';
+import { LEAD_CONFIG } from './lib/lead';
 import { useBuild } from './state/useBuild';
+
+const Workbench = lazy(() => import('./Workbench'));
 
 function ImpactSheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
   const { t } = useT();
@@ -77,27 +75,23 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [impactOpen, setImpactOpen] = useState(false);
-  const [readyCase, setReadyCase] = useState<CaseType | null>(null);
-  const [leadDone, setLeadDone] = useState(() => { try { return Boolean(localStorage.getItem('mysynergy-lead')); } catch { return false; } });
+  const [submitting, setSubmitting] = useState(false);
+  const [leadDone, setLeadDone] = useState(() => {
+    try {
+      const flag = localStorage.getItem('mysynergy-lead');
+      if (flag === 'preview') return !LEAD_CONFIG.sheetWebhookUrl;
+      return Boolean(flag); // Also recognize the original saved lead format.
+    } catch {
+      return false;
+    }
+  });
 
   const summary = useMemo(() => (caseType ? summarize(caseType, qty) : null), [caseType, qty]);
   const impact = useMemo(() => (caseType && summary ? computeImpact(summary, caseType, bill) : null), [caseType, summary, bill]);
 
   useEffect(() => {
-    if (!caseType) {
-      setReadyCase(null);
-      return;
-    }
-    if (reduce !== false) {
-      if (reduce) setReadyCase(caseType);
-      return;
-    }
-    setReadyCase(null);
-    const id = window.setTimeout(() => setReadyCase(caseType), 320);
-    return () => window.clearTimeout(id);
-  }, [caseType, reduce]);
-
-  const booting = Boolean(caseType) && readyCase !== caseType && reduce !== true;
+    window.scrollTo(0, 0);
+  }, [caseType, leadDone]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -106,12 +100,14 @@ export default function App() {
 
   const finishSubmit = useCallback(() => {
     setBump((b) => b + 1);
-    showToast(t('toastAdded'));
-    setTimeout(() => setSummaryOpen(true), reduce ? 0 : 450);
-  }, [t, reduce, showToast]);
+    setToast(null);
+    setSummaryOpen(true);
+    setSubmitting(false);
+  }, []);
 
   const submit = () => {
-    if (!summary || summary.items.length === 0) return;
+    if (submitting || !summary || summary.items.length === 0) return;
+    setSubmitting(true);
     dispatch({ type: 'addQuote' });
     const s = stageRef.current?.getBoundingClientRect();
     const q = quoteRef.current?.getBoundingClientRect();
@@ -152,11 +148,12 @@ export default function App() {
           <button
             type="button"
             onClick={backToCases}
+            aria-label={caseType ? t('changeCase') : t('appName')}
             className="ui flex min-h-11 min-w-0 items-center gap-3 rounded-lg pr-2 hover:bg-zinc-100 active:bg-zinc-200/70"
           >
             <Logo className="h-8 w-8 shrink-0" />
             <span className="hidden truncate font-display text-base font-semibold tracking-[-0.02em] sm:block">{t('appName')}</span>
-            <span className="shrink-0 rounded-full border border-zinc-200/80 bg-white px-2 py-0.5 text-xs font-medium text-zinc-500">{t('demo')}</span>
+            <span className="hidden min-[375px]:inline-block shrink-0 rounded-full border border-zinc-200/80 bg-white px-2 py-0.5 text-xs font-medium text-zinc-500">{t('demo')}</span>
           </button>
           <div className="ml-auto flex items-center gap-2">
             {caseType && (
@@ -191,59 +188,28 @@ export default function App() {
             transition={{ duration: 0.2 }}
             className="mx-auto max-w-workbench px-4 sm:px-6"
           >
-            {booting ? (
-              <WorkbenchSkeleton />
-            ) : (
-              <LoadSim impact={impact}>
-              <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:gap-12">
-                <div className="pt-4 lg:sticky lg:top-16 lg:flex lg:h-[calc(100vh-64px-88px)] lg:flex-col lg:gap-4 lg:self-start lg:pt-8">
-                  <div className="lg:min-h-0 lg:flex-1">
-                    <Stage ref={stageRef} caseType={caseType} summary={summary} impact={impact} />
-                  </div>
-                  <div className="hidden lg:block">
-                    <CategoryTabs />
-                  </div>
-                </div>
-                <div className="pb-32 lg:pt-8">
-                  <div className="sticky top-16 z-10 -mx-4 mb-4 border-b border-zinc-200/80 bg-canvas px-4 py-2 lg:hidden">
-                    <CategoryTabs />
-                  </div>
-                  <div className="mb-6 lg:hidden">
-                    <ApplianceChips />
-                  </div>
-                  <BillInput caseType={caseType} bill={bill} onChange={(b) => dispatch({ type: 'setBill', bill: b })} onRecommend={applyRecommended} />
-                  <div className="my-8 hidden border-t border-zinc-200/80 lg:block" />
-                  <ImpactPanel impact={impact} caseType={caseType} className="hidden lg:block" />
-                  <div className="my-8 border-t border-zinc-200/80" />
-                  <div className="mb-6 flex items-end justify-between gap-4">
-                    <h1 className="font-display text-2xl font-semibold tracking-[-0.02em]">{t(caseType)}</h1>
-                    <button
-                      type="button"
-                      onClick={backToCases}
-                      className="ui min-h-11 shrink-0 rounded-full border border-zinc-200/80 bg-white px-4 text-sm text-zinc-600 hover:border-zinc-300 hover:text-ink active:bg-zinc-50 sm:hidden"
-                    >
-                      {t('changeCase')}
-                    </button>
-                  </div>
-                  <ComponentGrid
-                    caseType={caseType}
-                    qty={qty}
-                    kwp={summary.kwp}
-                    onInc={(id) => dispatch({ type: 'inc', id })}
-                    onDec={(id) => dispatch({ type: 'dec', id })}
-                  />
-                </div>
-              </div>
-              </LoadSim>
-            )}
+            <Suspense fallback={<WorkbenchSkeleton />}>
+              <Workbench
+                caseType={caseType}
+                summary={summary}
+                impact={impact}
+                qty={qty}
+                bill={bill}
+                dispatch={dispatch}
+                stageRef={stageRef}
+                applyRecommended={applyRecommended}
+                backToCases={backToCases}
+              />
+            </Suspense>
           </motion.main>
         )}
       </AnimatePresence>
       )}
 
-      {leadDone && summary && impact && !booting && <CheckoutBar summary={summary} impact={impact} onSubmit={submit} onOpenImpact={() => setImpactOpen(true)} />}
-      {impact && caseType && !booting && (
+      {leadDone && summary && impact && <CheckoutBar submitting={submitting} summary={summary} impact={impact} onSubmit={submit} onOpenImpact={() => setImpactOpen(true)} />}
+      {impact && caseType && (
         <ImpactSheet open={impactOpen} onClose={closeImpact}>
+          <p className="mb-4 text-sm font-medium">{t('sumCover', { v: Math.round(impact.coverage * 100) })}</p>
           <ImpactPanel impact={impact} caseType={caseType} />
         </ImpactSheet>
       )}

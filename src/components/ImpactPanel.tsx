@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { motion } from 'framer-motion';
 import { BATTERY_USABLE, IMPACT, PEAK_DERATE, PEAK_SUN_HOURS, type CaseType } from '../config/components';
 import type { DictKey } from '../i18n/dict';
@@ -21,6 +22,7 @@ const SEG_KEY: Record<keyof typeof SEG_STYLE, DictKey> = { solar: 'segSolar', ba
 export function ImpactPanel({ impact, caseType, className = '' }: { impact: Impact; caseType: CaseType; className?: string }) {
   const { t } = useT();
   const fmtH = useFmtHours();
+  const titleId = useId();
 
   let sentence: string;
   if (!impact.hasSolar) sentence = t('dayNone');
@@ -30,8 +32,8 @@ export function ImpactPanel({ impact, caseType, className = '' }: { impact: Impa
   const partial = impact.hasSolar && impact.solarDayShare < 0.99 ? t('dayPartial', { pct: Math.round(impact.solarDayShare * 100) }) : null;
 
   return (
-    <section className={className} aria-labelledby="day-title">
-      <h2 id="day-title" className="font-display text-lg font-semibold tracking-[-0.02em]">
+    <section className={className} aria-labelledby={titleId}>
+      <h2 id={titleId} className="font-display text-lg font-semibold tracking-[-0.02em]">
         {t('dayTitle')}
       </h2>
       <div className="mt-4">

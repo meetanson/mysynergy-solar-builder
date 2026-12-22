@@ -6,13 +6,14 @@ import { useCountUp } from '../lib/useCountUp';
 import { useFmtHours } from './ImpactPanel';
 
 interface Props {
+  submitting: boolean;
   summary: Summary;
   impact: Impact;
   onSubmit: () => void;
   onOpenImpact: () => void;
 }
 
-export function CheckoutBar({ summary, impact, onSubmit, onOpenImpact }: Props) {
+export function CheckoutBar({ submitting, summary, impact, onSubmit, onOpenImpact }: Props) {
   const { t } = useT();
   const fmtH = useFmtHours();
   const total = useCountUp(summary.total ?? 0, 0.8);
@@ -25,13 +26,13 @@ export function CheckoutBar({ summary, impact, onSubmit, onOpenImpact }: Props) 
         <div className="text-sm leading-[1.6] text-zinc-600">{t('noItems')}</div>
       ) : (
         <div className="tnum flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="font-display text-base font-semibold tracking-[-0.02em]">{t('sumSave', { v: formatMoney(Math.round(impact.savingsRm)) })}</span>
-          <span className="text-sm text-zinc-600">{t('sumCover', { v: Math.round(impact.coverage * 100) })}</span>
-          {impact.usableKwh > 0 && <span className="text-sm text-zinc-600">{t('sumBackup', { v: fmtH(impact.backupBasicH) })}</span>}
+          <span className="font-display text-sm sm:text-base font-semibold tracking-[-0.02em]">{t('sumSave', { v: formatMoney(Math.round(impact.savingsRm)) })}</span>
+          <span className="hidden text-sm text-zinc-600 sm:inline">{t('sumCover', { v: Math.round(impact.coverage * 100) })}</span>
+          {impact.usableKwh > 0 && <span className="hidden text-sm text-zinc-600 sm:inline">{t('sumBackup', { v: fmtH(impact.backupBasicH) })}</span>}
         </div>
       )}
       {!empty && (
-        <div className="tnum mt-1 flex min-w-0 items-center gap-2 text-sm">
+        <div className="tnum mt-1 flex min-w-0 flex-wrap items-center gap-x-2 text-xs sm:text-sm">
           {priced ? (
             <span>
               <span className="text-zinc-500">{t('estTotal')} </span>
@@ -40,7 +41,7 @@ export function CheckoutBar({ summary, impact, onSubmit, onOpenImpact }: Props) 
               </span>
             </span>
           ) : (
-            <span className="truncate text-zinc-500">{t('priceTbd')}</span>
+            <span className="text-zinc-500">{t('priceTbd')}</span>
           )}
           <span className="shrink-0 whitespace-nowrap font-medium text-amber-deep lg:hidden">{t('seeImpact')} ›</span>
         </div>
@@ -63,8 +64,8 @@ export function CheckoutBar({ summary, impact, onSubmit, onOpenImpact }: Props) 
         <button
           type="button"
           onClick={onSubmit}
-          disabled={empty}
-          className="ui min-h-12 shrink-0 rounded-full bg-amber px-4 text-sm font-semibold text-ink hover:bg-amber-bright active:scale-[0.98] active:bg-[#B45309] disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-400 disabled:active:scale-100 sm:px-8 sm:text-base"
+          disabled={empty || submitting}
+          className="ui min-h-12 max-w-[44%] shrink-0 rounded-full bg-amber px-3 text-sm font-semibold text-ink hover:bg-amber-bright active:scale-[0.98] active:bg-[#B45309] disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-400 disabled:active:scale-100 sm:px-8 sm:text-base"
         >
           {priced ? t('addToQuote') : t('getQuote')}
         </button>

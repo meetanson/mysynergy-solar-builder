@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { IMPACT, type CaseType } from '../config/components';
 import { useT } from '../i18n/LanguageContext';
 import { formatMoney } from '../lib/calc';
@@ -14,12 +15,13 @@ export function BillInput({ caseType, bill, onChange, onRecommend }: Props) {
   const cfg = IMPACT[caseType];
   const [min, max] = cfg.billRange;
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v)));
+  const [draft, setDraft] = useState<string | null>(null);
   const pct = ((bill - min) / (max - min)) * 100;
 
   return (
     <section aria-labelledby="bill-q">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="min-w-0 basis-full sm:flex-1">
           <h2 id="bill-q" className="font-display text-lg font-semibold tracking-[-0.02em]">
             {t('billQ')}
           </h2>
@@ -34,12 +36,16 @@ export function BillInput({ caseType, bill, onChange, onRecommend }: Props) {
             aria-label={t('billLabel')}
             min={min}
             max={max}
-            step={cfg.billStep}
-            value={bill}
-            onChange={(e) => onChange(Number(e.target.value) || 0)}
-            onBlur={(e) => onChange(clamp(Number(e.target.value) || min))}
+            step={1}
+            value={draft ?? bill}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              if (Number.isFinite(e.target.valueAsNumber)) onChange(clamp(e.target.valueAsNumber));
+            }}
+            onBlur={() => setDraft(null)}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
             className="tnum bg-transparent text-right font-display text-2xl font-semibold tracking-[-0.02em] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-            style={{ width: `${Math.max(3, String(bill).length) + 0.6}ch` }}
+            style={{ width: `${String(max).length + 0.6}ch` }}
           />
         </label>
       </div>
@@ -63,7 +69,7 @@ export function BillInput({ caseType, bill, onChange, onRecommend }: Props) {
         >
           {t('recommend')}
         </button>
-        <p className="min-w-0 flex-1 text-sm leading-[1.6] text-zinc-600">{t('recommendHint')}</p>
+        <p className="min-w-0 basis-full text-sm sm:flex-1 leading-[1.6] text-zinc-600">{t('recommendHint')}</p>
       </div>
     </section>
   );

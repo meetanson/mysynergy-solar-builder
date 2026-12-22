@@ -191,8 +191,8 @@ describe('bill-based recommendation through summarize', () => {
   it('clamps a high bill to the top of each case range', () => {
     const home = summarize('residential', recommend('residential', 10_000));
     const factory = summarize('commercial', recommend('commercial', 500_000));
-    expect(home.kwp).toBeCloseTo(15.4, 5);
-    expect(home.warnings).toEqual([rangeWarning(15.4, 3, 15)]);
+    expect(home.kwp).toBeCloseTo(14.85, 5);
+    expect(home.warnings).toEqual([]);
     expect(factory.kwp).toBeCloseTo(496, 5);
     expect(factory.kwp).toBeLessThanOrEqual(500);
     expect(factory.inverterKw).toBe(400);

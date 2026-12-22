@@ -188,12 +188,12 @@ export function ApplianceRow() {
 
   return (
     <div className="shrink-0 border-t border-zinc-200/80 bg-white px-4 py-2 sm:px-6 sm:py-3">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
           <p className="tnum text-xs leading-[1.6] text-zinc-500">{t('peakCap', { kw: fmtKw(peak) })}</p>
           <p className="tnum mt-1 text-sm font-semibold tracking-[-0.02em]">{t('loadUsed', { used: fmtKw(used), peak: fmtKw(peak) })}</p>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-1 empty:hidden sm:max-w-[45%] sm:flex-col sm:items-end sm:text-right">
           {impact.aircons > 0 && <p className="tnum text-xs font-medium text-amber-deep">{t('airconOnly', { n: impact.aircons })}</p>}
           {custom ? (
             <button

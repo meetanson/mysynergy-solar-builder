@@ -59,7 +59,7 @@ function doPost(e) {
    `webhookToken` (step 2 token), `backupEmail` (TBD by Anson),
    `privacyContact` (PDPA access/deletion contact, TBD by Anson).
 
-Until then leads are stored in the visitor's localStorage only (`mysynergy-lead`)
+Until then preview mode stores only a completion flag (`mysynergy-lead`) for this form
 and the quote flow still works — no lead reaches the Sheet. Do not deploy publicly
 before step 5, or early leads will be lost.
 

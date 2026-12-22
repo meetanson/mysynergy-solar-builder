@@ -37,21 +37,3 @@ export function WorkbenchSkeleton() {
     </div>
   );
 }
-
-/** Brief stand-in inside the quote drawer. */
-export function QuoteSkeleton() {
-  const { t } = useT();
-  return (
-    <div className="space-y-4" aria-busy="true" aria-live="polite" aria-label={t('loading')}>
-      <div className="grid grid-cols-3 gap-3">
-        <Bone className="h-16" />
-        <Bone className="h-16" />
-        <Bone className="h-16" />
-      </div>
-      <Bone className="h-4 w-2/3" />
-      <Bone className="h-4 w-full" />
-      <Bone className="h-4 w-full" />
-      <Bone className="h-4 w-5/6" />
-    </div>
-  );
-}

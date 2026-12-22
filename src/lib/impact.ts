@@ -42,7 +42,7 @@ export interface Impact {
 /** 把系統數字翻成白話成果 / turn system numbers into plain-language results */
 export function computeImpact(summary: Summary, caseType: CaseType, monthlyBill: number): Impact {
   const cfg = IMPACT[caseType];
-  const usageKwh = monthlyBill / cfg.tariff;
+  const usageKwh = Math.max(0, monthlyBill) / cfg.tariff;
   const monthlyKwh = summary.dailyKwh * 30;
   const savingsRm = Math.min(monthlyKwh, usageKwh) * cfg.tariff;
   const coverage = usageKwh > 0 ? Math.min(1, monthlyKwh / usageKwh) : 0;
@@ -79,7 +79,7 @@ export function computeImpact(summary: Summary, caseType: CaseType, monthlyBill:
 
   const segments: Segment[] = [];
   const push = (kind: Segment['kind'], from: number, to: number) => {
-    if (to - from > 0.01) segments.push({ kind, from, to });
+    if (to > from) segments.push({ kind, from, to });
   };
   if (!hasSolar) push('grid', 0, 24);
   else {
@@ -112,21 +112,9 @@ export function computeImpact(summary: Summary, caseType: CaseType, monthlyBill:
   };
 }
 
-/** 依電費自動配一套 / build a recommended system from the monthly bill */
-export function recommend(caseType: CaseType, monthlyBill: number): Qty {
-  const cfg = IMPACT[caseType];
-  const usage = monthlyBill / cfg.tariff;
-  const [min, max] = CASE_TYPES[caseType].kwpRange;
-  const target = Math.min(max, Math.max(min, usage / (30 * PEAK_SUN_HOURS)));
-  const qty: Qty = {};
-
-  const panel = componentsFor(caseType, 'panel')[0];
-  if (!panel?.specs.watt) return qty;
-  const step = panel.step ?? 1;
-  const n = Math.min(panel.maxQty, Math.ceil((target * 1000) / panel.specs.watt / step) * step);
-  qty[panel.id] = n;
-  const kwp = (n * panel.specs.watt) / 1000;
-
+/** Use the same model and unit count for the badge and the automatic build. */
+export function recommendInverter(caseType: CaseType, kwp: number) {
+  if (kwp <= 0) return null;
   const need = kwp / INVERTER_OVERSIZE_RATIO;
   const invs = componentsFor(caseType, 'inverter');
   let best: { id: string; units: number; cap: number } | null = null;
@@ -138,10 +126,27 @@ export function recommend(caseType: CaseType, monthlyBill: number): Qty {
     const cap = units * kw;
     if (!best || cap < best.cap || (cap === best.cap && units < best.units)) best = { id: inv.id, units, cap };
   }
-  if (!best && invs.length) {
-    const big = invs[invs.length - 1];
-    best = { id: big.id, units: big.maxQty, cap: 0 };
-  }
+  return best;
+}
+
+/** 依電費自動配一套 / build a recommended system from the monthly bill */
+export function recommend(caseType: CaseType, monthlyBill: number): Qty {
+  const cfg = IMPACT[caseType];
+  const usage = Math.max(0, monthlyBill) / cfg.tariff;
+  const [min, max] = CASE_TYPES[caseType].kwpRange;
+  const target = Math.min(max, Math.max(min, usage / (30 * PEAK_SUN_HOURS)));
+  const qty: Qty = {};
+
+  const panel = componentsFor(caseType, 'panel')[0];
+  if (!panel?.specs.watt) return qty;
+  const step = panel.step ?? 1;
+  const wattsPerStep = panel.specs.watt * step;
+  const maxSteps = Math.floor(Math.min(panel.maxQty / step, (max * 1000) / wattsPerStep));
+  const n = Math.min(maxSteps, Math.ceil((target * 1000) / wattsPerStep)) * step;
+  qty[panel.id] = n;
+  const kwp = (n * panel.specs.watt) / 1000;
+
+  const best = recommendInverter(caseType, kwp);
   if (best) qty[best.id] = best.units;
 
   const nightUse = (usage / 30) * (1 - cfg.dayShare);

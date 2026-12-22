@@ -1,23 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { CASE_TYPES, type CaseType } from '../config/components';
 import { useT } from '../i18n/LanguageContext';
-
-function HouseArt() {
-  return (
-    <svg viewBox="0 0 160 100" className="h-full w-full" aria-hidden="true">
-      <circle cx="128" cy="22" r="8" fill="#F59E0B" />
-      <path d="M30 52 L80 24 L130 52 Z" fill="#3F3F46" />
-      {[0, 1, 2, 3].map((i) => (
-        <path key={i} d={`M${52 + i * 14} 44 l12 -7 l0 8 l-12 7 Z`} fill="#18181B" stroke={i === 3 ? '#F59E0B' : '#A1A1AA'} strokeWidth="0.8" />
-      ))}
-      <rect x="40" y="52" width="80" height="36" fill="#FFFFFF" stroke="#E4E4E7" />
-      <rect x="72" y="66" width="16" height="22" fill="#18181B" />
-      <rect x="48" y="60" width="16" height="12" fill="#E4E4E7" />
-      <rect x="96" y="60" width="16" height="12" fill="#F59E0B" />
-      <line x1="8" y1="88" x2="152" y2="88" stroke="#E4E4E7" strokeWidth="1" />
-    </svg>
-  );
-}
+import { HouseArt } from './HouseArt';
 
 function FactoryArt() {
   return (
@@ -64,7 +48,7 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
               transition={{ delay: reduce ? 0 : 0.06 * i, duration: 0.2, ease: 'easeOut' }}
               className="ui group flex min-h-11 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white text-left hover:-translate-y-0.5 hover:border-zinc-300 active:translate-y-0 active:bg-zinc-50"
             >
-              <div className="border-b border-zinc-200/80 bg-zinc-50 px-6 py-4 sm:py-6">
+              <div className="w-full border-b border-zinc-200/80 bg-zinc-50 px-6 py-4 sm:py-6">
                 <div className="h-28 sm:aspect-[16/9] sm:h-auto">
                   <Art />
                 </div>
