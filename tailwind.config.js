@@ -1,3 +1,5 @@
+import plugin from 'tailwindcss/plugin';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -30,5 +32,8 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // 桌機／平板橫式但高度不夠 / two-column layout on a short, landscape viewport
+    plugin(({ addVariant }) => addVariant('short', '@media (min-width: 1024px) and (max-height: 980px)')),
+  ],
 };

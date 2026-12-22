@@ -103,7 +103,7 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
         <span className="min-w-0">{t('sizeLine', { kwp: round(summary.kwp, 2).toFixed(2), kwh: summary.dailyKwh >= 100 ? formatMoney(Math.round(summary.dailyKwh)) : round(summary.dailyKwh, 1) })}</span>
         <span className="shrink-0"><KwpInfo /></span>
       </div>
-      <div className="relative z-10 hidden grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 pb-1 pt-3 sm:gap-4 sm:px-6 sm:pb-2 sm:pt-6 lg:grid" aria-live="polite">
+      <div className="relative z-10 hidden grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 pb-1 pt-3 sm:gap-4 sm:px-6 sm:pb-2 sm:pt-6 lg:grid short:!pt-4" aria-live="polite">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs text-zinc-500 sm:text-sm">
             {t('kpiSave')}
@@ -138,10 +138,10 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
         </div>
       </div>
 
-      <div className="relative h-40 overflow-hidden px-2 lg:h-full lg:min-h-40">
+      <div className="relative h-40 overflow-hidden px-2 lg:h-auto lg:min-h-40 lg:flex-1 short:!min-h-24">
         <Scene caseType={caseType} summary={summary} intensity={intensity} />
         {summary.kwp === 0 && (
-          <div className="absolute inset-x-4 top-1/2 z-10 mx-auto flex w-fit max-w-[34ch] -translate-y-1/2 flex-col items-center gap-2 rounded-xl border border-zinc-200/80 bg-white/90 px-3 py-3 text-center">
+          <div className="absolute inset-x-4 top-1/2 z-10 mx-auto flex w-fit max-w-[34ch] -translate-y-1/2 flex-col items-center gap-2 rounded-xl border border-zinc-200/80 bg-white/90 px-3 py-3 text-center lg:top-1 lg:translate-y-0 lg:gap-1 lg:border-transparent lg:bg-transparent lg:py-0">
             <button
               type="button"
               onClick={onRecommend}
@@ -149,7 +149,7 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
             >
               {t('emptyCta', { bill: formatMoney(bill) })}
             </button>
-            <p className="text-xs leading-[1.6] text-zinc-600">{t('emptyStage')}</p>
+            <p className="text-xs leading-[1.6] text-zinc-600 lg:hidden">{t('emptyStage')}</p>
           </div>
         )}
         <AnimatePresence>
