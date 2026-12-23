@@ -453,7 +453,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 ## 10. 發布 / 預覽
 
-- **公開預覽**：https://claude.ai/artifact/DUUb5JWQuKJncnwihVSgax 。最後紀錄是 2026-12-15 的 v2.2（深色舞台舊版），**不是目前的 `main`**。它設為「anyone with the link」，更新後外部的人會立即看到。
+- **公開預覽**：https://claude.ai/artifact/DUUb5JWQuKJncnwihVSgax 。委託人同意後，2026-12-23 更新為 `main` @ `ec3d903` 的建置。它設為「anyone with the link」，更新後外部的人會立即看到。
 - **私人審閱預覽**：https://claude.ai/artifact/5VEJXfJHHU8EszTdyXYf5b 。內容和 `main` 相同，只有委託人能開。
 - 流程：改版先更新私人審閱預覽，委託人同意後才更新公開預覽。分享權限只能由委託人在頁面的 **Share** 設定。
 - Artifact 的打包方式：
