@@ -1,4 +1,6 @@
-import { HouseArt } from './HouseArt';
+import { BuildingArt } from './Buildings';
+import { Tilt } from './Tilt';
+import { TextureButton } from './vendor/texture-button';
 import { useT } from '../i18n/LanguageContext';
 import { useState } from 'react';
 import { LEAD_CONFIG, MY_STATES, invalidFields, submitLead, type LeadField } from '../lib/lead';
@@ -40,11 +42,11 @@ const T = {
 
 function Intro({ head }: { head: string }) {
   return (
-    <div className="flex items-center gap-3 overflow-hidden rounded-2xl bg-sky p-4 lg:flex-col lg:items-start lg:justify-between lg:gap-8 lg:p-8">
-      <h1 className="flex-1 whitespace-pre-line font-display text-xl font-semibold leading-snug text-ink lg:max-w-[18ch] lg:flex-none lg:text-4xl lg:leading-tight lg:tracking-[-0.01em]">{head}</h1>
-      <div className="h-20 w-28 shrink-0 lg:h-auto lg:w-full" aria-hidden="true">
-        <HouseArt />
-      </div>
+    <div className="relative h-32 overflow-hidden rounded-2xl bg-sky lg:h-auto lg:min-h-[560px]">
+      <Tilt className="absolute inset-y-0 right-0 w-[58%] lg:inset-0 lg:w-full" max={3}>
+        <BuildingArt caseType="residential" />
+      </Tilt>
+      <h1 className="relative z-10 flex h-full w-[62%] items-center whitespace-pre-line bg-gradient-to-r from-sky from-75% to-transparent p-4 font-display text-lg font-semibold leading-snug text-ink lg:h-auto lg:w-full lg:max-w-[18ch] lg:bg-none lg:p-8 lg:text-4xl lg:leading-tight lg:tracking-[-0.01em]">{head}</h1>
     </div>
   );
 }
@@ -134,10 +136,9 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
               </p>
             )}
           </div>
-          <button type="submit" disabled={busy}
-            className="ui min-h-12 w-full rounded-full bg-amber text-base font-semibold text-ink hover:bg-amber-bright active:scale-[0.98] disabled:opacity-60">
+          <TextureButton type="submit" disabled={busy} className="w-full text-base">
             {busy ? '…' : T.cta[i]}
-          </button>
+          </TextureButton>
         </div>
       </form>
     </main>

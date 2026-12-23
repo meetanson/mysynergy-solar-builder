@@ -1,36 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CASE_TYPES, type CaseType } from '../config/components';
 import type { Summary } from '../lib/calc';
-
-type Pt = [number, number];
-interface Geo {
-  roof: { tl: Pt; tr: Pt; bl: Pt; br: Pt };
-  wall: { x: number; y: number; w: number; h: number };
-  groundY: number;
-  equipX: number;
-}
-
-const W = 440;
-const H = 250;
-const GEO: Record<CaseType, Geo> = {
-  residential: { roof: { tl: [112, 80], tr: [262, 80], bl: [70, 150], br: [304, 150] }, wall: { x: 88, y: 150, w: 198, h: 78 }, groundY: 228, equipX: 312 },
-  commercial: { roof: { tl: [40, 108], tr: [298, 108], bl: [12, 160], br: [326, 160] }, wall: { x: 22, y: 160, w: 294, h: 68 }, groundY: 228, equipX: 334 },
-};
-
-/** 和 HouseArt / FactoryArt 同一套顏色 / same materials as the site illustrations */
-const SKIN = {
-  residential: { wall: '#F8E4C9', trim: '#E5C9A3', roof: '#B45309', eave: '#92400E', door: '#92400E' },
-  commercial: { wall: '#F1F5F7', trim: '#CBD5DB', roof: '#7C8E9B', eave: '#55656F', door: '#55656F' },
-} as const;
-const GLASS = '#387087';
-const LIT = '#FCD34D';
-
-const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-/** 屋頂上 (u,v) 的點，u 左→右，v 遠→近 / point on the roof plane */
-function onRoof(g: Geo, u: number, v: number): Pt {
-  return lerp(lerp(g.roof.tl, g.roof.tr, u), lerp(g.roof.bl, g.roof.br, u), v);
-}
-const poly = (pts: Pt[]) => pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+import type { PowerSource } from '../lib/scenePower';
+import { Backdrop, Building, GEO, GROUND, H, PanelTile, SceneDefs, W, onRoof, poly, slotRect, type Pt, type SceneMode } from './Buildings';
 
 const DROP = { type: 'spring', stiffness: 360, damping: 14, mass: 0.9 } as const;
 
@@ -39,15 +11,14 @@ interface Props {
   summary: Summary;
   /** 0–1，用來控制太陽亮度和電流速度 / drives sun glow and flow speed */
   intensity: number;
+  mode: SceneMode;
+  power: PowerSource;
 }
 
-export function Scene({ caseType, summary, intensity }: Props) {
+export function Scene({ caseType, summary, intensity, mode, power }: Props) {
   const reduce = useReducedMotion();
   const g = GEO[caseType];
-  const skin = SKIN[caseType];
   const cfg = CASE_TYPES[caseType];
-  const cols = cfg.roofCols;
-  const rows = cfg.roofSlots / cols;
 
   // ── 板子格子 / panel tiles ──
   const tiles: { key: string; hi: boolean }[] = [];
@@ -56,18 +27,6 @@ export function Scene({ caseType, summary, intensity }: Props) {
     for (let i = 0; i < n; i++) tiles.push({ key: `${comp.id}-${i}`, hi: comp.tier > 1 });
   }
   const overflow = Math.max(0, tiles.length - cfg.roofSlots);
-
-  const gu = 0.006;
-  const gv = 0.035;
-  const slotPoly = (slot: number) => {
-    const r = rows - 1 - Math.floor(slot / cols); // 從屋簷那一排開始鋪 / fill from the eave row
-    const c = slot % cols;
-    const u0 = c / cols + gu;
-    const u1 = (c + 1) / cols - gu;
-    const v0 = r / rows + gv;
-    const v1 = (r + 1) / rows - gv;
-    return { u0, u1, v0, v1, pts: [onRoof(g, u0, v0), onRoof(g, u1, v0), onRoof(g, u1, v1), onRoof(g, u0, v1)] as Pt[] };
-  };
 
   // ── 設備 / equipment ──
   const inverters = summary.items.filter((i) => i.comp.category === 'inverter');
@@ -82,59 +41,54 @@ export function Scene({ caseType, summary, intensity }: Props) {
 
   const invW = 20;
   const invH = 30;
-  const invY = g.groundY - invH;
-  const rackX = g.equipX + 78;
+  const invY = GROUND - invH;
+  const rackX = g.equipX + 76;
   const rackW = 26;
   const cellH = 7;
   const cellGap = 1.6;
 
   const hasPanels = tiles.length > 0;
   const hasInverter = invUnits.length > 0;
-  const flowing = hasPanels && hasInverter;
+  const night = mode !== 'day';
+  const fromSolar = power === 'solar' && hasPanels && hasInverter;
+  const fromBattery = power === 'battery';
+  const flowing = fromSolar || fromBattery;
+  const lit = flowing || (mode === 'night' && power !== 'off');
   const flowDur = `${(2.2 - 1.7 * intensity).toFixed(2)}s`;
 
-  const roofOut = onRoof(g, 0.97, 0.98);
+  const roofOut = onRoof(caseType, 0.97, 0.98);
   const invTop: Pt = [g.equipX + invW / 2, invY];
   const pathRoof = `M ${roofOut[0]} ${roofOut[1]} C ${roofOut[0] + 18} ${roofOut[1] + 2}, ${invTop[0]} ${roofOut[1] + 6}, ${invTop[0]} ${invTop[1]}`;
-  const houseY = g.groundY - 16;
+  const houseY = GROUND - 16;
   const pathHouse = `M ${g.equipX} ${houseY} L ${g.wall.x + g.wall.w - 2} ${houseY}`;
   const invRight = g.equipX + Math.max(1, invShown.length) * 24 - 4;
-  const batY = g.groundY - 12;
+  const batY = GROUND - 12;
   const pathBattery = `M ${invRight} ${batY} L ${rackX} ${batY}`;
 
-  const lit = flowing;
   const sunGlow = 0.25 + 0.75 * intensity;
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full overflow-visible" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true">
-      <defs>
-        <linearGradient id="pv" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#24527A" />
-          <stop offset="1" stopColor="#183958" />
-        </linearGradient>
-        <linearGradient id="pvHi" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1B3148" />
-          <stop offset="1" stopColor="#0B1826" />
-        </linearGradient>
-        <radialGradient id="sunGlow">
-          <stop offset="0" stopColor="#F59E0B" stopOpacity="0.55" />
-          <stop offset="0.35" stopColor="#F59E0B" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#F59E0B" stopOpacity="0" />
-        </radialGradient>
-      </defs>
+      <SceneDefs />
+      <Backdrop mode={mode} />
 
-      {/* 太陽 / sun */}
-      <motion.circle cx={398} cy={34} r={90} fill="url(#sunGlow)" animate={{ opacity: sunGlow }} transition={{ duration: 0.8 }} />
-      <g className="sun-rays" style={{ transformOrigin: '398px 34px' }}>
+      {/* 太陽、月亮 / sun and moon */}
+      <g style={{ opacity: night ? 1 : 0, transition: 'opacity 700ms ease-out' }}>
+        <circle cx={398} cy={44} r={14} fill="#F4F1E4" />
+        <circle cx={404} cy={40} r={12} fill="#122341" />
+      </g>
+      <g style={{ opacity: night ? 0 : 1, transition: 'opacity 700ms ease-out' }}>
+      <motion.circle cx={398} cy={44} r={90} fill="url(#sunGlow)" animate={{ opacity: sunGlow }} transition={{ duration: 0.8 }} />
+      <g className="sun-rays" style={{ transformOrigin: '398px 44px' }}>
         {Array.from({ length: 10 }).map((_, i) => {
           const a = (i / 10) * Math.PI * 2;
           return (
             <line
               key={i}
               x1={398 + Math.cos(a) * 24}
-              y1={34 + Math.sin(a) * 24}
+              y1={44 + Math.sin(a) * 24}
               x2={398 + Math.cos(a) * 31}
-              y2={34 + Math.sin(a) * 31}
+              y2={44 + Math.sin(a) * 31}
               stroke="#F59E0B"
               strokeWidth="2.4"
               strokeLinecap="round"
@@ -143,55 +97,15 @@ export function Scene({ caseType, summary, intensity }: Props) {
           );
         })}
       </g>
-      <circle cx={398} cy={34} r={17} fill="#F59E0B" />
+      <circle cx={398} cy={44} r={17} fill="#F59E0B" />
+      </g>
 
-      {/* 地面 / ground */}
-      <rect x={-W} y={g.groundY} width={W * 3} height={H} fill="#DDE5D8" />
-
-      {/* 牆 / wall */}
-      <rect x={g.wall.x} y={g.wall.y} width={g.wall.w} height={g.wall.h} fill={skin.wall} />
-      <rect x={g.wall.x} y={g.wall.y} width={g.wall.w} height={5} fill={skin.trim} />
-      {caseType === 'residential' ? (
-        <>
-          <rect x={g.wall.x + g.wall.w / 2 - 15} y={g.groundY - 40} width={30} height={40} rx={2} fill={skin.door} />
-          {[g.wall.x + 22, g.wall.x + g.wall.w - 62].map((x) => (
-            <motion.rect key={x} x={x} y={g.wall.y + 18} width={40} height={24} rx={2} stroke="#FFFAF0" strokeWidth={3} animate={{ fill: lit ? LIT : GLASS }} transition={{ duration: 0.6 }} />
-          ))}
-        </>
-      ) : (
-        <>
-          {[0, 1, 2].map((i) => {
-            const dw = 56;
-            const x = g.wall.x + 26 + i * ((g.wall.w - 52 - dw) / 2);
-            return (
-              <g key={i}>
-                <rect x={x} y={g.groundY - 40} width={dw} height={40} fill={skin.door} />
-                {Array.from({ length: 6 }).map((_, j) => (
-                  <rect key={j} x={x} y={g.groundY - 37 + j * 6.4} width={dw} height={1.2} fill="#7C8E9B" />
-                ))}
-              </g>
-            );
-          })}
-          <motion.rect x={g.wall.x + 16} y={g.wall.y + 10} width={g.wall.w - 32} height={8} rx={2} animate={{ fill: lit ? LIT : GLASS }} transition={{ duration: 0.6 }} />
-        </>
-      )}
-
-      {/* 屋頂 / roof */}
-      <polygon points={poly([g.roof.tl, g.roof.tr, g.roof.br, g.roof.bl])} fill={skin.roof} />
-      <line x1={g.roof.tl[0]} y1={g.roof.tl[1]} x2={g.roof.tr[0]} y2={g.roof.tr[1]} stroke={skin.eave} strokeWidth="2" />
-      <line x1={g.roof.bl[0] - 2} y1={g.roof.bl[1]} x2={g.roof.br[0] + 2} y2={g.roof.br[1]} stroke={skin.eave} strokeWidth="4" />
+      <Building caseType={caseType} mode={mode} lit={lit} />
       {Array.from({ length: cfg.roofSlots }).map((_, slot) => (
-        <polygon key={`s${slot}`} points={poly(slotPoly(slot).pts)} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.35)" strokeWidth="0.6" strokeDasharray="2 2" />
+        <polygon key={`s${slot}`} points={poly(slotRect(caseType, slot).pts)} fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.28)" strokeWidth="0.6" strokeDasharray="2 2" />
       ))}
       <AnimatePresence>
-        {tiles.slice(0, cfg.roofSlots).map((tile, slot) => {
-          const { u0, u1, v0, v1, pts } = slotPoly(slot);
-          const um = (u0 + u1) / 2;
-          const a = onRoof(g, um, v0);
-          const b = onRoof(g, um, v1);
-          const h1 = [onRoof(g, u0, v0 + (v1 - v0) / 3), onRoof(g, u1, v0 + (v1 - v0) / 3)];
-          const h2 = [onRoof(g, u0, v0 + (2 * (v1 - v0)) / 3), onRoof(g, u1, v0 + (2 * (v1 - v0)) / 3)];
-          return (
+        {tiles.slice(0, cfg.roofSlots).map((tile, slot) => (
             <motion.g
               key={tile.key}
               initial={reduce ? { opacity: 0 } : { y: -90, opacity: 0 }}
@@ -199,16 +113,28 @@ export function Scene({ caseType, summary, intensity }: Props) {
               exit={reduce ? { opacity: 0 } : { y: -18, opacity: 0, transition: { duration: 0.18 } }}
               transition={reduce ? { duration: 0.2 } : { y: DROP, opacity: { duration: 0.1 } }}
             >
-              <polygon points={poly(pts)} fill={tile.hi ? 'url(#pvHi)' : 'url(#pv)'} stroke={tile.hi ? '#FBBF24' : '#BAE6FD'} strokeWidth={tile.hi ? 1 : 0.7} />
-              <g stroke="rgba(186,230,253,0.55)" strokeWidth="0.45">
-                <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
-                <line x1={h1[0][0]} y1={h1[0][1]} x2={h1[1][0]} y2={h1[1][1]} />
-                <line x1={h2[0][0]} y1={h2[0][1]} x2={h2[1][0]} y2={h2[1][1]} />
-              </g>
+              <PanelTile caseType={caseType} slot={slot} hi={tile.hi} />
             </motion.g>
-          );
-        })}
+        ))}
       </AnimatePresence>
+      <polygon points={poly([g.roof.tl, g.roof.tr, g.roof.br, g.roof.bl])} fill="#0B1730" style={{ opacity: night ? 0.45 : 0, transition: 'opacity 700ms ease-out' }} />
+      {/* 裝好板子時掃描一次 / one scan pass when the array changes */}
+      {hasPanels && !reduce && (
+        <g clipPath="url(#roofClip)">
+          <clipPath id="roofClip"><polygon points={poly([g.roof.tl, g.roof.tr, g.roof.br, g.roof.bl])} /></clipPath>
+          <motion.rect key={`${caseType}-${summary.kwp}`} x={0} y={g.roof.tl[1]} width={46} height={g.roof.bl[1] - g.roof.tl[1]} fill="url(#scan)" initial={{ x: -60, opacity: 1 }} animate={{ x: 340, opacity: [1, 1, 0] }} transition={{ duration: 1.1, delay: 0.45, ease: 'easeInOut' }} />
+        </g>
+      )}
+      {/* 即時讀數 / live readout */}
+      {fromSolar && (
+        <g>
+          <path d={`M${onRoof(caseType, 0.86, 0.3).join(' ')}L${g.roof.tr[0] + 14} ${g.roof.tr[1] - 16}H${g.roof.tr[0] + 22}`} stroke="#0E7490" strokeWidth="1" fill="none" />
+          <circle cx={onRoof(caseType, 0.86, 0.3)[0]} cy={onRoof(caseType, 0.86, 0.3)[1]} r="2.4" fill="#FFFFFF" stroke="#0E7490" strokeWidth="1.2" />
+          <rect x={g.roof.tr[0] + 22} y={g.roof.tr[1] - 26} width={56} height={20} rx={5} fill="#0B1730" />
+          <circle cx={g.roof.tr[0] + 30} cy={g.roof.tr[1] - 16} r="2.2" fill="#67E8F9" />
+          <text x={g.roof.tr[0] + 73} y={g.roof.tr[1] - 12} textAnchor="end" fontSize="11" fontWeight="600" fill="#ECFEFF" style={{ fontVariantNumeric: 'tabular-nums' }}>{summary.peakKw >= 100 ? Math.round(summary.peakKw) : summary.peakKw.toFixed(1)}kW</text>
+        </g>
+      )}
       {overflow > 0 && (
         <g>
           <rect x={g.roof.tr[0] - 34} y={g.roof.tr[1] - 18} width={42} height={15} rx={7.5} fill="#F59E0B" />
@@ -220,17 +146,19 @@ export function Scene({ caseType, summary, intensity }: Props) {
 
       {/* 電流 / energy flow */}
       {flowing && (
-        <g fill="none" strokeLinecap="round">
-          <path d={pathRoof} stroke="rgba(217,119,6,0.22)" strokeWidth="3" />
-          <path d={pathRoof} stroke="#D97706" strokeWidth="2" className="flow" style={{ animationDuration: flowDur }} />
-          <path d={pathHouse} stroke="rgba(217,119,6,0.22)" strokeWidth="3" />
-          <path d={pathHouse} stroke="#D97706" strokeWidth="2" className="flow" style={{ animationDuration: flowDur }} />
-          {cellsShown > 0 && (
-            <>
-              <path d={pathBattery} stroke="rgba(217,119,6,0.22)" strokeWidth="3" />
-              <path d={pathBattery} stroke="#D97706" strokeWidth="2" className="flow" style={{ animationDuration: flowDur }} />
-            </>
-          )}
+        <g fill="none" strokeLinecap="round" stroke="#D97706">
+          {[fromSolar && pathRoof, pathHouse, cellsShown > 0 && pathBattery].map((d) => d && (
+            <g key={d}>
+              <path d={d} strokeOpacity="0.3" strokeWidth="3.5" />
+              <path d={d} stroke={night ? '#FBBF24' : '#D97706'} strokeWidth="2" className="flow" style={{ animationDuration: flowDur, animationDirection: fromBattery && d === pathBattery ? 'reverse' : undefined }} />
+              {/* 能量光點 / energy pulses */}
+              {!reduce && [0, 0.5].map((o) => (
+                <circle key={o} r="2.6" fill="#FFF7D6" stroke="#F59E0B" strokeWidth="1.2">
+                  <animateMotion path={d} dur="1.8s" begin={`${-o * 1.8}s`} repeatCount="indefinite" keyPoints={fromBattery && d === pathBattery ? '1;0' : '0;1'} keyTimes="0;1" calcMode="linear" />
+                </circle>
+              ))}
+            </g>
+          ))}
         </g>
       )}
 
@@ -274,12 +202,12 @@ export function Scene({ caseType, summary, intensity }: Props) {
         ))}
       </AnimatePresence>
       {invUnits.length > 3 && (
-        <text x={g.equipX + 70} y={invY - 3} textAnchor="end" fontSize="11" fontWeight="600" fill="#92400E" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={g.equipX + 70} y={invY - 3} textAnchor="end" fontSize="11" fontWeight="600" fill={night ? '#FDE68A' : '#92400E'} style={{ fontVariantNumeric: 'tabular-nums' }}>
           ×{invUnits.length}
         </text>
       )}
       {hasInverter && (
-        <text x={g.equipX + (invShown.length * 24 - 4) / 2} y={g.groundY + 13} textAnchor="middle" fontSize="11" fontWeight="500" fill="#3F3F46" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={g.equipX + (invShown.length * 24 - 4) / 2} y={GROUND + 13} textAnchor="middle" fontSize="11" fontWeight="600" fill={night ? '#F4F4F5' : '#27272A'} style={{ fontVariantNumeric: 'tabular-nums' }}>
           {summary.inverterKw}kW
         </text>
       )}
@@ -288,7 +216,7 @@ export function Scene({ caseType, summary, intensity }: Props) {
       {cellsShown > 0 && (
         <rect
           x={rackX - 2}
-          y={g.groundY - cellsShown * (cellH + cellGap) - 3}
+          y={GROUND - cellsShown * (cellH + cellGap) - 3}
           width={rackW + 4}
           height={cellsShown * (cellH + cellGap) + 3}
           rx={3}
@@ -297,7 +225,7 @@ export function Scene({ caseType, summary, intensity }: Props) {
       )}
       <AnimatePresence>
         {Array.from({ length: cellsShown }).map((_, i) => {
-          const y = g.groundY - (i + 1) * (cellH + cellGap);
+          const y = GROUND - (i + 1) * (cellH + cellGap);
           return (
             <motion.g
               key={i}
@@ -322,12 +250,12 @@ export function Scene({ caseType, summary, intensity }: Props) {
         })}
       </AnimatePresence>
       {batteryPacks > 10 && (
-        <text x={rackX + rackW + 3} y={g.groundY - cellsShown * (cellH + cellGap) - 4} textAnchor="end" fontSize="11" fontWeight="600" fill="#92400E" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={rackX + rackW + 3} y={GROUND - cellsShown * (cellH + cellGap) - 4} textAnchor="end" fontSize="11" fontWeight="600" fill={night ? '#FDE68A' : '#92400E'} style={{ fontVariantNumeric: 'tabular-nums' }}>
           ×{batteryPacks}
         </text>
       )}
       {cellsShown > 0 && (
-        <text x={caseType === 'commercial' ? W - 1 : rackX + rackW / 2} y={g.groundY + 13} textAnchor={caseType === 'commercial' ? 'end' : 'middle'} fontSize="11" fontWeight="500" fill="#3F3F46" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={caseType === 'commercial' ? W - 1 : rackX + rackW / 2} y={GROUND + 13} textAnchor={caseType === 'commercial' ? 'end' : 'middle'} fontSize="11" fontWeight="600" fill={night ? '#F4F4F5' : '#27272A'} style={{ fontVariantNumeric: 'tabular-nums' }}>
           {summary.batteryKwh}kWh
         </text>
       )}

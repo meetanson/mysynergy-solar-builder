@@ -73,6 +73,7 @@ mysynergy-solar-builder/
 ├─ tailwind.config.js / postcss.config.js
 ├─ README.md                  給委託人看的：怎麼改價格、加規格、估算公式
 ├─ HANDOFF.md                 本文件
+├─ THIRD_PARTY_NOTICES.md      第三方 UI 元件的授權聲明
 ├─ docs/LEAD_CAPTURE_SETUP.md 客戶資料接收設定（Google Sheet + Apps Script + PDPA）
 └─ src/
    ├─ main.tsx                StrictMode → MotionConfig(reducedMotion="user") → LanguageProvider → App
@@ -84,6 +85,8 @@ mysynergy-solar-builder/
    ├─ lib/calc.ts             summarize()、gainPerTap()、fmtGain()、round()、formatMoney()
    ├─ lib/impact.ts           computeImpact()、recommendInverter()、recommend()、fmtTime()
    ├─ lib/lead.ts             ★ LEAD_CONFIG、州屬清單、validateLead()、invalidFields()、spamGuard()、submitLead()
+   ├─ lib/scenePower.ts       白天 / 晚上 / 停電時的供電來源（場景用）
+   ├─ lib/cn.ts               合併 className
    ├─ lib/useDialog.ts        對話框共用：焦點進入、Tab 鎖定、Esc、鎖捲動、關閉後焦點返回
    ├─ lib/useCountUp.ts       數字跳動 hook
    ├─ state/useBuild.ts       useReducer：caseType、buildCase、qty、bill、quotes；報價清單同步 localStorage
@@ -91,17 +94,19 @@ mysynergy-solar-builder/
    ├─ i18n/dict.ts            zh / en / ms 三組文案
    ├─ i18n/warningText.ts     把 Warning 轉成文案（Stage 和 QuoteSummary 共用）
    ├─ i18n/LanguageContext.tsx  useT() → { lang, setLang, t, l }
-   ├─ **/*.test.ts            Vitest：calc、impact、lead、components、dict、useBuild
+   ├─ **/*.test.ts            Vitest：calc、impact、scenePower、lead、components、dict、useBuild
    └─ components/
       ├─ Steps.tsx            流程進度：聯絡資料 → 選案件 → 組裝 → 報價
       ├─ LeadGate.tsx         第一步：聯絡資料 + 條款 + PDPA（文案寫在檔案內）
       ├─ CaseSelect.tsx       第二步：住家 / 廠房兩張卡片
-      ├─ HouseArt.tsx         房子插畫（LeadGate 和 CaseSelect 共用）
+      ├─ Buildings.tsx        住家和廠房插畫、天空、樹、屋頂座標；Scene、LeadGate、CaseSelect 共用
+      ├─ Tilt.tsx             滑鼠移動時輕微傾斜（自寫）
+      ├─ vendor/              改自第三方元件庫：highlight、glare-hover、texture-button、sliding-number
       ├─ Header.tsx           Logo、LangToggle（中 / EN / BM）、QuoteButton（數量徽章）
       ├─ Skeleton.tsx         Workbench 載入中的骨架畫面
       ├─ BillInput.tsx        電費數字輸入 + 滑桿 + 「依 RM X 電費幫我配」
       ├─ Stage.tsx            舞台：白話 KPI、Scene、空舞台提示、警告、ApplianceRow、GainPops
-      ├─ Scene.tsx            SVG 場景（440×250）：房子 / 廠房、屋頂板子、設備、電流
+      ├─ Scene.tsx            SVG 場景（440×300）：房子 / 廠房、屋頂板子、設備、電流
       ├─ ApplianceRow.tsx     LoadSim（共用狀態）、ApplianceRow（用量條）、ApplianceChips（電器開關）
       ├─ ImpactPanel.tsx      24 小時時間軸、停電可撐多久、「怎麼估算的？」；匯出 useFmtHours
       ├─ ComponentGrid.tsx    各類別元件清單、「建議」徽章、類別分頁 CategoryTabs
@@ -305,6 +310,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 | `setBill` | 設定電費 |
 | `clear` | 清空 qty（不刪已存報價） |
 | `startOver` | 清空 qty，並清空已存報價清單（記憶體與 localStorage） |
+| `restore` | 還原 qty 和 quotes（提示裡的「復原」用） |
 | `addQuote` | 把目前配置存成新的 QuoteEntry，放在陣列最前面（id = 目前最大 id + 1） |
 
 `useBuild` 啟動時用 `loadQuotes()` 還原報價清單，之後 `quotes` 一變就寫回 `localStorage`（空清單則 `removeItem`）。寫入包在 try/catch 裡。只存已加入報價單的配置，不存目前正在組的草稿，也不存客戶個資。
@@ -341,19 +347,20 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 ### 7.5 Stage（白底、細邊框、`rounded-2xl`）
 1. **白話 KPI**（手機和桌機都顯示，`aria-live="polite"`）：每月約省 RM（琥珀色大字）、系統大小與日發電、「用電抵銷」百分比和進度條、「停電可撐」。
-2. **Scene**（見 7.6）。沒有板子時左上角顯示一句提示，一鍵配置的按鈕只放在 BillInput。
-3. **警告條**：amber-soft 底，浮在場景頂部，只顯示第一個警告。
-4. 廠房案件有板子、沒有警告時，左上角顯示「每格 = 10 片板」。
+2. **Scene**（見 7.6）。左上角是「白天 / 晚上 / 停電」切換，下面一句話說明這時的電從哪來；沒有板子時改顯示提示。只是示意，不影響任何計算。
+3. **警告條**：amber-soft 底，放在切換鈕下面並取代說明，只顯示第一個警告。
+4. 廠房案件有板子時，左下角顯示「每格 = 10 片板」。
 5. **ApplianceRow**（見 7.7）。
 6. **GainPops**：總數值變化時冒出「大太陽 +0.47 kW」等；一次變超過 2 種數值時不冒。
 
-### 7.6 Scene.tsx（SVG viewBox 440×250，`xMidYMax meet`）
-- **太陽**：右上角 (398, 34)，光暈和光芒的透明度隨 `intensity = min(1, kwp / 案件上限)` 變化。
-- **房子 / 廠房**：配色在 `SKIN`，和 HouseArt、FactoryArt 一致（住家米色牆、紅棕屋頂；廠房淺灰牆、灰藍屋頂），背景是 `sky`；系統通電時窗戶亮成 #FCD34D。
-- **屋頂**：梯形四角座標（住家 tl[112,80] tr[262,80] bl[70,150] br[304,150]；廠房 tl[40,108] tr[298,108] bl[12,160] br[326,160]）。板子位置用**雙線性插值** `onRoof(u, v)` 算出，**從屋簷那一排開始鋪**。超出格數時顯示「+N」徽章。
+### 7.6 Scene.tsx（SVG viewBox 440×300，`xMidYMax meet`）
+- **插畫**：都在 `Buildings.tsx`。住家是馬來西亞常見的兩層洋房：紅瓦斜頂、通風花磚、窗花、冷氣外機、車棚、圍牆和自動門、九重葛、雞蛋花樹；廠房是玻璃辦公室、裝卸口和貨車。不要加泳池或椰子樹（委託人覺得椰子樹奇怪，並要求像一般馬來西亞住家）。
+- **時段**：白天有太陽，光暈隨 `intensity = min(1, kwp / 案件上限)` 變化；晚上和停電是夜景加月亮。供電來源由 `scenePower()` 決定，家裡有電窗戶才亮，停電又沒電池時全暗。
+- **屋頂**：座標在 `GEO`，板子位置用**雙線性插值** `onRoof(caseType, u, v)` 算出，**從屋簷那一排開始鋪**。超出格數時顯示「+N」徽章。
 - **板子**：深藍漸層；tier > 1 顏色更深並加琥珀邊框。從 y−90 以 spring（stiffness 360、damping 14、mass 0.9）落下。
 - **設備**：控制器最多畫 3 個；逆變器最多畫 3 台，電池最多畫 10 格，超過時顯示「×N」。下方標示總 kW 和總 kWh。
-- **電流**：有板子**而且**有逆變器時才流動：屋頂 → 逆變器 → 房子，有電池時再加逆變器 → 電池。流速 `2.2 − 1.7 × intensity` 秒。
+- **電流**：白天有板子**而且**有逆變器時，屋頂 → 逆變器 → 房子和電池；晚上或停電改由電池 → 逆變器 → 房子。流速 `2.2 − 1.7 × intensity` 秒，沿線有光點。
+- **科技感**：屋頂旁的即時 kW 讀數（`summary.peakKw`）、板子數量改變時掃描光掃過一次。減少動態時光點、掃描光和舞台金色光邊都停用。
 - SVG 是 `aria-hidden`，資訊由文字提供。
 
 ### 7.7 ApplianceRow（白天用電模擬）
@@ -420,6 +427,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - 字型：`font-display` 和 `font-sans` 都是 Inter + Noto Sans TC。會變動的數字加 `.tnum`（等寬數字）。
 - 圓角：舞台、案件卡片和 modal 用 `rounded-2xl`，元件卡片用 `rounded-xl`，按鈕全圓。
 - 圖示全部自繪 SVG，**不用 emoji**。
+- 外部元件庫（授權見 `THIRD_PARTY_NOTICES.md`）：Animate UI Highlight（時段切換、類別分頁）、React Bits GlareHover（案件卡片）、Cult UI TextureButton（三個主要按鈕）、Motion Primitives SlidingNumber（每月省錢數字）、Libraries.dev border-beam（系統供電時的舞台光邊）。Aceternity UI 的授權不允許在公開 repo 散布原始碼，所以只參考傾斜互動，`Tilt.tsx` 是自己寫的；不要貼它的程式碼進來。
 - 無障礙：
   - `:focus-visible` 顯示 2px 深色外框，主要觸控目標 ≥ 44px，圖示按鈕要有 aria-label。
   - 會變動的重要資訊放在 `aria-live` 區塊；對話框加 `role="dialog"` 和 `aria-modal`。
@@ -494,6 +502,9 @@ QuoteEntry = { id: number; caseType; qty; bill }
     - 首頁說明用途、加流程進度、錯誤顯示在欄位旁；手機先問電費並直接看到省錢數字；冷氣晶片和電費框對齊。
     - 回到選案件再選同一種案件，不再清掉已配好的內容。
     - 插畫和組裝場景用同一套配色；對話框焦點行為統一。計算、元件和價格沒有改。
+13. **房子與場景升級**（12-23，同一分支，待委託人確認）：
+    - 委託人要求房子更豪華、使用六個 UI 元件庫、加強 UX、加入適當科技感，並符合馬來西亞熱帶和一般住家。
+    - 重畫住家和廠房，加入白天 / 晚上 / 停電切換、即時讀數；「幫我配」蓋掉已有配置或「清空重新組」後可以按「復原」。
 
 ---
 
@@ -530,7 +541,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 ## 13. 接手步驟
 
 1. `git clone https://github.com/meetanson/mysynergy-solar-builder.git`，然後 `npm install`。
-2. 執行 `npm test` 和 `npm run build`，確認起點正常。2026-12-23 在 `feat/ui-flow-polish` 上是 43 個測試全部通過，build 成功（`main` @ `33c94b2` 是 41 個）。
+2. 執行 `npm test` 和 `npm run build`，確認起點正常。2026-12-23 在 `feat/ui-flow-polish` 上是 48 個測試全部通過，build 成功（`main` @ `33c94b2` 是 41 個）。
 3. 從 `main` 開新分支修改。
 4. 驗證：測試和 build 通過；三種語言都切換過；375px 沒有橫向捲動；1024×768 舞台沒有被切掉；減少動態時動畫會停止。
 5. 給委託人看過，同意後才合併、推送或更新公開預覽。

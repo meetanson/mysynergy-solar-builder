@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 
-export function Toast({ message }: { message: string | null }) {
+export interface ToastAction { label: string; run: () => void }
+
+export function Toast({ message, action }: { message: string | null; action?: ToastAction }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-20 z-[60] flex justify-center px-4" role="status" aria-live="polite">
       <AnimatePresence>
@@ -19,6 +21,11 @@ export function Toast({ message }: { message: string | null }) {
               </svg>
             </span>
             {message}
+            {action && (
+              <button type="button" onClick={action.run} className="ui pointer-events-auto -my-2 -mr-3 min-h-11 rounded-full px-3 font-semibold text-[#FCD34D] underline underline-offset-4 hover:text-white focus-visible:outline-white">
+                {action.label}
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

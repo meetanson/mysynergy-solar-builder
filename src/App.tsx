@@ -8,7 +8,7 @@ import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
 import { WorkbenchSkeleton } from './components/Skeleton';
 import { Steps } from './components/Steps';
-import { Toast } from './components/Toast';
+import { Toast, type ToastAction } from './components/Toast';
 import { LeadGate } from './components/LeadGate';
 import { useT } from './i18n/LanguageContext';
 import { summarize } from './lib/calc';
@@ -71,7 +71,8 @@ export default function App() {
   const quoteRef = useRef<HTMLButtonElement>(null);
   const [flyers, setFlyers] = useState<Flyer[]>([]);
   const [bump, setBump] = useState(0);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; action?: ToastAction } | null>(null);
+  const toastTimer = useRef<number>();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [impactOpen, setImpactOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -92,10 +93,12 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [caseType, leadDone]);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 1800);
-  }, []);
+  const showToast = useCallback((message: string, undo?: () => void) => {
+    window.clearTimeout(toastTimer.current);
+    const action = undo && { label: t('undo'), run: () => { undo(); setToast(null); } };
+    setToast({ message, action });
+    toastTimer.current = window.setTimeout(() => setToast(null), undo ? 7000 : 1800);
+  }, [t]);
 
   const finishSubmit = useCallback(() => {
     setBump((b) => b + 1);
@@ -133,7 +136,8 @@ export default function App() {
   const applyRecommended = () => {
     if (!caseType) return;
     dispatch({ type: 'setQty', qty: recommend(caseType, bill) });
-    showToast(t('toastRecommended'));
+    // 已經手動配過的內容可以復原 / a hand-made build can be brought back
+    showToast(t('toastRecommended'), Object.keys(qty).length > 0 ? () => dispatch({ type: 'restore', qty, quotes }) : undefined);
   };
 
   const closeSummary = useCallback(() => setSummaryOpen(false), []);
@@ -212,7 +216,7 @@ export default function App() {
         </ImpactSheet>
       )}
       <FlyToCart flyers={flyers} onDone={removeFlyer} />
-      <Toast message={toast} />
+      <Toast message={toast?.message ?? null} action={toast?.action} />
       <AnimatePresence>
         {summaryOpen && (
           <QuoteSummary
@@ -222,6 +226,7 @@ export default function App() {
             onStartOver={() => {
               dispatch({ type: 'startOver' });
               setSummaryOpen(false);
+              showToast(t('toastCleared'), () => dispatch({ type: 'restore', qty, quotes }));
             }}
           />
         )}

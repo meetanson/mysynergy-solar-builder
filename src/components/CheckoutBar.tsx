@@ -4,6 +4,7 @@ import { formatMoney, type Summary } from '../lib/calc';
 import type { Impact } from '../lib/impact';
 import { useCountUp } from '../lib/useCountUp';
 import { useFmtHours } from './ImpactPanel';
+import { TextureButton } from './vendor/texture-button';
 
 interface Props {
   submitting: boolean;
@@ -61,14 +62,9 @@ export function CheckoutBar({ submitting, summary, impact, onSubmit, onOpenImpac
           {info}
         </button>
         <div className="hidden min-w-0 flex-1 lg:block">{info}</div>
-        <button
-          type="button"
-          onClick={onSubmit}
-          disabled={empty || submitting}
-          className="ui min-h-12 max-w-[44%] shrink-0 rounded-full bg-amber px-3 text-sm font-semibold text-ink hover:bg-amber-bright active:scale-[0.98] active:bg-[#B45309] disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-400 disabled:active:scale-100 sm:px-8 sm:text-base"
-        >
+        <TextureButton type="button" onClick={onSubmit} disabled={empty || submitting} className="max-w-[44%] shrink-0 text-sm sm:text-base" innerClassName="px-4 sm:px-8">
           {priced ? t('addToQuote') : t('getQuote')}
-        </button>
+        </TextureButton>
       </div>
     </div>
   );

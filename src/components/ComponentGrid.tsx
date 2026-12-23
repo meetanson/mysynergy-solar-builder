@@ -16,6 +16,7 @@ import { round, type Qty } from '../lib/calc';
 import { recommendInverter } from '../lib/impact';
 import { ComponentCard } from './ComponentCard';
 import { Icon } from './Icon';
+import { Highlight, HighlightItem } from './vendor/highlight';
 
 interface Props {
   caseType: CaseType;
@@ -108,28 +109,31 @@ export function CategoryTabs() {
   return (
     <nav aria-label={t('tabsLabel')} className="min-w-0">
       <div className="grid grid-cols-[1fr_1.55fr_1fr_1.25fr] gap-1 sm:grid-cols-4 rounded-xl bg-zinc-100 p-1">
+        <Highlight controlledItems click={false} value={active} className="inset-0 rounded-lg border border-zinc-200/80 bg-white" exitDelay={0}>
         {CATEGORY_ORDER.map((cat) => {
           const on = active === cat;
           return (
+            <HighlightItem key={cat} value={cat} className="min-w-0">
             <button
-              key={cat}
               type="button"
               aria-label={t(`cat_${cat}` as DictKey)}
               aria-current={on ? 'true' : undefined}
               onClick={() => {
                 document.getElementById(sectionId(cat))?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
               }}
-              className={`ui flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-center text-[11px] font-medium leading-tight xl:flex-row xl:gap-2 xl:px-2 lg:text-sm ${
+              className={`ui flex h-full min-h-11 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-center text-[11px] font-medium leading-tight xl:flex-row xl:gap-2 xl:px-2 lg:text-sm ${
                 on
-                  ? 'border border-zinc-200/80 bg-white text-ink'
-                  : 'border border-transparent text-zinc-600 hover:text-ink active:bg-zinc-200/70'
+                  ? 'text-ink'
+                  : 'text-zinc-600 hover:text-ink active:bg-zinc-200/70'
               }`}
             >
               <Icon name={CATEGORY_ICON[cat]} className="h-4 w-4 shrink-0" />
               <span className="w-full whitespace-normal break-words text-balance xl:w-auto">{cat === 'controller' ? t('controllerTab') : t(`cat_${cat}` as DictKey)}</span>
             </button>
+            </HighlightItem>
           );
         })}
+        </Highlight>
       </div>
     </nav>
   );

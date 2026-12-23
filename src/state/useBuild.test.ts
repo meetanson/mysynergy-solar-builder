@@ -24,3 +24,19 @@ describe('setCase', () => {
     expect(factory.bill).toBe(IMPACT.commercial.defaultBill);
   });
 });
+
+describe('undo', () => {
+  it('restore brings back the build and saved quotes after starting over', () => {
+    const before: State = {
+      caseType: 'residential',
+      buildCase: 'residential',
+      qty: { 'any-panel': 4 },
+      bill: 450,
+      quotes: [{ id: 1, caseType: 'residential', qty: { 'any-panel': 4 }, bill: 450 }],
+    };
+    const cleared = reducer(before, { type: 'startOver' });
+    expect(cleared.qty).toEqual({});
+    expect(cleared.quotes).toEqual([]);
+    expect(reducer(cleared, { type: 'restore', qty: before.qty, quotes: before.quotes })).toEqual(before);
+  });
+});

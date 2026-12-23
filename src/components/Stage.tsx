@@ -1,11 +1,18 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { forwardRef, memo, useCallback, useEffect, useRef, useState } from 'react';
 import { CASE_TYPES, PEAK_DERATE, type CaseType } from '../config/components';
 import { warningText } from '../i18n/warningText';
 import { useT } from '../i18n/LanguageContext';
 import { formatMoney, round, type Gain, type Summary } from '../lib/calc';
 import type { Impact } from '../lib/impact';
+import { fmtTime } from '../lib/impact';
+import { scenePower } from '../lib/scenePower';
 import { useCountUp } from '../lib/useCountUp';
+import { BorderBeam } from 'border-beam';
+import type { SceneMode } from './Buildings';
+import { Tilt } from './Tilt';
+import { Highlight, HighlightItem } from './vendor/highlight';
+import { SlidingNumber } from './vendor/sliding-number';
 import { ApplianceRow } from './ApplianceRow';
 import { GainPops, type Pop } from './GainPop';
 import { useFmtHours } from './ImpactPanel';
@@ -85,17 +92,38 @@ function KwpInfo() {
   );
 }
 
+/** 獨立元件：數字跳動時不重畫整個場景 / its own component so the scene does not re-render on every frame */
+function CoverageFigure({ value }: { value: number }) {
+  return <>{Math.round(useCountUp(value, 0.7))}%</>;
+}
+
 export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType, summary, impact }, ref) {
   const { t } = useT();
+  const reduce = useReducedMotion();
   const fmtH = useFmtHours();
-  const savings = useCountUp(impact.savingsRm, 0.7);
-  const coverage = useCountUp(impact.coverage * 100, 0.7);
+  const [mode, setMode] = useState<SceneMode>('day');
+  const power = scenePower(mode, summary, impact);
   const [, max] = CASE_TYPES[caseType].kwpRange;
   const intensity = Math.min(1, summary.kwp / max);
   const warning = summary.warnings[0];
   const { pops, drop } = useStagePops(summary);
 
+  const caption =
+    power === 'needInverter' ? t('sceneNeedInverter')
+    : power === 'off' ? t('sceneOff')
+    : power === 'solar' ? t('sceneSolar')
+    : power === 'grid' ? (mode === 'day' ? t('emptyStage') : t('sceneGrid'))
+    : mode === 'outage' ? t('sceneOutage', { h: fmtH(impact.backupBasicH) })
+    : impact.batteryHours >= 13.9 ? t('sceneNightAll')
+    : t('sceneNight', { time: fmtTime(impact.batteryEnd) });
+  const modes: { v: SceneMode; label: string }[] = [
+    { v: 'day', label: t('modeDay') },
+    { v: 'night', label: t('modeNight') },
+    { v: 'outage', label: t('modeOutage') },
+  ];
+
   return (
+    <BorderBeam className="lg:h-full" size="md" theme="light" colorVariant="gold" strength={0.75} duration={6} borderRadius={16} active={!reduce && (power === 'solar' || power === 'battery')}>
     <div ref={ref} className="relative flex h-auto min-h-0 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-zinc-200/80 bg-white text-ink lg:h-full">
       <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pt-6 short:!pt-4" aria-live="polite">
         <div className="min-w-0">
@@ -103,8 +131,8 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
             {t('kpiSave')}
             <span className="rounded-md border border-zinc-200/80 px-1.5 py-px text-xs text-zinc-500">{t('estimate')}</span>
           </div>
-          <div className="tnum mt-2 font-display text-[32px] font-semibold leading-none tracking-[-0.02em] text-amber sm:text-5xl">
-            RM {formatMoney(Math.round(savings))}
+          <div className="tnum mt-2 flex font-display text-[32px] font-semibold leading-none tracking-[-0.02em] text-amber sm:text-5xl">
+            <span>RM&nbsp;</span><SlidingNumber value={impact.savingsRm} />
           </div>
           <div className="tnum mt-2 flex items-center gap-1 text-xs leading-[1.6] text-zinc-500">
             <span>{t('sizeLine', { kwp: round(summary.kwp, 2).toFixed(2), kwh: summary.dailyKwh >= 100 ? formatMoney(Math.round(summary.dailyKwh)) : round(summary.dailyKwh, 1) })}</span>
@@ -115,7 +143,7 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
           <div>
             <div className="flex items-baseline justify-between gap-2 text-xs text-zinc-500">
               <span>{t('kpiCover')}</span>
-              <span className="font-display text-base font-semibold tracking-[-0.02em] text-ink">{Math.round(coverage)}%</span>
+              <span className="font-display text-base font-semibold tracking-[-0.02em] text-ink"><CoverageFigure value={impact.coverage * 100} /></span>
             </div>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-zinc-100">
               <motion.div className="h-full w-full origin-left rounded-full bg-amber" initial={false} animate={{ scaleX: impact.coverage }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
@@ -132,33 +160,41 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
         </div>
       </div>
 
-      <div className="relative h-44 overflow-hidden bg-sky lg:h-auto lg:min-h-40 lg:flex-1 short:!min-h-24">
-        <Scene caseType={caseType} summary={summary} intensity={intensity} />
-        {summary.kwp === 0 && !warning && (
-          <p className="absolute left-4 top-3 max-w-[60%] text-xs leading-[1.6] text-zinc-700 sm:left-6 sm:text-sm">{t('emptyStage')}</p>
-        )}
-        <AnimatePresence>
-          {warning && (
-            <motion.div
-              key={warning.kind}
-              role="status"
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-x-4 top-2 z-10 mx-auto flex max-w-md items-start gap-2 rounded-xl border border-amber-line bg-amber-soft px-3 py-2 text-xs leading-[1.6] text-amber-deep sm:text-sm"
-            >
+      <div className="relative h-72 shrink-0 overflow-hidden sm:h-80 lg:h-auto lg:min-h-48 lg:flex-1 lg:shrink short:!min-h-40">
+        <Tilt className="h-full w-full" max={4}>
+          <Scene caseType={caseType} summary={summary} intensity={intensity} mode={mode} power={power} />
+        </Tilt>
+        <div className="absolute inset-x-3 top-3 z-10 flex flex-col items-start gap-1.5 sm:inset-x-4">
+          <div role="group" aria-label={t('modeLabel')} className="flex rounded-full bg-white p-0.5 text-sm">
+            <Highlight controlledItems click={false} value={mode} className="inset-0 rounded-full bg-ink" exitDelay={0}>
+              {modes.map((m) => (
+                <HighlightItem key={m.v} value={m.v}>
+                  <button type="button" aria-pressed={mode === m.v} onClick={() => setMode(m.v)} className={`ui min-h-11 rounded-full px-3.5 font-medium lg:min-h-9 ${mode === m.v ? 'text-white' : 'text-zinc-700 hover:text-ink'}`}>
+                    {m.label}
+                  </button>
+                </HighlightItem>
+              ))}
+            </Highlight>
+          </div>
+          {warning ? (
+            <div role="status" className="flex max-w-md items-start gap-2 rounded-xl border border-amber-line bg-amber-soft px-3 py-2 text-xs leading-[1.6] text-amber-deep sm:text-sm">
               <AlertIcon />
               <span>{warningText(warning, t)}</span>
-            </motion.div>
+            </div>
+          ) : (
+            <p aria-live="polite" className="tnum max-w-[62%] rounded-lg bg-white/90 px-2.5 py-1 text-xs leading-[1.6] text-ink">
+              {caption}
+            </p>
           )}
-        </AnimatePresence>
-        {caseType === 'commercial' && !warning && summary.kwp > 0 && (
-          <div className="tnum pointer-events-none absolute left-4 top-3 text-xs text-zinc-700 sm:left-6">{t('tileNote', { n: CASE_TYPES.commercial.panelsPerTile })}</div>
+        </div>
+        {caseType === 'commercial' && summary.kwp > 0 && (
+          <p className="tnum pointer-events-none absolute bottom-2 left-3 rounded-lg bg-white/90 px-2 py-0.5 text-xs text-zinc-700 sm:left-4">{t('tileNote', { n: CASE_TYPES.commercial.panelsPerTile })}</p>
         )}
       </div>
 
       <ApplianceRow />
       <GainPops pops={pops} onDone={drop} />
     </div>
+    </BorderBeam>
   );
 });

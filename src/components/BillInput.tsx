@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { IMPACT, type CaseType } from '../config/components';
 import { useT } from '../i18n/LanguageContext';
 import { formatMoney } from '../lib/calc';
+import { TextureButton } from './vendor/texture-button';
 
 interface Props {
   caseType: CaseType;
@@ -61,13 +62,9 @@ export function BillInput({ caseType, bill, onChange, onRecommend }: Props) {
         style={{ ['--pct' as string]: `${pct}%` }}
       />
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button
-          type="button"
-          onClick={onRecommend}
-          className="ui tnum min-h-12 w-full rounded-full sm:w-auto bg-amber px-6 text-sm font-semibold text-ink hover:bg-amber-bright active:scale-[0.98] active:bg-[#B45309]"
-        >
+        <TextureButton type="button" onClick={onRecommend} className="tnum w-full text-sm sm:w-auto" innerClassName="px-6">
           {t('emptyCta', { bill: formatMoney(bill) })}
-        </button>
+        </TextureButton>
         <p className="min-w-0 basis-full text-sm sm:flex-1 leading-[1.6] text-zinc-600">{t('recommendHint')}</p>
       </div>
     </section>

@@ -22,6 +22,7 @@ type Action =
   | { type: 'setBill'; bill: number }
   | { type: 'clear' }
   | { type: 'startOver' }
+  | { type: 'restore'; qty: Qty; quotes: QuoteEntry[] }
   | { type: 'addQuote' };
 
 export function reducer(state: State, action: Action): State {
@@ -65,6 +66,8 @@ export function reducer(state: State, action: Action): State {
     case 'startOver':
       // 清空正在組的數量，也丟掉已存報價。Clear the draft and the saved quote list.
       return { ...state, qty: {}, quotes: [] };
+    case 'restore': // 復原 / undo
+      return { ...state, qty: action.qty, quotes: action.quotes };
     case 'addQuote':
       if (!state.caseType || Object.keys(state.qty).length === 0) return state;
       const nextId = state.quotes.reduce((max, q) => (q.id > max ? q.id : max), 0) + 1;
