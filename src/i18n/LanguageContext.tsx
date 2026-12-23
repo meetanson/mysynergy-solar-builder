@@ -27,7 +27,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(readStored);
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang;
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
     document.title = dict[lang].appName;
     try {
       localStorage.setItem(STORAGE_KEY, lang);

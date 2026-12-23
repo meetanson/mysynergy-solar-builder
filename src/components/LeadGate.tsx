@@ -6,37 +6,37 @@ import { useState } from 'react';
 import { LEAD_CONFIG, MY_STATES, invalidFields, submitLead, type LeadField } from '../lib/lead';
 
 const T = {
-  head: ['自己組太陽能，\n看每月省多少電費', 'Build your own solar system and see what it saves', 'Bina sistem solar anda dan lihat penjimatannya'],
-  title: ['先留個聯絡方式', 'Your contact details', 'Maklumat hubungan anda'],
-  sub: ['填好資料即可開始組裝你的太陽能套餐，報價僅供參考。', 'Enter your details to build a solar package and get an estimate.', 'Isi maklumat anda untuk membina pakej solar dan mendapatkan anggaran.'],
-  preview: ['預覽模式，請使用範例資料。聯絡資料不會傳送或儲存。', 'Preview mode. Use sample details. Contact information is neither sent nor saved.', 'Mod pratonton. Gunakan maklumat contoh. Maklumat hubungan tidak dihantar atau disimpan.'],
-  local: ['瀏覽器只會記住你已完成此步驟，並保留你儲存的報價與語言設定。', 'This browser remembers that you completed this step, your saved quotes and your language preference.', 'Pelayar ini mengingati status langkah ini, sebut harga yang disimpan dan pilihan bahasa anda.'],
+  head: ['自己组太阳能，\n看每月省多少电费', 'Build your own solar system and see what it saves', 'Bina sistem solar anda dan lihat penjimatannya'],
+  title: ['先留个联络方式', 'Your contact details', 'Maklumat hubungan anda'],
+  sub: ['填好资料即可开始组装你的太阳能套餐，报价仅供参考。', 'Enter your details to build a solar package and get an estimate.', 'Isi maklumat anda untuk membina pakej solar dan mendapatkan anggaran.'],
+  preview: ['预览模式，请使用示例资料。联络资料不会发送或保存。', 'Preview mode. Use sample details. Contact information is neither sent nor saved.', 'Mod pratonton. Gunakan maklumat contoh. Maklumat hubungan tidak dihantar atau disimpan.'],
+  local: ['浏览器只会记住你已完成此步骤，并保留你保存的报价与语言设定。', 'This browser remembers that you completed this step, your saved quotes and your language preference.', 'Pelayar ini mengingati status langkah ini, sebut harga yang disimpan dan pilihan bahasa anda.'],
   previewTerms: [
-    '我明白本預覽僅供參考。實際價格及發電量會因現場勘查、天氣、屋頂方向與遮蔽而異。',
+    '我明白本预览仅供参考。实际价格及发电量会因现场勘察、天气、屋顶方向与遮挡而异。',
     'I understand this is an estimate. Final pricing requires a site survey. Generation depends on weather, roof orientation and shade.',
     'Saya faham ini hanya anggaran. Harga akhir tertakluk pada tinjauan tapak. Penjanaan bergantung pada cuaca, arah bumbung dan teduhan.',
   ],
   name: ['名字', 'Name', 'Nama'],
-  mobile: ['手機號碼 (WhatsApp)', 'Mobile number (WhatsApp)', 'Nombor telefon (WhatsApp)'],
-  state: ['州屬或地區', 'State or region', 'Negeri atau wilayah'],
-  pick: ['請選擇州屬', 'Select state', 'Pilih negeri'],
+  mobile: ['手机号码 (WhatsApp)', 'Mobile number (WhatsApp)', 'Nombor telefon (WhatsApp)'],
+  state: ['州属或地区', 'State or region', 'Negeri atau wilayah'],
+  pick: ['请选择州属', 'Select state', 'Pilih negeri'],
   tnc: [
-    '我同意條款：本頁報價僅供參考，實際價格以現場勘查後報價為準；發電量為估算值，會因天氣、屋頂方向與遮蔽而不同，不保證實際發電量。My Synergy 可就此報價聯絡我。',
+    '我同意条款：本页报价仅供参考，实际价格以现场勘察后报价为准；发电量为估算值，会因天气、屋顶方向与遮挡而不同，不保证实际发电量。My Synergy 可就此报价联络我。',
     'I agree: quotes here are for reference only; final pricing is subject to a site survey. Generation figures are estimates and vary with weather, roof direction and shading, and are not guaranteed. My Synergy may contact me about this quote.',
     'Saya bersetuju bahawa sebut harga ini hanya sebagai rujukan. Harga akhir tertakluk pada tinjauan tapak. Penjanaan tenaga ialah anggaran yang bergantung pada cuaca, arah bumbung dan teduhan, tanpa jaminan. My Synergy boleh menghubungi saya mengenai sebut harga ini.',
   ],
-  privacyLink: ['個人資料保護說明 (PDPA)', 'Privacy notice (PDPA)', 'Notis privasi (PDPA)'],
+  privacyLink: ['个人资料保护说明 (PDPA)', 'Privacy notice (PDPA)', 'Notis privasi (PDPA)'],
   privacy: [
-    '依馬來西亞《個人資料保護法》(PDPA)：我們收集你的名字、手機號碼與所在地區，僅用於提供太陽能報價及就此報價與你聯絡。資料儲存在 My Synergy 的 Google Sheet，僅限相關人員存取，不會出售或提供給第三方作行銷用途。資料保留至報價跟進結束或你要求刪除為止；你可隨時聯絡我們查閱、更正或刪除你的資料' + (LEAD_CONFIG.privacyContact ? `（${LEAD_CONFIG.privacyContact}）` : '（聯絡方式待公佈）') + '。提交表格即表示你同意上述收集與使用。',
+    '依马来西亚《个人资料保护法》(PDPA)：我们收集你的名字、手机号码与所在地区，仅用于提供太阳能报价及就此报价与你联络。资料保存在 My Synergy 的 Google Sheet，仅限相关人员查看，不会出售或提供给第三方作营销用途。资料保留至报价跟进结束或你要求删除为止；你可随时联络我们查阅、更正或删除你的资料' + (LEAD_CONFIG.privacyContact ? `（${LEAD_CONFIG.privacyContact}）` : '（联络方式待公布）') + '。提交表格即表示你同意上述收集与使用。',
     'Under Malaysia’s Personal Data Protection Act (PDPA): we collect your name, mobile number and state/region solely to provide a solar quote and contact you about it. Data is stored in a My Synergy Google Sheet with staff-only access and is never sold or shared with third parties for marketing. We keep it until quote follow-up ends or you ask us to delete it; you may request access, correction or deletion at any time' + (LEAD_CONFIG.privacyContact ? ` via ${LEAD_CONFIG.privacyContact}` : ' (contact to be published)') + '. Submitting this form means you consent to this collection and use.',
     'Di bawah Akta Perlindungan Data Peribadi Malaysia (PDPA), kami mengumpul nama, nombor telefon dan negeri anda hanya untuk menyediakan sebut harga solar dan menghubungi anda mengenainya. Data disimpan dalam Google Sheet My Synergy dengan akses terhad kepada kakitangan berkaitan dan tidak dijual atau dikongsi untuk pemasaran. Data disimpan sehingga susulan selesai atau anda meminta pemadaman. Untuk melihat, membetulkan atau memadam data, hubungi kami' + (LEAD_CONFIG.privacyContact ? ' melalui ' + LEAD_CONFIG.privacyContact : ' (maklumat hubungan akan diumumkan)') + '. Dengan menghantar borang ini, anda bersetuju dengan pengumpulan dan penggunaan tersebut.',
   ],
-  cta: ['開始組裝', 'Start building', 'Mula bina'],
+  cta: ['开始组装', 'Start building', 'Mula bina'],
   err: {
-    name: ['請填寫名字', 'Enter your name', 'Masukkan nama anda'],
-    mobile: ['請填寫有效的馬來西亞手機號碼', 'Enter a valid Malaysian mobile number', 'Masukkan nombor telefon bimbit Malaysia yang sah'],
-    state: ['請選擇地區', 'Select your state', 'Pilih negeri anda'],
-    tnc: ['請先同意條款', 'Accept the terms to continue', 'Sila terima syarat untuk meneruskan'],
+    name: ['请填写名字', 'Enter your name', 'Masukkan nama anda'],
+    mobile: ['请填写有效的马来西亚手机号码', 'Enter a valid Malaysian mobile number', 'Masukkan nombor telefon bimbit Malaysia yang sah'],
+    state: ['请选择地区', 'Select your state', 'Pilih negeri anda'],
+    tnc: ['请先同意条款', 'Accept the terms to continue', 'Sila terima syarat untuk meneruskan'],
   },
 };
 
@@ -96,7 +96,7 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
         <div className="mt-4 space-y-3 sm:mt-6 sm:space-y-4">
           <div>
             <label htmlFor="lead-name" className="block text-sm font-medium">{T.name[i]}</label>
-            <input id="lead-name" className={field('name')} name="name" value={name} onChange={(e) => { setName(e.target.value); clear('name'); }} autoComplete={preview ? 'off' : 'name'} placeholder="Ahmad / 陳小明" {...invalid('name')} />
+            <input id="lead-name" className={field('name')} name="name" value={name} onChange={(e) => { setName(e.target.value); clear('name'); }} autoComplete={preview ? 'off' : 'name'} placeholder="Ahmad / 陈小明" {...invalid('name')} />
             <FieldError id="lead-name-error" text={err('name')} />
           </div>
           <div>

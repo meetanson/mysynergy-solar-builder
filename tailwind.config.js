@@ -26,8 +26,8 @@ export default {
         slate: '#52525B',
       },
       fontFamily: {
-        display: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
-        sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+        display: ['Inter', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
       },
       maxWidth: {
         workbench: '1360px',

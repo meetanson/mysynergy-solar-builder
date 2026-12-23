@@ -47,7 +47,7 @@
 | UI | React 18.3.1 + TypeScript 5.6.3（strict） |
 | 樣式 | Tailwind CSS 3.4.15 + PostCSS + autoprefixer |
 | 動畫 | Framer Motion 11.11.17（根元件包 `<MotionConfig reducedMotion="user">`） |
-| 字型 | Google Fonts：Inter（英文、數字）+ Noto Sans TC（中文），字重 400 / 500 / 600 |
+| 字型 | Google Fonts：Inter（英文、數字）+ Noto Sans SC（中文），字重 400 / 500 / 600 |
 | Node | 開發機器使用 v24 |
 
 ```bash
@@ -68,7 +68,7 @@ repo 裡沒有 `.claude/launch.json`。要用 Claude Code 桌面版預覽，需�
 
 ```
 mysynergy-solar-builder/
-├─ index.html                 lang="zh-Hant"、theme-color #FAFAFA、Google Fonts 連結
+├─ index.html                 lang="zh-Hans"、theme-color #FAFAFA、Google Fonts 連結
 ├─ package.json / vite.config.ts / vitest.config.ts / tsconfig.json
 ├─ tailwind.config.js / postcss.config.js
 ├─ README.md                  給委託人看的：怎麼改價格、加規格、估算公式
@@ -424,7 +424,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 | navy / dusk / roof | #18181B / #F4F4F5 / #3F3F46 | 沿用舊名稱，現在都是灰階 |
 
 - 彩色只放在房子和廠房的插畫與場景；按鈕、連結和焦點不再用 teal。錯誤用紅色，用電超過上限用玫瑰紅。
-- 字型：`font-display` 和 `font-sans` 都是 Inter + Noto Sans TC。會變動的數字加 `.tnum`（等寬數字）。
+- 字型：`font-display` 和 `font-sans` 都是 Inter + Noto Sans SC。會變動的數字加 `.tnum`（等寬數字）。
 - 圓角：舞台、案件卡片和 modal 用 `rounded-2xl`，元件卡片用 `rounded-xl`，按鈕全圓。
 - 圖示全部自繪 SVG，**不用 emoji**。
 - 外部元件庫（授權見 `THIRD_PARTY_NOTICES.md`）：Animate UI Highlight（時段切換、類別分頁）、React Bits GlareHover（案件卡片）、Cult UI TextureButton（三個主要按鈕）、Motion Primitives SlidingNumber（每月省錢數字）、Libraries.dev border-beam（系統供電時的舞台光邊）。Aceternity UI 的授權不允許在公開 repo 散布原始碼，所以只參考傾斜互動，`Tilt.tsx` 是自己寫的；不要貼它的程式碼進來。
@@ -441,12 +441,14 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 ## 9. 多語系
 
+- **中文是馬來西亞華人用的簡體中文**（12-23 委託人要求），不要加回繁體或台灣用詞。常用詞：配件、地點、冰橱、冷气、索取报价、勘察、州属、排屋、TNB。引號用 “ ”。程式註解和本文件仍是繁體。
+
 - `src/i18n/dict.ts`：`const zh = {...}`、`const en: typeof zh`、`const ms: typeof zh`，匯出 `dict` 和 `DictKey`。由 `dict.test.ts` 檢查三語的 key 和佔位符是否一致。
 - 佔位符寫成 `{name}`，用 `t('key', { name })` 取代。元件和電器名稱用 `l(L10n)` 取對應語言。
-- `LanguageContext`：預設 zh，語言記在 `localStorage['mysynergy-lang']`（讀寫都包 try/catch），並同步設定 `<html lang>`（zh-Hant / en / ms）和 `document.title`。
+- `LanguageContext`：預設 zh，語言記在 `localStorage['mysynergy-lang']`（讀寫都包 try/catch），並同步設定 `<html lang>`（zh-Hans / en / ms）和 `document.title`。
 - 有動態組 key 的地方：`cat_${category}`、`hint_${category}`、`hint_inverter_residential|commercial`、`backupBasic_${caseType}`、`backupHeavy_${caseType}`。
 - 馬來語是 AI 翻譯，**上線前需要懂馬來語的同事校對**。為了不讓結帳條換行，有些字刻意縮短，例如 sumSave 'Jimat ~RM {v} sebulan'、kpiCover 'Imbangan guna'、kpiBackup 'Sandaran'。
-- 用「用電抵銷 / Usage offset」，不要改回「電費覆蓋」：時間軸上仍有 TNB 時段，「覆蓋 100% 電費」會互相矛盾。
+- 用「用电抵消 / Usage offset」，不要改回「電費覆蓋」：時間軸上仍有 TNB 時段，「覆蓋 100% 電費」會互相矛盾。
 - LeadGate 的三語文案另外寫在 `LeadGate.tsx`。
 
 ---
