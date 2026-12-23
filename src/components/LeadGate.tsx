@@ -1,10 +1,10 @@
-import { motion } from 'framer-motion';
 import { HouseArt } from './HouseArt';
 import { useT } from '../i18n/LanguageContext';
 import { useState } from 'react';
-import { LEAD_CONFIG, MY_STATES, submitLead, validateLead } from '../lib/lead';
+import { LEAD_CONFIG, MY_STATES, invalidFields, submitLead, type LeadField } from '../lib/lead';
 
 const T = {
+  head: ['自己組太陽能，\n看每月省多少電費', 'Build your own solar system and see what it saves', 'Bina sistem solar anda dan lihat penjimatannya'],
   title: ['先留個聯絡方式', 'Your contact details', 'Maklumat hubungan anda'],
   sub: ['填好資料即可開始組裝你的太陽能套餐，報價僅供參考。', 'Enter your details to build a solar package and get an estimate.', 'Isi maklumat anda untuk membina pakej solar dan mendapatkan anggaran.'],
   preview: ['預覽模式，請使用範例資料。聯絡資料不會傳送或儲存。', 'Preview mode. Use sample details. Contact information is neither sent nor saved.', 'Mod pratonton. Gunakan maklumat contoh. Maklumat hubungan tidak dihantar atau disimpan.'],
@@ -38,14 +38,19 @@ const T = {
   },
 };
 
-function SolarVisual() {
+function Intro({ head }: { head: string }) {
   return (
-    <div className="flex items-center justify-center rounded-3xl bg-gradient-to-br from-sky-100 via-teal-50 to-amber-50 p-2 lg:p-10" aria-hidden="true">
-      <div className="h-28 w-full max-w-sm lg:h-auto">
+    <div className="flex items-center gap-3 overflow-hidden rounded-2xl bg-sky p-4 lg:flex-col lg:items-start lg:justify-between lg:gap-8 lg:p-8">
+      <h1 className="flex-1 whitespace-pre-line font-display text-xl font-semibold leading-snug text-ink lg:max-w-[18ch] lg:flex-none lg:text-4xl lg:leading-tight lg:tracking-[-0.01em]">{head}</h1>
+      <div className="h-20 w-28 shrink-0 lg:h-auto lg:w-full" aria-hidden="true">
         <HouseArt />
       </div>
     </div>
   );
+}
+
+function FieldError({ id, text }: { id: string; text?: string }) {
+  return text ? <p id={id} className="mt-1.5 text-sm font-medium text-red-700">{text}</p> : null;
 }
 
 export function LeadGate({ onDone }: { onDone: () => void }) {
@@ -55,7 +60,7 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
   const [tnc, setTnc] = useState(false);
   const [website, setWebsite] = useState(''); // honeypot — humans never see this
   const [showPrivacy, setShowPrivacy] = useState(false);
-  const [error, setError] = useState<keyof typeof T.err | null>(null);
+  const [errors, setErrors] = useState<LeadField[]>([]);
   const [busy, setBusy] = useState(false);
   const { lang } = useT();
   const i = lang === 'zh' ? 0 : lang === 'en' ? 1 : 2;
@@ -63,10 +68,10 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = validateLead(name, mobile, state, tnc);
-    if (err) {
-      setError(err);
-      e.currentTarget.querySelector<HTMLElement>(`[name="${err}"]`)?.focus();
+    const bad = invalidFields(name, mobile, state, tnc);
+    setErrors(bad);
+    if (bad.length) {
+      e.currentTarget.querySelector<HTMLElement>(`[name="${bad[0]}"]`)?.focus();
       return;
     }
     setBusy(true);
@@ -76,56 +81,65 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
     onDone();
   };
 
-  const field = 'w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15';
+  const clear = (f: LeadField) => setErrors((list) => list.filter((x) => x !== f));
+  const err = (f: LeadField) => (errors.includes(f) ? T.err[f][i] : undefined);
+  const invalid = (f: LeadField) => ({ 'aria-invalid': errors.includes(f) || undefined, 'aria-describedby': errors.includes(f) ? `lead-${f}-error` : undefined });
+  const field = (f: LeadField) => `ui mt-1.5 min-h-12 w-full rounded-xl border bg-white px-4 text-base text-ink placeholder:text-zinc-500 ${errors.includes(f) ? 'border-red-700' : 'border-zinc-400 hover:border-zinc-500'}`;
   return (
-    <motion.main initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}
-      className="mx-auto grid max-w-xl gap-3 px-4 py-4 sm:px-6 lg:max-w-5xl lg:grid-cols-2 lg:gap-6 lg:py-8">
-      <SolarVisual />
-      <form onSubmit={submit} onChange={() => setError(null)} className="relative rounded-3xl border border-zinc-200/80 min-w-0 bg-white p-4 shadow-sm sm:p-8" noValidate>
-        <h1 className="font-display text-2xl font-semibold tracking-[-0.02em]">{T.title[i]}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-500">{preview ? T.preview[i] : T.sub[i]}</p>
-        <div className="mt-6 space-y-4">
-          <label className="block text-sm font-medium">{T.name[i]}
-            <input className={`${field} mt-1.5`} name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete={preview ? 'off' : 'name'} placeholder="e.g. Ahmad / 陳小明" />
-          </label>
-          <label className="block text-sm font-medium">{T.mobile[i]}
-            <input className={`${field} mt-1.5`} name="mobile" value={mobile} onChange={(e) => setMobile(e.target.value)} type="tel" autoComplete={preview ? 'off' : 'tel'} inputMode="tel" placeholder={preview ? '012-3456789' : '01x-xxxxxxx'} />
-          </label>
-          <label className="block text-sm font-medium">{T.state[i]}
-            <select className={`${field} mt-1.5`} name="state" value={state} onChange={(e) => setState(e.target.value)}>
+    <main className="fade-in mx-auto grid max-w-xl gap-3 px-4 py-3 sm:px-6 lg:max-w-5xl lg:grid-cols-2 lg:gap-6 lg:py-8">
+      <Intro head={T.head[i]} />
+      <form onSubmit={submit} className="relative min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-8" noValidate>
+        <h2 className="font-display text-lg font-semibold sm:text-xl">{T.title[i]}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-zinc-600">{preview ? T.preview[i] : T.sub[i]}</p>
+        <div className="mt-4 space-y-3 sm:mt-6 sm:space-y-4">
+          <div>
+            <label htmlFor="lead-name" className="block text-sm font-medium">{T.name[i]}</label>
+            <input id="lead-name" className={field('name')} name="name" value={name} onChange={(e) => { setName(e.target.value); clear('name'); }} autoComplete={preview ? 'off' : 'name'} placeholder="Ahmad / 陳小明" {...invalid('name')} />
+            <FieldError id="lead-name-error" text={err('name')} />
+          </div>
+          <div>
+            <label htmlFor="lead-mobile" className="block text-sm font-medium">{T.mobile[i]}</label>
+            <input id="lead-mobile" className={field('mobile')} name="mobile" value={mobile} onChange={(e) => { setMobile(e.target.value); clear('mobile'); }} type="tel" autoComplete={preview ? 'off' : 'tel'} inputMode="tel" placeholder="012-3456789" {...invalid('mobile')} />
+            <FieldError id="lead-mobile-error" text={err('mobile')} />
+          </div>
+          <div>
+            <label htmlFor="lead-state" className="block text-sm font-medium">{T.state[i]}</label>
+            <select id="lead-state" className={field('state')} name="state" value={state} onChange={(e) => { setState(e.target.value); clear('state'); }} {...invalid('state')}>
               <option value="">{T.pick[i]}</option>
               {MY_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
-          </label>
+            <FieldError id="lead-state-error" text={err('state')} />
+          </div>
           {/* Honeypot: hidden from humans, bots that autofill it are dropped */}
           <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
             <label>Website
               <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
             </label>
           </div>
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-zinc-50 p-4 text-[13px] leading-relaxed text-zinc-600">
-            <input name="tnc" type="checkbox" checked={tnc} onChange={(e) => setTnc(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-teal-600" />
-            <span>{preview ? T.previewTerms[i] : T.tnc[i]}</span>
-          </label>
+          <div>
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-zinc-700">
+              <input name="tnc" type="checkbox" checked={tnc} onChange={(e) => { setTnc(e.target.checked); clear('tnc'); }} className="mt-0.5 h-5 w-5 shrink-0 accent-ink" {...invalid('tnc')} />
+              <span>{preview ? T.previewTerms[i] : T.tnc[i]}</span>
+            </label>
+            <FieldError id="lead-tnc-error" text={err('tnc')} />
+          </div>
           <div className="text-[13px] leading-relaxed text-zinc-500">
             <button type="button" onClick={() => setShowPrivacy((v) => !v)} aria-expanded={showPrivacy}
-              className="font-medium text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-800">
+              className="ui min-h-11 font-medium text-zinc-700 underline decoration-zinc-400 underline-offset-4 hover:text-ink">
               {T.privacyLink[i]}
             </button>
             {showPrivacy && (
-              <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
-                className="mt-2 rounded-xl border border-zinc-100 bg-zinc-50/60 p-4">
+              <p className="fade-in mt-2 rounded-xl border border-zinc-100 bg-zinc-50/60 p-4">
                 {preview ? T.local[i] : T.privacy[i]}
-              </motion.p>
+              </p>
             )}
           </div>
-          {error && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm font-medium text-red-600" role="alert">{T.err[error][i]}</motion.p>}
-          <motion.button type="submit" disabled={busy} whileTap={{ scale: 0.98 }}
-            className="w-full rounded-full bg-teal-600 py-3.5 text-base font-semibold text-white transition hover:bg-teal-700 disabled:opacity-60">
+          <button type="submit" disabled={busy}
+            className="ui min-h-12 w-full rounded-full bg-amber text-base font-semibold text-ink hover:bg-amber-bright active:scale-[0.98] disabled:opacity-60">
             {busy ? '…' : T.cta[i]}
-          </motion.button>
+          </button>
         </div>
       </form>
-    </motion.main>
+    </main>
   );
 }

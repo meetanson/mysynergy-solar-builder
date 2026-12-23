@@ -55,6 +55,18 @@ export function spamGuard(lead: Lead): 'rate' | 'duplicate' | null {
   return null;
 }
 
+export type LeadField = 'name' | 'mobile' | 'state' | 'tnc';
+
+/** 一次回報所有有問題的欄位，依畫面順序 / every invalid field, in screen order */
+export function invalidFields(name: string, mobile: string, state: string, tnc: boolean): LeadField[] {
+  const bad: LeadField[] = [];
+  if (validateLead(name, '0123456789', 'x', true)) bad.push('name');
+  if (validateLead('ok', mobile, 'x', true)) bad.push('mobile');
+  if (!state) bad.push('state');
+  if (!tnc) bad.push('tnc');
+  return bad;
+}
+
 export function validateLead(name: string, mobile: string, state: string, tnc: boolean): 'name' | 'mobile' | 'state' | 'tnc' | null {
   if (name.trim().length < 2) return 'name';
   const digits = mobile.replace(/[\s-]/g, '');

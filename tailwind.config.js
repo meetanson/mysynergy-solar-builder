@@ -20,6 +20,8 @@ export default {
         },
         mist: '#FAFAFA',
         canvas: '#FAFAFA',
+        /* Flat daylight behind the house illustrations */
+        sky: '#E6F2F8',
         line: '#E4E4E7',
         slate: '#52525B',
       },

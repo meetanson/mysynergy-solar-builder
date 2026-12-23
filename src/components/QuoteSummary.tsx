@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import { CURRENCY, PEAK_SUN_HOURS } from '../config/components';
+import { useRef, useState } from 'react';
+import { CURRENCY } from '../config/components';
 import { warningText } from '../i18n/warningText';
 import { useT } from '../i18n/LanguageContext';
 import { formatMoney, round, summarize } from '../lib/calc';
 import { computeImpact } from '../lib/impact';
+import { useDialog } from '../lib/useDialog';
 import { ContactCard } from './ContactCard';
 import { EmptyState } from './EmptyState';
 import { useFmtHours } from './ImpactPanel';
@@ -20,20 +21,10 @@ interface Props {
 export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: Props) {
   const { t, l } = useT();
   const [copied, setCopied] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const fmtH = useFmtHours();
 
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose]);
+  useDialog(dialogRef, true, onClose);
 
   const describe = (q: QuoteEntry) => {
     const s = summarize(q.caseType, q.qty);
@@ -65,6 +56,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
     <motion.div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="absolute inset-0 bg-zinc-950/40" onClick={onClose} aria-hidden="true" />
       <motion.div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="summary-title"
@@ -80,7 +72,6 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
             {quotes.length ? t('summaryTitle') : t('quote')}
           </h2>
           <button
-            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label={t('close')}
@@ -105,6 +96,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
               {quotes.map((q, idx) => {
                 const s = summarize(q.caseType, q.qty);
                 const im = computeImpact(s, q.caseType, q.bill);
+                const showPrices = s.items.some((i) => i.subtotal !== null); // 全部待定時不重複列「價格待定」
                 return (
                   <article key={q.id} className={idx > 0 ? 'border-t border-zinc-200/80 pt-8 opacity-80' : ''}>
                     <h3 className="font-medium">
@@ -152,30 +144,32 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
                     {s.items.length === 0 ? (
                       <EmptyState icon="parts" title={t('emptyPartsTitle')} body={t('emptyPartsBody')} />
                     ) : (
-                      <table className="tnum mt-4 w-full table-fixed text-xs [overflow-wrap:anywhere] sm:table-auto sm:text-sm">
+                      <table className="tnum mt-4 w-full text-sm [overflow-wrap:anywhere]">
                         <thead>
                           <tr className="text-left text-zinc-500">
                             <th className="pb-2 font-normal">{t('colItem')}</th>
-                            <th className="w-1/5 pb-2 text-right font-normal sm:w-auto">{t('colQty')}</th>
-                            <th className="pb-2 text-right font-normal">{t('colPrice')}</th>
+                            <th className="pb-2 text-right font-normal">{t('colQty')}</th>
+                            {showPrices && <th className="pb-2 text-right font-normal">{t('colPrice')}</th>}
                           </tr>
                         </thead>
                         <tbody>
                           {s.items.map((i) => (
                             <tr key={i.comp.id} className="border-t border-zinc-200/80">
                               <td className="py-2 pr-2">{l(i.comp.name)}</td>
-                              <td className="py-2 text-right">
+                              <td className="whitespace-nowrap py-2 text-right">
                                 {i.qty} {l(i.comp.unit)}
                               </td>
-                              <td className="py-2 pl-3 text-right text-zinc-500">
-                                {i.subtotal !== null ? `${CURRENCY} ${formatMoney(i.subtotal)}` : t('priceTbd')}
-                              </td>
+                              {showPrices && (
+                                <td className="py-2 pl-3 text-right text-zinc-500">
+                                  {i.subtotal !== null ? `${CURRENCY} ${formatMoney(i.subtotal)}` : t('priceTbd')}
+                                </td>
+                              )}
                             </tr>
                           ))}
                         </tbody>
                         <tfoot>
                           <tr className="border-t border-ink">
-                            <td className="pt-3 font-medium" colSpan={2}>
+                            <td className="pt-3 font-medium" colSpan={showPrices ? 2 : 1}>
                               {t('total')}
                             </td>
                             <td className="pt-3 text-right font-display text-sm sm:text-base font-semibold">
@@ -189,7 +183,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
                 );
               })}
               <p className="text-xs leading-[1.6] text-zinc-500">
-                {t('summaryNote')} ({PEAK_SUN_HOURS} h/day)
+                {t('summaryNote')}
               </p>
             </div>
           )}

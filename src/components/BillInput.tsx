@@ -27,25 +27,24 @@ export function BillInput({ caseType, bill, onChange, onRecommend }: Props) {
           </h2>
           <p className="tnum mt-2 text-sm leading-[1.6] text-zinc-600">{t('billNote', { tariff: cfg.tariff.toFixed(2), kwh: formatMoney(Math.round(bill / cfg.tariff)) })}</p>
         </div>
-        <label className="ui tnum flex min-h-11 items-baseline gap-2 rounded-xl border border-zinc-200/80 bg-white px-3 hover:border-zinc-300 focus-within:border-ink focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
+        <label className="ui tnum flex min-h-12 w-full items-center gap-2 sm:w-auto rounded-xl border border-zinc-200/80 bg-white px-3 hover:border-zinc-300 focus-within:border-ink focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
           <span className="text-sm text-zinc-500">RM</span>
           <input
             id="monthly-bill"
-            type="number"
+            type="text"
             inputMode="numeric"
             aria-label={t('billLabel')}
-            min={min}
-            max={max}
-            step={1}
-            value={draft ?? bill}
+            value={draft ?? formatMoney(bill)}
             onChange={(e) => {
-              setDraft(e.target.value);
-              if (Number.isFinite(e.target.valueAsNumber)) onChange(clamp(e.target.valueAsNumber));
+              const digits = e.target.value.replace(/\D/g, '').slice(0, 7);
+              setDraft(digits);
+              if (digits) onChange(clamp(Number(digits)));
             }}
+            onFocus={(e) => e.currentTarget.select()}
             onBlur={() => setDraft(null)}
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-            className="tnum bg-transparent text-right font-display text-2xl font-semibold tracking-[-0.02em] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-            style={{ width: `${String(max).length + 0.6}ch` }}
+            className="tnum ml-auto bg-transparent text-right font-display text-2xl font-semibold tracking-[-0.02em] outline-none"
+            style={{ width: `${formatMoney(max).length + 0.6}ch` }}
           />
         </label>
       </div>
@@ -61,13 +60,13 @@ export function BillInput({ caseType, bill, onChange, onRecommend }: Props) {
         className="bill-range mt-2 w-full"
         style={{ ['--pct' as string]: `${pct}%` }}
       />
-      <div className="mt-2 flex flex-wrap items-center gap-4">
+      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
         <button
           type="button"
           onClick={onRecommend}
-          className="ui min-h-11 scroll-mt-[30rem] scroll-mb-28 rounded-full bg-amber px-6 text-sm font-semibold text-ink hover:bg-amber-bright active:scale-[0.98] active:bg-[#B45309]"
+          className="ui tnum min-h-12 w-full rounded-full sm:w-auto bg-amber px-6 text-sm font-semibold text-ink hover:bg-amber-bright active:scale-[0.98] active:bg-[#B45309]"
         >
-          {t('recommend')}
+          {t('emptyCta', { bill: formatMoney(bill) })}
         </button>
         <p className="min-w-0 basis-full text-sm sm:flex-1 leading-[1.6] text-zinc-600">{t('recommendHint')}</p>
       </div>

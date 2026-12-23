@@ -135,7 +135,7 @@ export function ApplianceChips() {
   const { t, l } = useT();
   const { chips, counts, setCount } = useSim();
   return (
-    <ul className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap short:!flex-nowrap short:overflow-x-auto short:pb-1 short:[scrollbar-width:thin]">
+    <ul className="grid grid-flow-dense grid-cols-2 gap-2 lg:flex lg:flex-wrap short:!flex-nowrap short:overflow-x-auto short:pb-1 short:[scrollbar-width:thin]">
       {chips.map((chip) => {
         const count = counts[chip.key] ?? 0;
         const on = count > 0;
@@ -144,13 +144,13 @@ export function ApplianceChips() {
         const countable = chip.icon === 'aircon';
         return (
           <li key={chip.key} className={`min-w-0 max-w-full short:shrink-0 ${countable ? 'col-span-2 lg:col-auto' : ''}`}>
-            <div className={`flex w-full max-w-full flex-wrap items-center rounded-full border lg:w-auto short:!flex-nowrap ${on ? 'border-amber-line bg-amber-soft' : 'border-zinc-200/80 bg-white'}`}>
+            <div className={`flex w-full max-w-full items-center rounded-full border lg:w-auto short:!flex-nowrap ${on ? 'border-amber-line bg-amber-soft' : 'border-zinc-200/80 bg-white'}`}>
               <button
                 type="button"
                 aria-pressed={on}
                 aria-label={t('loadToggle', { name, kw: kwLabel })}
                 onClick={() => setCount(chip.key, on ? 0 : 1)}
-                className={`ui flex min-h-11 w-full min-w-0 items-center gap-2 rounded-full px-2 text-left hover:bg-zinc-50 active:bg-zinc-100 lg:w-auto lg:px-3 ${
+                className={`ui flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-3 text-left hover:bg-zinc-50 active:bg-zinc-100 lg:flex-none ${
                   on ? 'text-amber-deep hover:bg-amber-soft' : 'text-zinc-600'
                 }`}
               >
@@ -163,7 +163,7 @@ export function ApplianceChips() {
                 </span>
               </button>
               {countable && on && (
-                <span className="flex items-center pr-1">
+                <span className="flex shrink-0 items-center pr-1">
                   <Step label={t('remove', { name })} disabled={false} onClick={() => setCount(chip.key, Math.max(0, count - 1))}>
                     −
                   </Step>
@@ -194,7 +194,7 @@ export function ApplianceRow() {
           <p className="tnum mt-1 text-sm font-semibold tracking-[-0.02em]">{t('loadUsed', { used: fmtKw(used), peak: fmtKw(peak) })}</p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-1 empty:hidden sm:max-w-[45%] sm:flex-col sm:items-end sm:text-right">
-          {impact.aircons > 0 && <p className="tnum text-xs font-medium text-amber-deep">{t('airconOnly', { n: impact.aircons })}</p>}
+          {impact.aircons > 0 && impact.aircons <= 20 && <p className="tnum text-xs font-medium text-amber-deep">{t('airconOnly', { n: impact.aircons })}</p>}
           {custom ? (
             <button
               type="button"
@@ -215,7 +215,7 @@ export function ApplianceRow() {
         aria-valuenow={used}
         aria-label={t('loadUsed', { used: fmtKw(used), peak: fmtKw(peak) })}
       >
-        <div className={`ui h-full ${over ? 'bg-rose-500' : 'bg-amber'}`} style={{ width: `${fill}%` }} />
+        <div className={`ui h-full origin-left ${over ? 'bg-rose-600' : 'bg-amber'}`} style={{ transform: `scaleX(${fill / 100})` }} />
       </div>
 
       <div className="mt-2 hidden lg:block">

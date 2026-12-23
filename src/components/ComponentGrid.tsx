@@ -126,7 +126,7 @@ export function CategoryTabs() {
               }`}
             >
               <Icon name={CATEGORY_ICON[cat]} className="h-4 w-4 shrink-0" />
-              <span className="w-full whitespace-normal break-words text-balance">{cat === 'controller' ? t('controllerTab') : t(`cat_${cat}` as DictKey)}</span>
+              <span className="w-full whitespace-normal break-words text-balance xl:w-auto">{cat === 'controller' ? t('controllerTab') : t(`cat_${cat}` as DictKey)}</span>
             </button>
           );
         })}

@@ -7,30 +7,29 @@ import { LangToggle, Logo, QuoteButton } from './components/Header';
 import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
 import { WorkbenchSkeleton } from './components/Skeleton';
+import { Steps } from './components/Steps';
 import { Toast } from './components/Toast';
 import { LeadGate } from './components/LeadGate';
 import { useT } from './i18n/LanguageContext';
 import { summarize } from './lib/calc';
 import { computeImpact, recommend } from './lib/impact';
 import { LEAD_CONFIG } from './lib/lead';
+import { useDialog } from './lib/useDialog';
 import { useBuild } from './state/useBuild';
 
 const Workbench = lazy(() => import('./Workbench'));
 
 function ImpactSheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
   const { t } = useT();
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, open, onClose);
   return (
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-40 flex items-end lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-zinc-950/40" onClick={onClose} aria-hidden="true" />
           <motion.div
+            ref={ref}
             role="dialog"
             aria-modal="true"
             aria-label={t('impactTitle')}
@@ -101,6 +100,7 @@ export default function App() {
   const finishSubmit = useCallback(() => {
     setBump((b) => b + 1);
     setToast(null);
+    quoteRef.current?.focus({ preventScroll: true }); // 關閉報價單後焦點回到這裡 / focus returns here on close
     setSummaryOpen(true);
     setSubmitting(false);
   }, []);
@@ -139,6 +139,7 @@ export default function App() {
   const closeSummary = useCallback(() => setSummaryOpen(false), []);
   const closeImpact = useCallback(() => setImpactOpen(false), []);
   const removeFlyer = useCallback((id: number) => setFlyers((f) => f.filter((x) => x.id !== id)), []);
+  const step = summaryOpen && quotes.length > 0 ? 4 : !leadDone ? 1 : caseType ? 3 : 2;
   const backToCases = () => dispatch({ type: 'setCase', caseType: null });
 
   return (
@@ -155,7 +156,8 @@ export default function App() {
             <span className="hidden truncate font-display text-base font-semibold tracking-[-0.02em] sm:block">{t('appName')}</span>
             <span className="hidden min-[375px]:inline-block shrink-0 rounded-full border border-zinc-200/80 bg-white px-2 py-0.5 text-xs font-medium text-zinc-500">{t('demo')}</span>
           </button>
-          <div className="ml-auto flex items-center gap-2">
+          <Steps current={step} className="mx-auto hidden xl:flex" />
+          <div className="ml-auto flex items-center gap-2 xl:ml-0">
             {caseType && (
               <button
                 type="button"
@@ -170,6 +172,8 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      {step < 3 && <Steps current={step} className="mx-auto flex max-w-5xl justify-center px-4 pt-3 sm:justify-start sm:px-6 sm:pt-5 xl:hidden" />}
 
       {!leadDone ? (
         <LeadGate onDone={() => setLeadDone(true)} />

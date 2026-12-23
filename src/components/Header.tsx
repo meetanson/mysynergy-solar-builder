@@ -21,7 +21,7 @@ export function LangToggle() {
     { v: 'ms', label: 'BM' },
   ];
   return (
-    <div role="group" aria-label={t('langLabel')} className="flex rounded-full border border-zinc-200/80 bg-zinc-100 p-1 text-sm">
+    <div role="group" aria-label={t('langLabel')} className="flex rounded-full bg-zinc-100 text-sm">
       {opts.map((o) => {
         const on = lang === o.v;
         return (

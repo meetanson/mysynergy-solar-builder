@@ -17,6 +17,14 @@ const GEO: Record<CaseType, Geo> = {
   commercial: { roof: { tl: [40, 108], tr: [298, 108], bl: [12, 160], br: [326, 160] }, wall: { x: 22, y: 160, w: 294, h: 68 }, groundY: 228, equipX: 334 },
 };
 
+/** 和 HouseArt / FactoryArt 同一套顏色 / same materials as the site illustrations */
+const SKIN = {
+  residential: { wall: '#F8E4C9', trim: '#E5C9A3', roof: '#B45309', eave: '#92400E', door: '#92400E' },
+  commercial: { wall: '#F1F5F7', trim: '#CBD5DB', roof: '#7C8E9B', eave: '#55656F', door: '#55656F' },
+} as const;
+const GLASS = '#387087';
+const LIT = '#FCD34D';
+
 const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 /** 屋頂上 (u,v) 的點，u 左→右，v 遠→近 / point on the roof plane */
 function onRoof(g: Geo, u: number, v: number): Pt {
@@ -36,6 +44,7 @@ interface Props {
 export function Scene({ caseType, summary, intensity }: Props) {
   const reduce = useReducedMotion();
   const g = GEO[caseType];
+  const skin = SKIN[caseType];
   const cfg = CASE_TYPES[caseType];
   const cols = cfg.roofCols;
   const rows = cfg.roofSlots / cols;
@@ -97,25 +106,21 @@ export function Scene({ caseType, summary, intensity }: Props) {
   const sunGlow = 0.25 + 0.75 * intensity;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full overflow-visible" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true">
       <defs>
         <linearGradient id="pv" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#52525B" />
-          <stop offset="1" stopColor="#18181B" />
+          <stop offset="0" stopColor="#24527A" />
+          <stop offset="1" stopColor="#183958" />
         </linearGradient>
         <linearGradient id="pvHi" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3F3F46" />
-          <stop offset="1" stopColor="#09090B" />
+          <stop offset="0" stopColor="#1B3148" />
+          <stop offset="1" stopColor="#0B1826" />
         </linearGradient>
         <radialGradient id="sunGlow">
           <stop offset="0" stopColor="#F59E0B" stopOpacity="0.55" />
           <stop offset="0.35" stopColor="#F59E0B" stopOpacity="0.16" />
           <stop offset="1" stopColor="#F59E0B" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#F4F4F5" />
-          <stop offset="1" stopColor="#FAFAFA" />
-        </linearGradient>
       </defs>
 
       {/* 太陽 / sun */}
@@ -141,17 +146,16 @@ export function Scene({ caseType, summary, intensity }: Props) {
       <circle cx={398} cy={34} r={17} fill="#F59E0B" />
 
       {/* 地面 / ground */}
-      <rect x={0} y={g.groundY} width={W} height={H - g.groundY} fill="url(#ground)" />
-      <line x1={0} y1={g.groundY} x2={W} y2={g.groundY} stroke="#E4E4E7" strokeWidth="1" />
+      <rect x={-W} y={g.groundY} width={W * 3} height={H} fill="#DDE5D8" />
 
       {/* 牆 / wall */}
-      <rect x={g.wall.x} y={g.wall.y} width={g.wall.w} height={g.wall.h} fill="#FFFFFF" stroke="#E4E4E7" strokeWidth="1" />
-      <rect x={g.wall.x} y={g.wall.y} width={g.wall.w} height={3} fill="#F4F4F5" />
+      <rect x={g.wall.x} y={g.wall.y} width={g.wall.w} height={g.wall.h} fill={skin.wall} />
+      <rect x={g.wall.x} y={g.wall.y} width={g.wall.w} height={5} fill={skin.trim} />
       {caseType === 'residential' ? (
         <>
-          <rect x={g.wall.x + g.wall.w / 2 - 15} y={g.groundY - 40} width={30} height={40} rx={2} fill="#18181B" />
+          <rect x={g.wall.x + g.wall.w / 2 - 15} y={g.groundY - 40} width={30} height={40} rx={2} fill={skin.door} />
           {[g.wall.x + 22, g.wall.x + g.wall.w - 62].map((x) => (
-            <motion.rect key={x} x={x} y={g.wall.y + 18} width={40} height={24} rx={2} animate={{ fill: lit ? '#F59E0B' : '#E4E4E7' }} transition={{ duration: 0.6 }} />
+            <motion.rect key={x} x={x} y={g.wall.y + 18} width={40} height={24} rx={2} stroke="#FFFAF0" strokeWidth={3} animate={{ fill: lit ? LIT : GLASS }} transition={{ duration: 0.6 }} />
           ))}
         </>
       ) : (
@@ -161,23 +165,23 @@ export function Scene({ caseType, summary, intensity }: Props) {
             const x = g.wall.x + 26 + i * ((g.wall.w - 52 - dw) / 2);
             return (
               <g key={i}>
-                <rect x={x} y={g.groundY - 40} width={dw} height={40} fill="#18181B" />
+                <rect x={x} y={g.groundY - 40} width={dw} height={40} fill={skin.door} />
                 {Array.from({ length: 6 }).map((_, j) => (
-                  <rect key={j} x={x} y={g.groundY - 37 + j * 6.4} width={dw} height={1.2} fill="#3F3F46" />
+                  <rect key={j} x={x} y={g.groundY - 37 + j * 6.4} width={dw} height={1.2} fill="#7C8E9B" />
                 ))}
               </g>
             );
           })}
-          <motion.rect x={g.wall.x + 16} y={g.wall.y + 10} width={g.wall.w - 32} height={8} rx={2} animate={{ fill: lit ? '#F59E0B' : '#E4E4E7' }} transition={{ duration: 0.6 }} />
+          <motion.rect x={g.wall.x + 16} y={g.wall.y + 10} width={g.wall.w - 32} height={8} rx={2} animate={{ fill: lit ? LIT : GLASS }} transition={{ duration: 0.6 }} />
         </>
       )}
 
       {/* 屋頂 / roof */}
-      <polygon points={poly([g.roof.tl, g.roof.tr, g.roof.br, g.roof.bl])} fill="#3F3F46" />
-      <line x1={g.roof.tl[0]} y1={g.roof.tl[1]} x2={g.roof.tr[0]} y2={g.roof.tr[1]} stroke="#52525B" strokeWidth="2" />
-      <line x1={g.roof.bl[0] - 2} y1={g.roof.bl[1]} x2={g.roof.br[0] + 2} y2={g.roof.br[1]} stroke="#18181B" strokeWidth="3" />
+      <polygon points={poly([g.roof.tl, g.roof.tr, g.roof.br, g.roof.bl])} fill={skin.roof} />
+      <line x1={g.roof.tl[0]} y1={g.roof.tl[1]} x2={g.roof.tr[0]} y2={g.roof.tr[1]} stroke={skin.eave} strokeWidth="2" />
+      <line x1={g.roof.bl[0] - 2} y1={g.roof.bl[1]} x2={g.roof.br[0] + 2} y2={g.roof.br[1]} stroke={skin.eave} strokeWidth="4" />
       {Array.from({ length: cfg.roofSlots }).map((_, slot) => (
-        <polygon key={`s${slot}`} points={poly(slotPoly(slot).pts)} fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.09)" strokeWidth="0.6" strokeDasharray="2 2" />
+        <polygon key={`s${slot}`} points={poly(slotPoly(slot).pts)} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.35)" strokeWidth="0.6" strokeDasharray="2 2" />
       ))}
       <AnimatePresence>
         {tiles.slice(0, cfg.roofSlots).map((tile, slot) => {
@@ -195,8 +199,8 @@ export function Scene({ caseType, summary, intensity }: Props) {
               exit={reduce ? { opacity: 0 } : { y: -18, opacity: 0, transition: { duration: 0.18 } }}
               transition={reduce ? { duration: 0.2 } : { y: DROP, opacity: { duration: 0.1 } }}
             >
-              <polygon points={poly(pts)} fill={tile.hi ? 'url(#pvHi)' : 'url(#pv)'} stroke={tile.hi ? '#F59E0B' : '#A1A1AA'} strokeWidth={tile.hi ? 1 : 0.7} />
-              <g stroke="rgba(255,255,255,0.4)" strokeWidth="0.45">
+              <polygon points={poly(pts)} fill={tile.hi ? 'url(#pvHi)' : 'url(#pv)'} stroke={tile.hi ? '#FBBF24' : '#BAE6FD'} strokeWidth={tile.hi ? 1 : 0.7} />
+              <g stroke="rgba(186,230,253,0.55)" strokeWidth="0.45">
                 <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
                 <line x1={h1[0][0]} y1={h1[0][1]} x2={h1[1][0]} y2={h1[1][1]} />
                 <line x1={h2[0][0]} y1={h2[0][1]} x2={h2[1][0]} y2={h2[1][1]} />
@@ -270,12 +274,12 @@ export function Scene({ caseType, summary, intensity }: Props) {
         ))}
       </AnimatePresence>
       {invUnits.length > 3 && (
-        <text x={g.equipX + 70} y={invY - 3} textAnchor="end" fontSize="11" fontWeight="600" fill="#D97706" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={g.equipX + 70} y={invY - 3} textAnchor="end" fontSize="11" fontWeight="600" fill="#92400E" style={{ fontVariantNumeric: 'tabular-nums' }}>
           ×{invUnits.length}
         </text>
       )}
       {hasInverter && (
-        <text x={g.equipX + (invShown.length * 24 - 4) / 2} y={g.groundY + 13} textAnchor="middle" fontSize="11" fill="#52525B" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={g.equipX + (invShown.length * 24 - 4) / 2} y={g.groundY + 13} textAnchor="middle" fontSize="11" fontWeight="500" fill="#3F3F46" style={{ fontVariantNumeric: 'tabular-nums' }}>
           {summary.inverterKw}kW
         </text>
       )}
@@ -318,12 +322,12 @@ export function Scene({ caseType, summary, intensity }: Props) {
         })}
       </AnimatePresence>
       {batteryPacks > 10 && (
-        <text x={rackX + rackW + 3} y={g.groundY - cellsShown * (cellH + cellGap) - 4} textAnchor="end" fontSize="11" fontWeight="600" fill="#D97706" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={rackX + rackW + 3} y={g.groundY - cellsShown * (cellH + cellGap) - 4} textAnchor="end" fontSize="11" fontWeight="600" fill="#92400E" style={{ fontVariantNumeric: 'tabular-nums' }}>
           ×{batteryPacks}
         </text>
       )}
       {cellsShown > 0 && (
-        <text x={rackX + rackW / 2} y={g.groundY + 13} textAnchor="middle" fontSize="11" fill="#52525B" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={caseType === 'commercial' ? W - 1 : rackX + rackW / 2} y={g.groundY + 13} textAnchor={caseType === 'commercial' ? 'end' : 'middle'} fontSize="11" fontWeight="500" fill="#3F3F46" style={{ fontVariantNumeric: 'tabular-nums' }}>
           {summary.batteryKwh}kWh
         </text>
       )}

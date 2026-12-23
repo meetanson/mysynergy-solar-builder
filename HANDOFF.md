@@ -2,7 +2,7 @@
 
 - **專案名稱**：My Synergy 太陽能套餐自選組裝器（mysynergy-solar-builder）
 - **文件日期**：2026-12-23
-- **目前版本**：`main` @ `33c94b2`（淺色介面 + 客戶資料表單 + 聯絡步驟）
+- **目前版本**：`main` 的介面是 `33c94b2`；分支 `feat/ui-flow-polish` 是流程與介面優化，**等委託人看過才合併**。本文件描述的是這個分支
 - **原始碼（唯一依據）**：https://github.com/meetanson/mysynergy-solar-builder ，`main` 分支
 - **目前狀態**：功能已完成，**尚未部署到正式網站**；價格、客戶資料接收和聯絡方式都還沒設定（見第 12 節）
 - **讀者**：接手這個專案的 AI 或工程師。本文件說明架構、規則和決策；細節與程式不一致時，以 `main` 的程式碼為準。
@@ -29,7 +29,7 @@
 
 1. **填寫聯絡資料**（LeadGate）：名字、手機、州屬，並同意條款。目前是預覽模式，資料不會傳送或儲存。
 2. **選案件類型**：住家（約 3–15 kWp）或公司廠房（約 50–500 kWp）。
-3. **輸入每月電費**，可以按「幫我配一套」，或在空舞台按「依 RM X 電費幫我配」，依電費自動配好一套系統。
+3. **輸入每月電費**，按「依 RM X 電費幫我配」，依電費自動配好一套系統。
 4. **加減元件**：太陽能板、逆變器、電池、控制器與監控。元件依規格分組並排序。
 5. 元件會**帶著重力和彈跳掉進舞台**：板子掉到屋頂上，設備落在地面。舞台上的數字即時更新。
 6. 看到**白話成果**：每月約省 RM、用電抵銷 %、停電可撐多久、大太陽時能同時開哪些電器、一天的電從哪來。
@@ -83,22 +83,24 @@ mysynergy-solar-builder/
    ├─ config/contact.ts       ★ WhatsApp 和 email（目前是空的）
    ├─ lib/calc.ts             summarize()、gainPerTap()、fmtGain()、round()、formatMoney()
    ├─ lib/impact.ts           computeImpact()、recommendInverter()、recommend()、fmtTime()
-   ├─ lib/lead.ts             ★ LEAD_CONFIG、州屬清單、validateLead()、spamGuard()、submitLead()
+   ├─ lib/lead.ts             ★ LEAD_CONFIG、州屬清單、validateLead()、invalidFields()、spamGuard()、submitLead()
+   ├─ lib/useDialog.ts        對話框共用：焦點進入、Tab 鎖定、Esc、鎖捲動、關閉後焦點返回
    ├─ lib/useCountUp.ts       數字跳動 hook
-   ├─ state/useBuild.ts       useReducer：caseType、qty、bill、quotes；報價清單同步 localStorage
+   ├─ state/useBuild.ts       useReducer：caseType、buildCase、qty、bill、quotes；報價清單同步 localStorage
    ├─ state/quoteStorage.ts   讀寫 `mysynergy.solarBuilder.quotes.v1`，並清掉壞資料
    ├─ i18n/dict.ts            zh / en / ms 三組文案
    ├─ i18n/warningText.ts     把 Warning 轉成文案（Stage 和 QuoteSummary 共用）
    ├─ i18n/LanguageContext.tsx  useT() → { lang, setLang, t, l }
-   ├─ **/*.test.ts            Vitest：calc、impact、lead、components、dict
+   ├─ **/*.test.ts            Vitest：calc、impact、lead、components、dict、useBuild
    └─ components/
+      ├─ Steps.tsx            流程進度：聯絡資料 → 選案件 → 組裝 → 報價
       ├─ LeadGate.tsx         第一步：聯絡資料 + 條款 + PDPA（文案寫在檔案內）
       ├─ CaseSelect.tsx       第二步：住家 / 廠房兩張卡片
       ├─ HouseArt.tsx         房子插畫（LeadGate 和 CaseSelect 共用）
       ├─ Header.tsx           Logo、LangToggle（中 / EN / BM）、QuoteButton（數量徽章）
       ├─ Skeleton.tsx         Workbench 載入中的骨架畫面
-      ├─ BillInput.tsx        電費數字輸入 + 滑桿 + 「幫我配一套」
-      ├─ Stage.tsx            舞台：白話 KPI、Scene、一鍵開始、警告、ApplianceRow、GainPops
+      ├─ BillInput.tsx        電費數字輸入 + 滑桿 + 「依 RM X 電費幫我配」
+      ├─ Stage.tsx            舞台：白話 KPI、Scene、空舞台提示、警告、ApplianceRow、GainPops
       ├─ Scene.tsx            SVG 場景（440×250）：房子 / 廠房、屋頂板子、設備、電流
       ├─ ApplianceRow.tsx     LoadSim（共用狀態）、ApplianceRow（用量條）、ApplianceChips（電器開關）
       ├─ ImpactPanel.tsx      24 小時時間軸、停電可撐多久、「怎麼估算的？」；匯出 useFmtHours
@@ -290,13 +292,13 @@ segments：沒有板子 → 全天 grid；
 ## 6. 狀態管理：`state/useBuild.ts`
 
 ```ts
-State = { caseType: CaseType | null; qty: Record<id, number>; bill: number; quotes: QuoteEntry[] }
+State = { caseType: CaseType | null; buildCase: CaseType | null; qty: Record<id, number>; bill: number; quotes: QuoteEntry[] }
 QuoteEntry = { id: number; caseType; qty; bill }
 ```
 
 | Action | 行為 |
 |---|---|
-| `setCase` | 選案件時清空 qty，電費設成該案件的 defaultBill；`null` 回到選案件畫面 |
+| `setCase` | 選**不同**案件時清空 qty，電費設成該案件的 defaultBill。`null` 回到選案件畫面；之後再選同一種案件（`buildCase`）會保留已配好的元件和電費 |
 | `inc` | 加 step，上限 maxQty；元件是 exclusive 且原本數量為 0 時，刪掉同類別其他型號 |
 | `dec` | 減 step，到 0 時刪除該 key |
 | `setQty` | 整包替換（「幫我配一套」用） |
@@ -314,7 +316,11 @@ QuoteEntry = { id: number; caseType; qty; bill }
 ### 7.1 Header（sticky，高 64px，canvas 底色 + 細底線）
 左側是 Logo、app 名稱（sm 以上才顯示）和「預覽版」徽章（375px 以上）；點擊會回到選案件畫面。右側是「更換案件」（sm 以上）、三段語言切換（選中的那段是滑動的深色膠囊）和報價單按鈕（數量徽章）。
 
+**流程進度 `Steps`**：xl 以上在頁首中間，四個步驟都顯示；xl 以下只在前兩步（聯絡資料、選案件）的頁首下方顯示，組裝頁不佔空間。
+
 ### 7.2 第一步 LeadGate（客戶資料）
+- 標題先說明工具能做什麼（「自己組太陽能，看每月省多少電費」），再請客戶留聯絡方式。手機版標題和插畫並排，375×812 一屏內看得到送出按鈕。
+- 送出時一次標出所有有問題的欄位：錯誤寫在欄位下方，加 `aria-invalid` 和 `aria-describedby`，焦點移到第一個錯誤；修改該欄位後，它的錯誤就消失。
 - 欄位：名字（至少 2 個字）、馬來西亞手機號碼、州屬、同意條款。另有可展開的 PDPA 說明。
 - **預覽模式**：`LEAD_CONFIG.sheetWebhookUrl` 是空字串時啟用。畫面會提示使用範例資料，只在 `localStorage['mysynergy-lead']` 記下 `preview`，不傳送也不儲存聯絡資料。
 - **正式模式**：填好網址後，資料會 POST 到 Apps Script，並記下 `complete`。之前只走過預覽的瀏覽器會重新看到表單。設定步驟見 `docs/LEAD_CAPTURE_SETUP.md`。
@@ -331,21 +337,21 @@ QuoteEntry = { id: number; caseType; qty; bill }
   - 左欄 sticky，高度 `100dvh − 152px`，放 Stage 和 CategoryTabs。
   - 右欄依序是 BillInput、ImpactPanel、案件名稱、ComponentGrid。
   - 自訂 variant `short:`（寬 ≥ 1024px 且高 ≤ 980px）會壓縮舞台，電器改成單排橫向捲動。
-- **手機**：依序是 Stage（跟著頁面捲動，不固定）、固定在頂部的 CategoryTabs、ApplianceChips、BillInput、案件名稱、ComponentGrid。ImpactPanel 不直接顯示，點底部結帳條會打開 **ImpactSheet** 抽屜。
+- **手機**：依序是 BillInput、Stage（跟著頁面捲動，不固定）、ApplianceChips、固定在頂部的 CategoryTabs、案件名稱、ComponentGrid。先問電費，分頁緊貼它控制的元件清單。ImpactPanel 不直接顯示，點底部結帳條會打開 **ImpactSheet** 抽屜。
 
 ### 7.5 Stage（白底、細邊框、`rounded-2xl`）
-1. **白話 KPI**（只在 lg 以上顯示，`aria-live="polite"`）：每月約省 RM（琥珀色大字）、系統大小與日發電、「用電抵銷」百分比和進度條、「停電可撐」。手機只顯示系統大小那一行，省錢數字在底部結帳條。
-2. **Scene**（見 7.6）。沒有板子時顯示「依 RM X 電費幫我配」按鈕，一鍵配好一套。
+1. **白話 KPI**（手機和桌機都顯示，`aria-live="polite"`）：每月約省 RM（琥珀色大字）、系統大小與日發電、「用電抵銷」百分比和進度條、「停電可撐」。
+2. **Scene**（見 7.6）。沒有板子時左上角顯示一句提示，一鍵配置的按鈕只放在 BillInput。
 3. **警告條**：amber-soft 底，浮在場景頂部，只顯示第一個警告。
-4. 廠房案件沒有警告時，左上角顯示「每格 = 10 片板」。
+4. 廠房案件有板子、沒有警告時，左上角顯示「每格 = 10 片板」。
 5. **ApplianceRow**（見 7.7）。
 6. **GainPops**：總數值變化時冒出「大太陽 +0.47 kW」等；一次變超過 2 種數值時不冒。
 
 ### 7.6 Scene.tsx（SVG viewBox 440×250，`xMidYMax meet`）
 - **太陽**：右上角 (398, 34)，光暈和光芒的透明度隨 `intensity = min(1, kwp / 案件上限)` 變化。
-- **房子 / 廠房**：白牆、深色門；系統通電時窗戶亮成 #F59E0B。
+- **房子 / 廠房**：配色在 `SKIN`，和 HouseArt、FactoryArt 一致（住家米色牆、紅棕屋頂；廠房淺灰牆、灰藍屋頂），背景是 `sky`；系統通電時窗戶亮成 #FCD34D。
 - **屋頂**：梯形四角座標（住家 tl[112,80] tr[262,80] bl[70,150] br[304,150]；廠房 tl[40,108] tr[298,108] bl[12,160] br[326,160]）。板子位置用**雙線性插值** `onRoof(u, v)` 算出，**從屋簷那一排開始鋪**。超出格數時顯示「+N」徽章。
-- **板子**：石墨色漸層；tier > 1 顏色更深並加琥珀邊框。從 y−90 以 spring（stiffness 360、damping 14、mass 0.9）落下。
+- **板子**：深藍漸層；tier > 1 顏色更深並加琥珀邊框。從 y−90 以 spring（stiffness 360、damping 14、mass 0.9）落下。
 - **設備**：控制器最多畫 3 個；逆變器最多畫 3 台，電池最多畫 10 格，超過時顯示「×N」。下方標示總 kW 和總 kWh。
 - **電流**：有板子**而且**有逆變器時才流動：屋頂 → 逆變器 → 房子，有電池時再加逆變器 → 電池。流速 `2.2 − 1.7 × intensity` 秒。
 - SVG 是 `aria-hidden`，資訊由文字提供。
@@ -357,7 +363,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - 這個選擇只是模擬，不影響元件、報價或省錢計算。
 
 ### 7.8 BillInput
-標題、以電價換算的每月用電、RM 數字輸入框、滑桿 `.bill-range` 和琥珀色「幫我配一套」按鈕。輸入值會夾在該案件的 billRange 內。按下後跳 toast「已依電費配好一套」。
+標題、以電價換算的每月用電、RM 數字輸入框、滑桿 `.bill-range` 和琥珀色「依 RM X 電費幫我配」按鈕（手機全寬）。數字框是 `type="text"` + 數字鍵盤，顯示千分位，點進去會全選。輸入值會夾在該案件的 billRange 內。按下後跳 toast「已依電費配好一套」。
 
 ### 7.9 ImpactPanel
 - 「一天的電從哪來」：24 小時三色條（太陽能琥珀、電池深灰、TNB 淺灰），區段寬度 > 11% 時才顯示文字。
@@ -383,10 +389,10 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 ### 7.13 QuoteSummary（modal，手機從底部滑出）
 - 最上面是 **ContactCard**：把最新一套配置預先填進 WhatsApp 訊息，或顯示 email 和複製按鈕。`src/config/contact.ts` 的 `whatsapp` 和 `email` 都是空的時候，整張卡片不顯示。
-- 每一套配置有三格數據、白話成果、警告和表格；總價未定時顯示「價格待定」。舊配置半透明顯示在下面。
+- 每一套配置有三格數據、白話成果、警告和表格；所有元件都沒有價格時不顯示小計欄，只在總價寫「價格待定」。舊配置半透明顯示在下面。
 - 沒有報價時顯示 EmptyState。
 - 按鈕：「複製配置」（只複製最新一套）、「繼續調整」、「清空重新組」（清掉目前數量和已存報價）。
-- 開啟時焦點移到關閉鈕，Esc 可以關閉，並鎖住 body 捲動。`onClose` 必須用 `useCallback`，否則 effect 會重跑。
+- 焦點、Tab、Esc 和捲動由 `lib/useDialog.ts` 處理，ImpactSheet 也用同一個。`onClose` 必須用 `useCallback`，否則 effect 會重跑。
 
 ---
 
@@ -407,9 +413,10 @@ QuoteEntry = { id: number; caseType; qty; bill }
 | amber.deep | #92400E | 淺底上的琥珀文字 |
 | amber.soft | #FFFBEB | 徽章、警告、已選狀態底色 |
 | amber.line | #FDE68A | 琥珀區塊的邊框 |
+| sky | #E6F2F8 | 房子、廠房插畫和場景的背景 |
 | navy / dusk / roof | #18181B / #F4F4F5 / #3F3F46 | 沿用舊名稱，現在都是灰階 |
 
-- 例外：LeadGate 用 teal 作為按鈕和焦點色，房子插畫是彩色；錯誤用紅色，用電超過上限用玫瑰紅。
+- 彩色只放在房子和廠房的插畫與場景；按鈕、連結和焦點不再用 teal。錯誤用紅色，用電超過上限用玫瑰紅。
 - 字型：`font-display` 和 `font-sans` 都是 Inter + Noto Sans TC。會變動的數字加 `.tnum`（等寬數字）。
 - 圓角：舞台、案件卡片和 modal 用 `rounded-2xl`，元件卡片用 `rounded-xl`，按鈕全圓。
 - 圖示全部自繪 SVG，**不用 emoji**。
@@ -418,8 +425,8 @@ QuoteEntry = { id: number; caseType; qty; bill }
   - 會變動的重要資訊放在 `aria-live` 區塊；對話框加 `role="dialog"` 和 `aria-modal`。
   - 375px 寬時不能有橫向捲動。
 - 動畫：
-  - 控制項用 `.ui`（200ms ease-out）；元件掉落用 Framer Motion spring。
-  - 換頁和案件卡片用 CSS `.fade-in` / `.rise-in`，動畫幀被限速時也不會整頁空白。LeadGate 的進場仍用 Framer Motion。
+  - 控制項用 `.ui`（200ms，只過渡顏色、邊框和 transform）；元件掉落用 Framer Motion spring。
+  - 換頁和案件卡片用 CSS `.fade-in` / `.rise-in`，動畫幀被限速時也不會整頁空白。LeadGate 也一樣。
   - `prefers-reduced-motion` 時停用循環動畫，其他動畫改成淡入或縮到極短。
 
 ---
@@ -439,7 +446,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 ## 10. 發布 / 預覽
 
 - **公開預覽**：https://claude.ai/artifact/DUUb5JWQuKJncnwihVSgax 。最後紀錄是 2026-12-15 的 v2.2（深色舞台舊版），**不是目前的 `main`**。它設為「anyone with the link」，更新後外部的人會立即看到。
-- **私人審閱預覽**：https://claude.ai/artifact/5VEJXfJHHU8EszTdyXYf5b 。內容是 `main` @ `33c94b2`，只有委託人能開。
+- **私人審閱預覽**：https://claude.ai/artifact/5VEJXfJHHU8EszTdyXYf5b 。內容是分支 `feat/ui-flow-polish`，只有委託人能開。
 - 流程：改版先更新私人審閱預覽，委託人同意後才更新公開預覽。分享權限只能由委託人在頁面的 **Share** 設定。
 - Artifact 的打包方式：
   1. `npm run build`。
@@ -482,6 +489,11 @@ QuoteEntry = { id: number; caseType; qty; bill }
     - 以淺色介面重做 v2.2 的功能（`a54db06`）；聯絡方式未設定時不顯示聯絡卡片。
     - 橫向螢幕固定舞台，類別分頁跟著捲動（`eb61603`）。
 11. **確定以 GitHub 為準**（12-23）：已比對舊資料夾，v2.2 的功能在 `main` 都有對應，舊資料夾只留作備份。
+12. **流程與介面優化**（12-23，分支 `feat/ui-flow-polish`，待委託人確認）：
+    - 委託人要求從第一步重走使用流程，並用 UI skill 優化。
+    - 首頁說明用途、加流程進度、錯誤顯示在欄位旁；手機先問電費並直接看到省錢數字；冷氣晶片和電費框對齊。
+    - 回到選案件再選同一種案件，不再清掉已配好的內容。
+    - 插畫和組裝場景用同一套配色；對話框焦點行為統一。計算、元件和價格沒有改。
 
 ---
 
@@ -518,7 +530,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 ## 13. 接手步驟
 
 1. `git clone https://github.com/meetanson/mysynergy-solar-builder.git`，然後 `npm install`。
-2. 執行 `npm test` 和 `npm run build`，確認起點正常。2026-12-23 在 `33c94b2` 上是 41 個測試全部通過，build 成功。
+2. 執行 `npm test` 和 `npm run build`，確認起點正常。2026-12-23 在 `feat/ui-flow-polish` 上是 43 個測試全部通過，build 成功（`main` @ `33c94b2` 是 41 個）。
 3. 從 `main` 開新分支修改。
 4. 驗證：測試和 build 通過；三種語言都切換過；375px 沒有橫向捲動；1024×768 舞台沒有被切掉；減少動態時動畫會停止。
 5. 給委託人看過，同意後才合併、推送或更新公開預覽。

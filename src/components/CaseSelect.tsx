@@ -5,20 +5,21 @@ import { HouseArt } from './HouseArt';
 function FactoryArt() {
   return (
     <svg viewBox="0 0 160 100" className="h-full w-full" aria-hidden="true">
-      <circle cx="140" cy="16" r="7" fill="#F59E0B" />
-      <path d="M8 50 L40 36 L40 50 L72 36 L72 50 L104 36 L104 50 L136 36 L136 50 L152 50 L152 88 L8 88 Z" fill="#FFFFFF" stroke="#E4E4E7" />
+      <circle cx="140" cy="16" r="13" fill="#FBBF24" opacity=".16" />
+      <circle cx="140" cy="16" r="8.5" fill="#FBBF24" />
+      <path d="M8 50 L40 36 L40 50 L72 36 L72 50 L104 36 L104 50 L136 36 L136 50 L152 50 L152 88 L8 88 Z" fill="#F8FAFB" />
       {[0, 1, 2, 3].map((i) => (
-        <path key={i} d={`M${10 + i * 32} 49 L${38 + i * 32} 37 L${38 + i * 32} 41 L${10 + i * 32} 53 Z`} fill="#18181B" stroke={i === 0 ? '#F59E0B' : '#A1A1AA'} strokeWidth="0.6" />
+        <path key={i} d={`M${10 + i * 32} 49 L${38 + i * 32} 37 L${38 + i * 32} 41 L${10 + i * 32} 53 Z`} fill="#183958" stroke="#BAE6FD" strokeWidth="0.8" />
       ))}
       {[0, 1, 2].map((i) => (
         <g key={i}>
-          <rect x={22 + i * 44} y="62" width="28" height="26" fill="#18181B" />
+          <rect x={22 + i * 44} y="62" width="28" height="26" fill="#55656F" />
           {[0, 1, 2, 3].map((j) => (
-            <rect key={j} x={22 + i * 44} y={66 + j * 5} width="28" height="1" fill="#3F3F46" />
+            <rect key={j} x={22 + i * 44} y={66 + j * 5} width="28" height="1" fill="#7C8E9B" />
           ))}
         </g>
       ))}
-      <line x1="8" y1="88" x2="152" y2="88" stroke="#E4E4E7" strokeWidth="1" />
+      <line x1="8" y1="88" x2="152" y2="88" stroke="#B8C4CB" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -30,7 +31,7 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
     { id: 'commercial', title: t('commercial'), desc: t('commercialDesc'), Art: FactoryArt },
   ];
   return (
-    <section className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-16">
+    <section className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 sm:pb-24 sm:pt-12">
       <h1 className="max-w-[16ch] font-display text-3xl font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-5xl">{t('chooseTitle')}</h1>
       <p className="mt-3 max-w-xl text-sm leading-[1.6] text-zinc-600 sm:mt-4 sm:text-base">{t('chooseSub')}</p>
       <div className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6">
@@ -44,7 +45,7 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
               style={{ animationDelay: `${0.06 * i}s` }}
               className="rise-in ui group flex min-h-11 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white text-left hover:-translate-y-0.5 hover:border-zinc-300 active:translate-y-0 active:bg-zinc-50"
             >
-              <div className="w-full border-b border-zinc-200/80 bg-zinc-50 px-6 py-4 sm:py-6">
+              <div className="w-full bg-sky px-6 py-4 sm:py-6">
                 <div className="h-28 sm:aspect-[16/9] sm:h-auto">
                   <Art />
                 </div>

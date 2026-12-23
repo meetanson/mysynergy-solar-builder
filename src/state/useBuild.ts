@@ -5,8 +5,10 @@ import { clearStoredQuotes, loadQuotes, saveQuotes, type QuoteEntry } from './qu
 
 export type { QuoteEntry };
 
-interface State {
+export interface State {
   caseType: CaseType | null;
+  /** 目前 qty 和 bill 屬於哪個案件 / the case the current qty and bill belong to */
+  buildCase: CaseType | null;
   qty: Qty;
   bill: number;
   quotes: QuoteEntry[];
@@ -22,12 +24,13 @@ type Action =
   | { type: 'startOver' }
   | { type: 'addQuote' };
 
-function reducer(state: State, action: Action): State {
+export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'setCase': {
       if (action.caseType === state.caseType) return state;
-      const bill = action.caseType ? IMPACT[action.caseType].defaultBill : state.bill;
-      return { ...state, caseType: action.caseType, qty: action.caseType ? {} : state.qty, bill };
+      // 回到選案件畫面，或再選同一種案件時，保留已配好的內容 / going back, or re-picking the same case, keeps the build
+      if (!action.caseType || action.caseType === state.buildCase) return { ...state, caseType: action.caseType };
+      return { ...state, caseType: action.caseType, buildCase: action.caseType, qty: {}, bill: IMPACT[action.caseType].defaultBill };
     }
     case 'inc': {
       const comp = COMPONENT_BY_ID[action.id];
@@ -76,7 +79,7 @@ function reducer(state: State, action: Action): State {
 }
 
 function init(): State {
-  return { caseType: null, qty: {}, bill: IMPACT.residential.defaultBill, quotes: loadQuotes() };
+  return { caseType: null, buildCase: null, qty: {}, bill: IMPACT.residential.defaultBill, quotes: loadQuotes() };
 }
 
 export function useBuild() {

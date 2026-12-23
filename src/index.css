@@ -15,6 +15,10 @@
     outline: 2px solid #18181B;
     outline-offset: 2px;
   }
+  h1, h2, h3 {
+    line-break: strict;
+    text-wrap: balance;
+  }
   .tnum {
     font-variant-numeric: tabular-nums;
   }
@@ -23,7 +27,7 @@
 @layer components {
   /* Shared motion for every control. States live on the element. */
   .ui {
-    @apply transition-all duration-200 ease-out;
+    transition: color 200ms ease-out, background-color 200ms ease-out, border-color 200ms ease-out, transform 200ms ease-out;
   }
 
   /* Graphite photovoltaic cell — no blue fill. */
