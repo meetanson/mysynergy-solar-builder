@@ -46,7 +46,7 @@ function Intro({ head }: { head: string }) {
       <Tilt className="absolute inset-y-0 right-0 w-[58%] lg:inset-0 lg:w-full" max={3}>
         <BuildingArt caseType="residential" />
       </Tilt>
-      <h1 className="relative z-10 flex h-full w-[62%] items-center whitespace-pre-line bg-gradient-to-r from-sky from-75% to-transparent p-4 font-display text-lg font-semibold leading-snug text-ink lg:h-auto lg:w-full lg:max-w-[18ch] lg:bg-none lg:p-8 lg:text-4xl lg:leading-tight lg:tracking-[-0.01em]">{head}</h1>
+      <h1 className="relative z-10 flex h-full w-[62%] items-center whitespace-pre-line bg-gradient-to-r from-sky from-75% to-transparent p-4 font-display text-base font-semibold leading-snug text-ink lg:h-auto lg:w-full lg:max-w-[18ch] lg:bg-none lg:p-8 lg:text-4xl lg:leading-tight lg:tracking-[-0.01em]">{head}</h1>
     </div>
   );
 }

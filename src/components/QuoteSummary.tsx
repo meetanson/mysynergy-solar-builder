@@ -19,7 +19,7 @@ interface Props {
 }
 
 export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: Props) {
-  const { t, l } = useT();
+  const { lang, t, l } = useT();
   const [copied, setCopied] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const fmtH = useFmtHours();
@@ -157,7 +157,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
                             <tr key={i.comp.id} className="border-t border-zinc-200/80">
                               <td className="py-2 pr-2">{l(i.comp.name)}</td>
                               <td className="whitespace-nowrap py-2 text-right">
-                                {i.qty} {l(i.comp.unit)}
+                                {i.qty} {l(i.comp.unit)}{lang === 'en' && i.qty > 1 ? 's' : ''}
                               </td>
                               {showPrices && (
                                 <td className="py-2 pl-3 text-right text-zinc-500">

@@ -454,7 +454,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 ## 10. 發布 / 預覽
 
 - **公開預覽**：https://claude.ai/artifact/DUUb5JWQuKJncnwihVSgax 。最後紀錄是 2026-12-15 的 v2.2（深色舞台舊版），**不是目前的 `main`**。它設為「anyone with the link」，更新後外部的人會立即看到。
-- **私人審閱預覽**：https://claude.ai/artifact/5VEJXfJHHU8EszTdyXYf5b 。內容是分支 `feat/ui-flow-polish`，只有委託人能開。
+- **私人審閱預覽**：https://claude.ai/artifact/5VEJXfJHHU8EszTdyXYf5b 。內容和 `main` 相同，只有委託人能開。
 - 流程：改版先更新私人審閱預覽，委託人同意後才更新公開預覽。分享權限只能由委託人在頁面的 **Share** 設定。
 - Artifact 的打包方式：
   1. `npm run build`。
@@ -497,13 +497,14 @@ QuoteEntry = { id: number; caseType; qty; bill }
     - 以淺色介面重做 v2.2 的功能（`a54db06`）；聯絡方式未設定時不顯示聯絡卡片。
     - 橫向螢幕固定舞台，類別分頁跟著捲動（`eb61603`）。
 11. **確定以 GitHub 為準**（12-23）：已比對舊資料夾，v2.2 的功能在 `main` 都有對應，舊資料夾只留作備份。
-12. **流程與介面優化**（12-23，分支 `feat/ui-flow-polish`，待委託人確認）：
+12. **流程與介面優化**（12-23，分支 `feat/ui-flow-polish`，委託人已同意合併）：
     - 委託人要求從第一步重走使用流程，並用 UI skill 優化。
     - 首頁說明用途、加流程進度、錯誤顯示在欄位旁；手機先問電費並直接看到省錢數字；冷氣晶片和電費框對齊。
     - 回到選案件再選同一種案件，不再清掉已配好的內容。
     - 插畫和組裝場景用同一套配色；對話框焦點行為統一。計算、元件和價格沒有改。
-13. **房子與場景升級**（12-23，同一分支，待委託人確認）：
+13. **房子與場景升級**（12-23，同一分支，委託人已同意合併）：
     - 委託人要求房子更豪華、使用六個 UI 元件庫、加強 UX、加入適當科技感，並符合馬來西亞熱帶和一般住家。
+    - 委託人同意合併；合併前以三種語言 × 住家 / 廠房 × 手機 / 電腦共 12 條流程走過一遍。
     - 重畫住家和廠房，加入白天 / 晚上 / 停電切換、即時讀數；「幫我配」蓋掉已有配置或「清空重新組」後可以按「復原」。
 
 ---
@@ -541,7 +542,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 ## 13. 接手步驟
 
 1. `git clone https://github.com/meetanson/mysynergy-solar-builder.git`，然後 `npm install`。
-2. 執行 `npm test` 和 `npm run build`，確認起點正常。2026-12-23 在 `feat/ui-flow-polish` 上是 48 個測試全部通過，build 成功（`main` @ `33c94b2` 是 41 個）。
+2. 執行 `npm test` 和 `npm run build`，確認起點正常。2026-12-23 在 `main` 上是 48 個測試全部通過，build 成功（`main` @ `33c94b2` 是 41 個）。
 3. 從 `main` 開新分支修改。
 4. 驗證：測試和 build 通過；三種語言都切換過；375px 沒有橫向捲動；1024×768 舞台沒有被切掉；減少動態時動畫會停止。
 5. 給委託人看過，同意後才合併、推送或更新公開預覽。

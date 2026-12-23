@@ -402,7 +402,7 @@ const ms: typeof zh = {
 
   billQ: 'Berapa anggaran bil elektrik bulanan anda?',
   billLabel: 'Bil bulanan (RM)',
-  billNote: 'Anggaran RM {tariff} sekWh, kira-kira {kwh} kWh sebulan.',
+  billNote: 'Anggaran RM {tariff} setiap kWh, kira-kira {kwh} kWh sebulan.',
   recommendHint: 'Pilih komponen ikut bil anda. Boleh ubah selepas itu.',
   toastRecommended: 'Sistem dibina ikut bil anda',
   kpiSave: 'Jimat sebulan',
@@ -447,7 +447,7 @@ const ms: typeof zh = {
   apOn: '{name} (kira-kira {kw} kW): boleh guna ketika terik',
   apOff: '{name} (kira-kira {kw} kW): tambah panel untuk guna',
   howTitle: 'Bagaimana angka ini dianggarkan?',
-  howTariff: 'Harga elektrik RM {v} sekWh',
+  howTariff: 'Harga elektrik RM {v} setiap kWh',
   howSun: 'Malaysia menerima kira-kira {v} jam cahaya matahari penuh sehari secara purata',
   howDerate: 'Ketika terik, panel menghasilkan kira-kira {v}% daripada kadar wattnya',
   howDay: 'Waktu siang (8am–6pm) kira-kira {v}% daripada penggunaan harian',

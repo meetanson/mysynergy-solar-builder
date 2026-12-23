@@ -78,7 +78,7 @@ export function Scene({ caseType, summary, intensity, mode, power }: Props) {
         <circle cx={404} cy={40} r={12} fill="#122341" />
       </g>
       <g style={{ opacity: night ? 0 : 1, transition: 'opacity 700ms ease-out' }}>
-      <motion.circle cx={398} cy={44} r={90} fill="url(#sunGlow)" animate={{ opacity: sunGlow }} transition={{ duration: 0.8 }} />
+      <motion.circle cx={398} cy={44} r={90} fill="url(#sunGlow)" initial={{ opacity: sunGlow }} animate={{ opacity: sunGlow }} transition={{ duration: 0.8 }} />
       <g className="sun-rays" style={{ transformOrigin: '398px 44px' }}>
         {Array.from({ length: 10 }).map((_, i) => {
           const a = (i / 10) * Math.PI * 2;
