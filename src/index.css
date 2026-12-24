@@ -10,16 +10,82 @@
 @tailwind utilities;
 
 @layer base {
+  /* 白天和晚上各一組顏色，色值和官網相同。tailwind.config.js 用這些變數 / one set per theme, same values as the main website */
+  :root {
+    --surface: 255 255 255;
+    --on-ink: 255 255 255;
+    --ink: 9 9 11;
+    --canvas: 250 250 250;
+    --slate: 82 82 91;
+    --line: 228 228 231;
+    --danger: 185 28 28;
+    --toast: 9 9 11;
+    --amber: 217 119 6;
+    --amber-deep: 146 64 14;
+    --amber-soft: 255 251 235;
+    --amber-line: 253 230 138;
+    --sky: 230 242 248;
+    --sky-top: 185 221 240;
+    --sky-mid: 227 241 246;
+    --dusk-mid: 255 227 184;
+    --dusk-low: 246 169 122;
+    --z50: 250 250 250;
+    --z100: 244 244 245;
+    --z200: 228 228 231;
+    --z300: 212 212 216;
+    --z400: 161 161 170;
+    --z500: 113 113 122;
+    --z600: 82 82 91;
+    --z700: 63 63 70;
+    --z800: 39 39 42;
+    --hill-far: #c9738f;
+    --hill-near: #5f4676;
+    color-scheme: light dark;
+  }
+  :root[data-theme='night'] {
+    --surface: 19 29 54;
+    --on-ink: 10 17 34;
+    --ink: 243 245 251;
+    --canvas: 10 17 34;
+    --slate: 170 183 208;
+    --line: 38 50 79;
+    --danger: 252 165 165;
+    --toast: 42 58 104;
+    --amber: 240 160 46;
+    --amber-deep: 251 191 36;
+    --amber-soft: 42 38 24;
+    --amber-line: 92 74 31;
+    --sky: 18 32 74;
+    --sky-top: 10 20 51;
+    --sky-mid: 27 44 94;
+    --dusk-mid: 20 34 74;
+    --dusk-low: 58 82 150;
+    --z50: 24 34 61;
+    --z100: 27 39 68;
+    --z200: 43 56 90;
+    --z300: 66 81 122;
+    --z400: 100 117 154;
+    --z500: 148 162 191;
+    --z600: 170 183 208;
+    --z700: 195 205 224;
+    --z800: 219 226 240;
+    --hill-far: #5a74bd;
+    --hill-near: #22356b;
+    color-scheme: dark;
+  }
   html {
     -webkit-text-size-adjust: 100%;
-    color-scheme: light;
   }
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+    color-scheme: light only;
     line-height: 1.6;
   }
+  :root[data-theme='night'] body {
+    color-scheme: dark;
+  }
   :focus-visible {
-    outline: 2px solid #18181B;
+    outline: 2px solid rgb(var(--ink));
     outline-offset: 2px;
   }
   h1, h2, h3 {
@@ -58,7 +124,7 @@
   }
 
   .skeleton {
-    background: linear-gradient(90deg, #f4f4f5 0%, #fafafa 45%, #f4f4f5 100%);
+    background: linear-gradient(90deg, rgb(var(--z100)) 0%, rgb(var(--z50)) 45%, rgb(var(--z100)) 100%);
     background-size: 200% 100%;
     animation: skeleton 1.05s ease-in-out infinite;
   }
@@ -134,7 +200,7 @@
 .bill-range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 999px;
-  background: linear-gradient(to right, #d97706 var(--pct), #e4e4e7 var(--pct));
+  background: linear-gradient(to right, rgb(var(--amber)) var(--pct), rgb(var(--z200)) var(--pct));
 }
 .bill-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -142,14 +208,14 @@
   height: 22px;
   margin-top: -9px;
   border-radius: 999px;
-  background: #ffffff;
-  border: 2px solid #18181b;
+  background: rgb(var(--surface));
+  border: 2px solid rgb(var(--ink));
   cursor: pointer;
   transition: all 200ms ease-out;
 }
 .bill-range:hover::-webkit-slider-thumb {
-  background: #fffbeb;
-  border-color: #09090b;
+  background: rgb(var(--amber-soft));
+  border-color: rgb(var(--ink));
 }
 .bill-range:active::-webkit-slider-thumb {
   transform: scale(0.96);
@@ -159,35 +225,35 @@
   outline: none;
 }
 .bill-range:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid #18181b;
+  outline: 2px solid rgb(var(--ink));
   outline-offset: 3px;
 }
 .bill-range::-moz-range-track {
   height: 4px;
   border-radius: 999px;
-  background: #e4e4e7;
+  background: rgb(var(--z200));
 }
 .bill-range::-moz-range-progress {
   height: 4px;
   border-radius: 999px;
-  background: #d97706;
+  background: rgb(var(--amber));
 }
 .bill-range::-moz-range-thumb {
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: #ffffff;
-  border: 2px solid #18181b;
+  background: rgb(var(--surface));
+  border: 2px solid rgb(var(--ink));
   cursor: pointer;
 }
 .bill-range:hover::-moz-range-thumb {
-  background: #fffbeb;
+  background: rgb(var(--amber-soft));
 }
 .bill-range:active::-moz-range-thumb {
   background: #f59e0b;
 }
 .bill-range:focus-visible::-moz-range-thumb {
-  outline: 2px solid #18181b;
+  outline: 2px solid rgb(var(--ink));
   outline-offset: 3px;
 }
 

@@ -51,7 +51,7 @@ export function CheckoutBar({ submitting, summary, impact, onSubmit, onOpenImpac
   );
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200/80 bg-white">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200/80 bg-surface">
       <div className="mx-auto flex max-w-workbench items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:gap-6 sm:px-6">
         <button
           type="button"

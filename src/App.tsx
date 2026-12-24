@@ -4,7 +4,7 @@ import { CaseSelect } from './components/CaseSelect';
 import { CheckoutBar } from './components/CheckoutBar';
 import { FlyToCart, type Flyer } from './components/FlyToCart';
 import { Footer } from './components/Footer';
-import { LangToggle, Logo, NextButton, QuoteButton } from './components/Header';
+import { LangToggle, Logo, NextButton, QuoteButton, ThemeToggle } from './components/Header';
 import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
 import { RebateNote } from './components/RebateNote';
@@ -17,6 +17,7 @@ import { useT } from './i18n/LanguageContext';
 import { summarize } from './lib/calc';
 import { computeImpact } from './lib/impact';
 import { flushLeads, hasLeadGate } from './lib/lead';
+import { useTheme, withTheme } from './lib/theme';
 import { useBackClose } from './lib/useBackClose';
 import { useDialog } from './lib/useDialog';
 import { useBuild } from './state/useBuild';
@@ -31,13 +32,13 @@ function ImpactSheet({ open, onClose, children }: { open: boolean; onClose: () =
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-40 flex items-end lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-zinc-950/40" onClick={onClose} aria-hidden="true" />
+          <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
           <motion.div
             ref={ref}
             role="dialog"
             aria-modal="true"
             aria-label={t('impactTitle')}
-            className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-2xl border border-zinc-200/80 bg-white px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3"
+            className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-2xl border border-zinc-200/80 bg-surface px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3"
             initial={{ y: 24 }}
             animate={{ y: 0 }}
             exit={{ y: 24 }}
@@ -69,6 +70,7 @@ function ImpactSheet({ open, onClose, children }: { open: boolean; onClose: () =
 export default function App({ onNext }: { onNext?: () => void }) {
   const { t, lang } = useT();
   const reduce = useReducedMotion();
+  const { picked } = useTheme();
   const [state, dispatch] = useBuild();
   const { caseType, qty, quotes, bill, auto } = state;
 
@@ -190,11 +192,12 @@ export default function App({ onNext }: { onNext?: () => void }) {
               </button>
             )}
             {!caseType && !onNext && (
-              <a href={SITE[lang]} className="ui hidden min-h-11 items-center rounded-full px-3 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200/70 sm:inline-flex">
+              <a href={withTheme(SITE[lang], picked)} className="ui hidden min-h-11 items-center rounded-full px-3 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200/70 sm:inline-flex">
                 {t('mainSite')}
               </a>
             )}
             <LangToggle />
+            <ThemeToggle />
             {onNext && <NextButton onClick={onNext} />}
             <QuoteButton ref={quoteRef} count={quotes.length} bump={bump} onClick={() => setSummaryOpen(true)} />
           </div>

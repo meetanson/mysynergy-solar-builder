@@ -66,13 +66,13 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
 
   return (
     <motion.div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="absolute inset-0 bg-zinc-950/40" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
       <motion.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="summary-title"
-        className={`relative flex max-h-[88vh] w-full ${onNext ? 'max-w-2xl' : 'max-w-xl'} flex-col rounded-t-2xl border border-zinc-200/80 bg-white sm:rounded-2xl`}
+        className={`relative flex max-h-[88vh] w-full ${onNext ? 'max-w-2xl' : 'max-w-xl'} flex-col rounded-t-2xl border border-zinc-200/80 bg-surface sm:rounded-2xl`}
         initial={{ y: 16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 16, opacity: 0 }}
@@ -210,7 +210,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
             <button
               type="button"
               onClick={copy}
-              className="ui min-h-11 rounded-full border border-zinc-200/80 bg-white px-4 text-sm font-medium hover:border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
+              className="ui min-h-11 rounded-full border border-zinc-200/80 bg-surface px-4 text-sm font-medium hover:border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
             >
               {copied ? t('copied') : t('copy')}
             </button>
@@ -218,7 +218,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
           <button
             type="button"
             onClick={onClose}
-            className="ui min-h-11 rounded-full border border-zinc-200/80 bg-white px-4 text-sm font-medium hover:border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
+            className="ui min-h-11 rounded-full border border-zinc-200/80 bg-surface px-4 text-sm font-medium hover:border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
           >
             {t('keepEditing')}
           </button>
@@ -226,7 +226,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
             <button
               type="button"
               onClick={onNext}
-              className="ui ml-auto min-h-11 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.98]"
+              className="ui ml-auto min-h-11 rounded-full bg-ink px-5 text-sm font-medium text-on-ink hover:bg-zinc-800 active:scale-[0.98]"
             >
               {t('nextCustomer')}
             </button>

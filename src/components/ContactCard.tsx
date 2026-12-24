@@ -36,7 +36,7 @@ export function ContactCard({ quoteText, scanText }: { quoteText: string; scanTe
   const link = (text: string) => (wa ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : '');
   const who = [[t('contactName'), name], [t('contactArea'), area]].filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v.trim()}`).join('\n');
   const waHref = link([t('waGreeting'), who, quoteText].filter(Boolean).join('\n\n'));
-  const field = 'ui mt-1 min-h-11 w-full rounded-xl border border-zinc-400 bg-white px-3 text-base text-ink placeholder:text-zinc-500 hover:border-zinc-500';
+  const field = 'ui mt-1 min-h-11 w-full rounded-xl border border-zinc-400 bg-surface px-3 text-base text-ink placeholder:text-zinc-500 hover:border-zinc-500';
 
   // 還沒填聯絡方式就不顯示 / hidden until contact details are filled in
   if (!waHref && !CONTACT.email) return null;
@@ -101,7 +101,7 @@ export function ContactCard({ quoteText, scanText }: { quoteText: string; scanTe
         ) : null}
         {waHref ? <p className="tnum select-all text-center text-sm text-zinc-600">{CONTACT.whatsappLabel}</p> : null}
         {CONTACT.email ? (
-          <div className="flex min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-sm border border-amber-line">
+          <div className="flex min-h-[44px] items-center gap-2 rounded-full bg-surface px-4 text-sm border border-amber-line">
             <span className="shrink-0 text-zinc-500">{t('contactEmailLabel')}</span>
             <span data-email className="min-w-0 flex-1 select-all truncate font-medium">{CONTACT.email}</span>
             <button type="button" onClick={copyEmail} className="-mr-2 min-h-[44px] shrink-0 rounded-full px-3 font-medium text-amber-deep hover:text-ink">

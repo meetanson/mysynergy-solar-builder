@@ -13,8 +13,8 @@ export function useFmtHours() {
 }
 
 const SEG_STYLE = {
-  solar: 'bg-amber-bright text-ink',
-  battery: 'bg-zinc-800 text-white',
+  solar: 'bg-amber-bright text-on-amber',
+  battery: 'bg-zinc-800 text-on-ink',
   grid: 'bg-zinc-200 text-zinc-600',
 } as const;
 const SEG_KEY: Record<keyof typeof SEG_STYLE, DictKey> = { solar: 'segSolar', battery: 'segBattery', grid: 'segGrid' };

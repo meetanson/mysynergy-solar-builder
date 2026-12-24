@@ -64,7 +64,7 @@ export default function Workbench({ caseType, summary, impact, qty, bill, auto, 
             <button
               type="button"
               onClick={backToCases}
-              className="ui min-h-11 shrink-0 rounded-full border border-zinc-200/80 bg-white px-4 text-sm text-zinc-600 hover:border-zinc-300 hover:text-ink active:bg-zinc-50 sm:hidden"
+              className="ui min-h-11 shrink-0 rounded-full border border-zinc-200/80 bg-surface px-4 text-sm text-zinc-600 hover:border-zinc-300 hover:text-ink active:bg-zinc-50 sm:hidden"
             >
               {t('changeCase')}
             </button>

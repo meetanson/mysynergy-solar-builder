@@ -343,14 +343,26 @@ export function Building({ caseType, mode, lit }: { caseType: CaseType; mode: Sc
 }
 
 /** 靜態插畫：首頁和選案件共用 / static artwork for the first page and the site cards */
-export function BuildingArt({ caseType, fit = 'xMidYMax meet' }: { caseType: CaseType; fit?: string }) {
+export function BuildingArt({ caseType, mode = 'day', fit = 'xMidYMax meet' }: { caseType: CaseType; mode?: SceneMode; fit?: string }) {
   const { roofSlots } = CASE_TYPES[caseType];
+  const { roof } = GEO[caseType];
+  const night = mode !== 'day';
   return (
     <svg viewBox="6 76 328 224" preserveAspectRatio={fit} className="block h-full w-full overflow-visible" aria-hidden="true">
       <SceneDefs />
-      <Backdrop mode="day" />
-      <circle cx={306} cy={104} r={52} fill="url(#sunGlow)" /><circle cx={306} cy={104} r={11} fill="#FBBF24" />
-      <Building caseType={caseType} mode="day" lit />
+      <Backdrop mode={mode} />
+      {night ? (
+        <>
+          <radialGradient id="moonGlow"><stop offset="0" stopColor="#E6EBFF" stopOpacity="0.55" /><stop offset="0.35" stopColor="#9DB6F5" stopOpacity="0.2" /><stop offset="1" stopColor="#9DB6F5" stopOpacity="0" /></radialGradient>
+          <circle cx={306} cy={104} r={60} fill="url(#moonGlow)" />
+          <circle cx={306} cy={104} r={12} fill="#F6F1DF" />
+          <g fill="#D9D2BC"><circle cx={302.4} cy={100.8} r={2.7} /><circle cx={310.2} cy={105.6} r={2} /><circle cx={303.6} cy={109} r={1.5} /></g>
+        </>
+      ) : (
+        <><circle cx={306} cy={104} r={52} fill="url(#sunGlow)" /><circle cx={306} cy={104} r={11} fill="#FBBF24" /></>
+      )}
+      <Building caseType={caseType} mode={mode} lit />
+      {night && <polygon points={poly([roof.tl, roof.tr, roof.br, roof.bl])} fill="#0B1730" opacity="0.45" />}
       {Array.from({ length: roofSlots }, (_, i) => <PanelTile key={i} caseType={caseType} slot={i} />)}
     </svg>
   );

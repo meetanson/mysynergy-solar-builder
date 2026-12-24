@@ -26,8 +26,8 @@ export const ENTRY: Entry = (() => {
   if (typeof location === 'undefined') return parseEntry('');
   const entry = parseEntry(location.search);
   const q = new URLSearchParams(location.search);
-  if (['lang', 'case', 'bill'].some((k) => q.has(k))) {
-    ['lang', 'case', 'bill'].forEach((k) => q.delete(k));
+  if (['lang', 'case', 'bill', 'theme'].some((k) => q.has(k))) {
+    ['lang', 'case', 'bill', 'theme'].forEach((k) => q.delete(k));
     const rest = q.toString();
     try { history.replaceState(history.state, '', location.pathname + (rest ? `?${rest}` : '') + location.hash); } catch { /* sandboxed page */ }
   }

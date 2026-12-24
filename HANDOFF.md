@@ -69,7 +69,7 @@ repo 裡沒有 `.claude/launch.json`。要用 Claude Code 桌面版預覽，需�
 
 ```
 mysynergy-solar-builder/
-├─ index.html                 lang="zh-Hans"、theme-color #FAFAFA、Google Fonts 連結
+├─ index.html                 標題與分享資訊、color-scheme、決定太陽 / 月亮主題的小程式
 ├─ package.json / vite.config.ts / vitest.config.ts / tsconfig.json
 ├─ tailwind.config.js / postcss.config.js
 ├─ README.md                  給委託人看的：怎麼改價格、加規格、估算公式
@@ -90,6 +90,7 @@ mysynergy-solar-builder/
    ├─ lib/cn.ts               合併 className
    ├─ lib/useDialog.ts        對話框共用：焦點進入、Tab 鎖定、Esc、鎖捲動、關閉後焦點返回
    ├─ lib/useCountUp.ts       數字跳動 hook
+   ├─ lib/theme.ts            ★ 太陽 / 月亮主題：themeAt()、switchTheme()、useTheme()、withTheme()
    ├─ state/useBuild.ts       useReducer：caseType、buildCase、qty、bill、quotes；報價清單同步 localStorage
    ├─ state/quoteStorage.ts   讀寫 `mysynergy.solarBuilder.quotes.v1`，並清掉壞資料
    ├─ i18n/dict.ts            zh / en / ms 三組文案
@@ -420,14 +421,17 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 ## 8. 視覺設計規範
 
-淺色 zinc 工作台：白色與近白底、細邊框、少陰影，琥珀色是主要強調色。
+淺色 zinc 工作台：白色與近白底、細邊框、少陰影，琥珀色是主要強調色。夜晚換成深藍底、淺色字，琥珀色調亮。
+
+**太陽 / 月亮主題**：依訪客裝置時間，07:00–19:00 是太陽，其餘是月亮，規則和 `sessionStorage` 的 `ms-theme` 都和官網相同。`index.html` 開頭的小程式在畫面出現前決定，`src/lib/theme.ts` 負責切換。兩組色值是 `src/index.css` 的 CSS 變數，下表是白天的值。卡片底用 `surface`，墨色底上的字用 `on-ink`，琥珀底上的字用 `on-amber`；不要寫 `bg-white` / `text-white`（頁尾、WhatsApp 按鈕、提示條和 QR code 例外）。
 
 **Tailwind 色票**（`tailwind.config.js`）
 
 | token | hex | 用途 |
 |---|---|---|
 | ink | #09090B | 主文字、深色按鈕 |
-| canvas / mist | #FAFAFA | 頁面底色 |
+| surface | #FFFFFF | 卡片、輸入框、對話框底色 |
+| canvas | #FAFAFA | 頁面底色 |
 | line | #E4E4E7 | 邊框 |
 | slate | #52525B | 次要文字 |
 | amber | #D97706 | CTA、大數字、進度條、電流 |
@@ -436,7 +440,8 @@ QuoteEntry = { id: number; caseType; qty; bill }
 | amber.soft | #FFFBEB | 徽章、警告、已選狀態底色 |
 | amber.line | #FDE68A | 琥珀區塊的邊框 |
 | sky | #E6F2F8 | 房子、廠房插畫和場景的背景 |
-| navy / dusk / roof | #18181B / #F4F4F5 / #3F3F46 | 沿用舊名稱，現在都是灰階 |
+| sky.top / sky.mid | #B9DDF0 / #E3F1F6 | 首頁天空 |
+| dusk.mid / dusk.low | #FFE3B8 / #F6A97A | 頁尾天空 |
 
 - 彩色只放在房子和廠房的插畫與場景；按鈕、連結和焦點不再用 teal。錯誤用紅色，用電超過上限用玫瑰紅。
 - 字型：`font-display` 和 `font-sans` 都是 Inter（自己放，26 KB，只有英文和數字）加手機內建的中文字型。會變動的數字加 `.tnum`（等寬數字）。
@@ -536,6 +541,10 @@ QuoteEntry = { id: number; caseType; qty; bill }
     - 報價單可以選填姓名和地點，並說明發送之後會怎麼進行。
     - 沒有接收名單的網址時不再顯示聯絡表單，也不再出現「請使用示例資料」。
     - 每類配件加一句「是做什麼的」；打錯網址時顯示 `public/404.html`（和官網共用，從官網 repo 複製過來）。
+
+16. **太陽和月亮主題**（12-24，委託人提出）：
+    - 委託人回報 Safari 開 Adaptive Dark Mode 後看不清字，並提議依瀏覽時間換主題。兩個網站同一天一起改。
+    - 首頁的太陽 / 月亮在平板寬度移到右上角，不再壓到標題。
 
 ---
 

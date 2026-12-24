@@ -81,8 +81,8 @@ function NextDialog({ idle, left, onNext, onStay }: { idle: boolean; left: numbe
   useDialog(ref, true, onStay);
   return (
     <motion.div className="fixed inset-0 z-[70] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-      <div className="absolute inset-0 bg-zinc-950/60" onClick={onStay} aria-hidden="true" />
-      <div ref={ref} role="alertdialog" aria-modal="true" aria-labelledby="next-title" aria-describedby="next-body" className="relative w-full max-w-md rounded-2xl border border-zinc-200/80 bg-white p-6">
+      <div className="absolute inset-0 bg-black/60" onClick={onStay} aria-hidden="true" />
+      <div ref={ref} role="alertdialog" aria-modal="true" aria-labelledby="next-title" aria-describedby="next-body" className="relative w-full max-w-md rounded-2xl border border-zinc-200/80 bg-surface p-6">
         <h2 id="next-title" className="font-display text-xl font-semibold tracking-[-0.02em]">{t(idle ? 'idleTitle' : 'nextTitle')}</h2>
         <p id="next-body" className="tnum mt-2 text-base leading-[1.6] text-zinc-600">{idle ? t('idleBody', { n: left }) : t('nextBody')}</p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
@@ -92,7 +92,7 @@ function NextDialog({ idle, left, onNext, onStay }: { idle: boolean; left: numbe
               key={i}
               type="button"
               onClick={run}
-              className={`ui min-h-[52px] flex-1 rounded-full px-5 text-base font-semibold active:scale-[0.98] ${i === 0 ? 'bg-ink text-white hover:bg-zinc-800' : 'border border-zinc-300 bg-white hover:bg-zinc-50 active:bg-zinc-100'}`}
+              className={`ui min-h-[52px] flex-1 rounded-full px-5 text-base font-semibold active:scale-[0.98] ${i === 0 ? 'bg-ink text-on-ink hover:bg-zinc-800' : 'border border-zinc-300 bg-surface hover:bg-zinc-50 active:bg-zinc-100'}`}
             >
               {t(run === onNext ? 'nextCustomer' : idle ? 'idleStay' : 'nextCancel')}
             </button>

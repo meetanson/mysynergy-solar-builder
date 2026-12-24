@@ -1,5 +1,8 @@
 import plugin from 'tailwindcss/plugin';
 
+/* 日夜兩組色值在 src/index.css / both themes' values live in src/index.css */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -7,23 +10,21 @@ export default {
     extend: {
       colors: {
         /* Primary ink and canvas. Amber is the only chromatic accent. */
-        ink: '#09090B',
-        navy: '#18181B',
-        dusk: '#F4F4F5',
-        roof: '#3F3F46',
-        amber: {
-          DEFAULT: '#D97706',
-          bright: '#F59E0B',
-          deep: '#92400E',
-          soft: '#FFFBEB',
-          line: '#FDE68A',
-        },
-        mist: '#FAFAFA',
-        canvas: '#FAFAFA',
-        /* Flat daylight behind the house illustrations */
-        sky: '#E6F2F8',
-        line: '#E4E4E7',
-        slate: '#52525B',
+        ink: v('ink'),
+        canvas: v('canvas'),
+        /* 卡片底色，和放在 ink、琥珀上面的字 / card surface, and text placed on ink or amber */
+        surface: v('surface'),
+        'on-ink': v('on-ink'),
+        'on-amber': '#09090B',
+        toast: v('toast'),
+        danger: v('danger'),
+        line: v('line'),
+        slate: v('slate'),
+        amber: { DEFAULT: v('amber'), bright: '#F59E0B', deep: v('amber-deep'), soft: v('amber-soft'), line: v('amber-line') },
+        zinc: { 50: v('z50'), 100: v('z100'), 200: v('z200'), 300: v('z300'), 400: v('z400'), 500: v('z500'), 600: v('z600'), 700: v('z700'), 800: v('z800') },
+        /* 房子後面的天空、頁尾的天空 / sky behind the houses and above the footer */
+        sky: { DEFAULT: v('sky'), top: v('sky-top'), mid: v('sky-mid') },
+        dusk: { mid: v('dusk-mid'), low: v('dusk-low') },
         /* 頁尾的夜晚，和官網一致 / footer night, same as the main website */
         night: '#0B1730',
       },

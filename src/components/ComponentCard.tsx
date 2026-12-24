@@ -53,7 +53,7 @@ export function ComponentCard({ comp, qty, onInc, onDec, badge, extraChip }: Pro
   };
   return (
     <div
-      className={`ui flex flex-col items-stretch gap-3 rounded-xl sm:flex-row sm:items-center border bg-white p-3 sm:p-4 ${
+      className={`ui flex flex-col items-stretch gap-3 rounded-xl sm:flex-row sm:items-center border bg-surface p-3 sm:p-4 ${
         selected ? 'border-amber bg-amber-soft/40' : 'border-zinc-200/80 hover:border-zinc-300'
       }`}
     >

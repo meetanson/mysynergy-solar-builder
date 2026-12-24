@@ -69,7 +69,7 @@ function Step({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="ui grid h-11 w-11 place-items-center rounded-full text-lg text-ink hover:bg-white active:scale-95 active:bg-zinc-100 disabled:cursor-not-allowed disabled:text-zinc-300 disabled:hover:bg-transparent disabled:active:scale-100"
+      className="ui grid h-11 w-11 place-items-center rounded-full text-lg text-ink hover:bg-surface active:scale-95 active:bg-zinc-100 disabled:cursor-not-allowed disabled:text-zinc-300 disabled:hover:bg-transparent disabled:active:scale-100"
     >
       {children}
     </button>
@@ -144,7 +144,7 @@ export function ApplianceChips() {
         const countable = chip.icon === 'aircon';
         return (
           <li key={chip.key} className={`min-w-0 max-w-full short:shrink-0 ${countable ? 'col-span-2 lg:col-auto' : ''}`}>
-            <div className={`flex w-full max-w-full items-center rounded-full border lg:w-auto short:!flex-nowrap ${on ? 'border-amber-line bg-amber-soft' : 'border-zinc-200/80 bg-white'}`}>
+            <div className={`flex w-full max-w-full items-center rounded-full border lg:w-auto short:!flex-nowrap ${on ? 'border-amber-line bg-amber-soft' : 'border-zinc-200/80 bg-surface'}`}>
               <button
                 type="button"
                 aria-pressed={on}
@@ -187,7 +187,7 @@ export function ApplianceRow() {
   const { impact, custom, used, peak, over, fill, remain, shortfall, reset } = useSim();
 
   return (
-    <div className="shrink-0 border-t border-zinc-200/80 bg-white px-4 py-2 sm:px-6 sm:py-3 short:!py-2">
+    <div className="shrink-0 border-t border-zinc-200/80 bg-surface px-4 py-2 sm:px-6 sm:py-3 short:!py-2">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
           <p className="tnum text-xs leading-[1.6] text-zinc-500">{t('peakCap', { kw: fmtKw(peak) })}</p>
@@ -208,7 +208,7 @@ export function ApplianceRow() {
       </div>
 
       <div
-        className={`mt-2 h-2 overflow-hidden rounded-full border bg-zinc-50 ${over ? 'border-rose-200' : 'border-zinc-200/80'}`}
+        className={`mt-2 h-2 overflow-hidden rounded-full border bg-zinc-50 ${over ? 'border-danger/40' : 'border-zinc-200/80'}`}
         role="meter"
         aria-valuemin={0}
         aria-valuemax={Math.max(peak, used)}
@@ -222,7 +222,7 @@ export function ApplianceRow() {
         <ApplianceChips />
       </div>
 
-      <p className={`tnum mt-2 text-sm leading-[1.6] ${over ? 'text-rose-800' : 'text-zinc-700'}`} aria-live="polite">
+      <p className={`tnum mt-2 text-sm leading-[1.6] ${over ? 'text-danger' : 'text-zinc-700'}`} aria-live="polite">
         {peak <= 0 && used <= 0
           ? t('noPeak')
           : over

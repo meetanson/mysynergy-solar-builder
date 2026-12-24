@@ -109,7 +109,7 @@ export function CategoryTabs() {
   return (
     <nav aria-label={t('tabsLabel')} className="min-w-0">
       <div className="grid grid-cols-[1fr_1.55fr_1fr_1.25fr] gap-1 sm:grid-cols-4 rounded-xl bg-zinc-100 p-1">
-        <Highlight controlledItems click={false} value={active} className="inset-0 rounded-lg border border-zinc-200/80 bg-white" exitDelay={0}>
+        <Highlight controlledItems click={false} value={active} className="inset-0 rounded-lg border border-zinc-200/80 bg-surface" exitDelay={0}>
         {CATEGORY_ORDER.map((cat) => {
           const on = active === cat;
           return (

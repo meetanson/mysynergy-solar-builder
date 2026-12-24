@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { forwardRef } from 'react';
 import { useT } from '../i18n/LanguageContext';
 import type { Lang } from '../config/components';
+import { switchTheme, useTheme } from '../lib/theme';
 
 /** 公司正式 logo，線條取自「Synergy Logo Final.pdf」，不要重畫或改比例。小尺寸省略下面的標語。
  *  Official artwork; the tagline is left out at small sizes. */
@@ -30,7 +31,7 @@ export function LangToggle() {
             type="button"
             onClick={() => setLang(o.v)}
             aria-pressed={on}
-            className={`ui relative min-h-11 min-w-11 rounded-full px-3 font-medium ${on ? 'text-white' : 'text-zinc-600 hover:text-ink active:bg-zinc-200/80'}`}
+            className={`ui relative min-h-11 min-w-11 rounded-full px-3 font-medium ${on ? 'text-on-ink' : 'text-zinc-600 hover:text-ink active:bg-zinc-200/80'}`}
           >
             {on && (
               <motion.span layoutId="lang-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.2, ease: 'easeOut' }} />
@@ -43,6 +44,31 @@ export function LangToggle() {
   );
 }
 
+/** 太陽、月亮主題，圖示和官網同一組 / sun or moon theme, same icons as the main website */
+export function ThemeToggle() {
+  const { t } = useT();
+  const { night } = useTheme();
+  return (
+    <button
+      type="button"
+      onClick={() => switchTheme(night ? 'day' : 'night')}
+      aria-label={t(night ? 'toDay' : 'toNight')}
+      className="ui hidden h-11 w-11 shrink-0 place-items-center rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200/70 min-[360px]:grid"
+    >
+      <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {night ? (
+          <>
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" />
+          </>
+        ) : (
+          <path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z" />
+        )}
+      </svg>
+    </button>
+  );
+}
+
 /** 展覽模式：換下一位客人 / booth mode only */
 export function NextButton({ onClick }: { onClick: () => void }) {
   const { t } = useT();
@@ -51,7 +77,7 @@ export function NextButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label={t('nextCustomer')}
-      className="ui inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.98] md:px-4"
+      className="ui inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink text-sm font-medium text-on-ink hover:bg-zinc-800 active:scale-[0.98] md:px-4"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="9" cy="8" r="3.5" />
@@ -76,7 +102,7 @@ export const QuoteButton = forwardRef<HTMLButtonElement, QuoteButtonProps>(funct
       type="button"
       onClick={onClick}
       aria-label={t('quoteCount', { n: count })}
-      className="ui relative grid h-11 w-11 place-items-center rounded-full border border-zinc-200/80 bg-white text-ink hover:border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
+      className="ui relative grid h-11 w-11 place-items-center rounded-full border border-zinc-200/80 bg-surface text-ink hover:border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
         <path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" strokeLinejoin="round" />
@@ -88,7 +114,7 @@ export const QuoteButton = forwardRef<HTMLButtonElement, QuoteButtonProps>(funct
           initial={{ scale: 0.6 }}
           animate={{ scale: 1 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="tnum absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-amber px-1 text-xs font-semibold text-ink"
+          className="tnum absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-amber px-1 text-xs font-semibold text-on-amber"
         >
           {count}
         </motion.span>

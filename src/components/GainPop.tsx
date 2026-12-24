@@ -32,7 +32,7 @@ export function GainPops({ pops, onDone, size = 'lg' }: { pops: Pop[]; onDone: (
             aria-hidden="true"
             className={`tnum pointer-events-none absolute left-1/2 whitespace-nowrap rounded-full font-display font-semibold ${
               size === 'lg' ? 'px-3 py-2 text-sm sm:text-base' : 'px-2 py-1 text-xs'
-            } ${up ? 'bg-amber text-ink' : 'border border-zinc-700 bg-ink text-white'}`}
+            } ${up ? 'bg-amber text-on-amber' : 'border border-zinc-700 bg-ink text-on-ink'}`}
             style={{ x: '-50%', top: size === 'lg' ? `${30 + p.offset * 9}%` : -6 - p.offset * 26 }}
             initial={{ opacity: 0, y: 12, scale: 0.5 }}
             animate={{ opacity: [0, 1, 1, 0], y: up ? [12, -6, -22, -54] : [0, 6, 14, 30], scale: [0.5, 1.18, 1, 0.94], rotate: up ? [0, -4, 2, 0] : 0 }}

@@ -14,7 +14,7 @@ export function WorkbenchSkeleton() {
       aria-live="polite"
       aria-label={t('loading')}
     >
-      <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-6">
+      <div className="rounded-2xl border border-zinc-200/80 bg-surface p-4 sm:p-6">
         <Bone className="h-3 w-24" />
         <Bone className="mt-4 h-8 w-40" />
         <Bone className="mt-6 h-32 w-full sm:h-40" />

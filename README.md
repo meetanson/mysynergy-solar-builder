@@ -105,6 +105,15 @@ price: 1250,   // 每一個 unit 的價格，單位 RM
 
 按「取得報價」之後，報價清單會存在這台瀏覽器的 `localStorage`（鍵名 `mysynergy.solarBuilder.quotes.v1`）。重新整理頁面還在；按報價單裡的「清空重新組」會清掉。還沒加入報價單的半成品只記到分頁關閉。沒有帳號、沒有上傳。私密瀏覽或儲存空間滿了時，這次的清單只留在畫面上，不會讓頁面壞掉。
 
+## 太陽和月亮主題 / Sun and moon themes
+
+規則和官網一樣：看訪客裝置的時間，早上 7 點到晚上 7 點是太陽，其餘是月亮。右上角的按鈕可以自己換，換過之後這次瀏覽都照選的。組裝頁房子的白天、晚上也跟著主題開始。
+
+- 預覽：網址加 `?theme=night` 或 `?theme=day`。官網連過來時，訪客自己選的主題會一起帶過來，回官網也一樣。
+- 顏色：兩組色值都在 `src/index.css` 最上面，元件只用 `tailwind.config.js` 的名稱（`bg-surface`、`text-on-ink` 等）。不要在元件裡寫 `bg-white`、`text-white`，夜晚會看不清。
+- 例外：QR code 一定是白底，才掃得到。
+- `index.html` 宣告了 `color-scheme: light dark`，Safari 的 Adaptive Dark Mode 才不會自己改顏色。
+
 ## 專案結構
 
 ```

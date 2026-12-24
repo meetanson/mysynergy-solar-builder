@@ -13,9 +13,9 @@ export function Toast({ message, action }: { message: string | null; action?: To
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -8, opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="flex items-center gap-2 rounded-full border border-zinc-800 bg-ink px-4 py-2 text-sm font-medium text-white"
+            className="flex items-center gap-2 rounded-full border border-zinc-700/40 bg-toast px-4 py-2 text-sm font-medium text-white"
           >
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-amber text-ink">
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-amber text-on-amber">
               <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>

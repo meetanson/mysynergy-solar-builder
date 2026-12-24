@@ -11,7 +11,7 @@ export const TextureButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<
       <button
         ref={ref}
         className={cn(
-          'ui group/texture rounded-full border border-amber-deep/40 bg-gradient-to-b from-[#FCD34D] to-amber p-px text-ink shadow-[0_1px_2px_rgba(9,9,11,0.12)] active:scale-[0.98]',
+          'ui group/texture rounded-full border border-amber-deep/40 bg-gradient-to-b from-[#FCD34D] to-amber p-px text-on-amber shadow-[0_1px_2px_rgba(9,9,11,0.12)] active:scale-[0.98]',
           'disabled:cursor-not-allowed disabled:border-zinc-200 disabled:from-zinc-100 disabled:to-zinc-100 disabled:text-zinc-500 disabled:shadow-none disabled:active:scale-100',
           className,
         )}

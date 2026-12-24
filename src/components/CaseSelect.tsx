@@ -3,12 +3,14 @@ import { BOOTH } from '../config/booth';
 import { CONTACT } from '../config/contact';
 import { useT } from '../i18n/LanguageContext';
 import { hasLeadGate } from '../lib/lead';
+import { useTheme } from '../lib/theme';
 import { BuildingArt } from './Buildings';
 import { Steps } from './Steps';
 import GlareHover from './vendor/glare-hover';
 
 export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
   const { t } = useT();
+  const { night } = useTheme();
   const cases: { id: CaseType; title: string; desc: string }[] = [
     { id: 'residential', title: t('residential'), desc: t('residentialDesc') },
     { id: 'commercial', title: t('commercial'), desc: t('commercialDesc') },
@@ -16,8 +18,8 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
   return (
     <main>
       {/* 天空一路接到卡片後面，和官網首屏同一片天 / the same sky as the main website, running behind the cards */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#B9DDF0] via-[#E3F1F6] to-canvas">
-        <Clouds />
+      <section className="relative overflow-hidden bg-gradient-to-b from-sky-top via-sky-mid to-canvas">
+        <Clouds night={night} />
         <div className="relative mx-auto max-w-5xl px-4 pb-12 pt-4 sm:px-6 sm:pb-20 sm:pt-6">
           <Steps current={2} className="flex xl:hidden" />
           <h1 className="mt-6 max-w-[21ch] font-display text-[32px] font-semibold leading-[1.15] tracking-[-0.03em] text-ink sm:mt-8 sm:text-5xl">{t('heroTitle')}</h1>
@@ -34,11 +36,11 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
               type="button"
               onClick={() => onPick(id)}
               style={{ animationDelay: `${0.06 * i}s` }}
-              className="rise-in ui group flex min-h-11 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white text-left hover:-translate-y-0.5 hover:border-zinc-300 active:translate-y-0 active:bg-zinc-50"
+              className="rise-in ui group flex min-h-11 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-surface text-left hover:-translate-y-0.5 hover:border-zinc-300 active:translate-y-0 active:bg-zinc-50"
             >
               <GlareHover width="100%" borderRadius="0" glareOpacity={0.45} glareSize={36} transitionDuration={900} rimGlint={false} style={{ border: 0 }}>
                 <div className="h-44 w-full overflow-hidden sm:aspect-[328/215] sm:h-auto">
-                  <BuildingArt caseType={id} />
+                  <BuildingArt caseType={id} mode={night ? 'night' : 'day'} />
                 </div>
               </GlareHover>
               <div className="flex flex-1 items-end justify-between gap-4 p-4 sm:p-6">
@@ -50,7 +52,7 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
                   </div>
                 </div>
                 <span
-                  className="ui grid h-11 w-11 shrink-0 place-items-center rounded-full border border-zinc-200/80 text-ink group-hover:border-ink group-hover:bg-ink group-hover:text-white"
+                  className="ui grid h-11 w-11 shrink-0 place-items-center rounded-full border border-zinc-200/80 text-ink group-hover:border-ink group-hover:bg-ink group-hover:text-on-ink"
                   aria-hidden="true"
                 >
                   <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -96,14 +98,27 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
 }
 
 const CLOUD = 'M-30 0C-31-7-22-10-17-7C-14-17 3-19 7-9C15-13 25-8 23 0Z';
-function Clouds() {
+// 越窄的畫面文字佔得越寬，所以分三批出現，星星才不會落在字上 / narrower screens show fewer stars, so none sits on the text
+const STARS: [string, number[][]][] = [
+  ['', [[1130, 30], [1240, 18], [1428, 118]]],
+  ['hidden lg:inline', [[820, 18], [930, 24], [1010, 160], [1230, 210], [1390, 48], [1420, 176]]],
+  ['hidden xl:inline', [[90, 60], [210, 128], [150, 200], [330, 22], [590, 28], [700, 14]]],
+];
+function Clouds({ night }: { night: boolean }) {
   return (
-    <svg viewBox="0 0 1440 240" preserveAspectRatio="xMaxYMin slice" className="absolute inset-x-0 top-0 hidden h-60 w-full overflow-visible sm:block" fill="#fff" aria-hidden="true">
-      <radialGradient id="landing-sun"><stop offset="0" stopColor="#FFE2A0" stopOpacity="0.9" /><stop offset="1" stopColor="#FFE9BE" stopOpacity="0" /></radialGradient>
-      <circle cx="1290" cy="110" r="190" fill="url(#landing-sun)" />
-      <circle cx="1290" cy="110" r="22" fill="#FBBF24" />
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="xMaxYMin slice" className="absolute inset-x-0 top-0 hidden h-60 w-full overflow-visible sm:block" fill={night ? '#4A5C8C' : '#fff'} aria-hidden="true">
+      <radialGradient id="landing-sun"><stop offset="0" stopColor={night ? '#9DB6F5' : '#FFE2A0'} stopOpacity={night ? 0.5 : 0.9} /><stop offset="1" stopColor={night ? '#7F9BE6' : '#FFE9BE'} stopOpacity="0" /></radialGradient>
+      {/* 平板寬度時移到右上角，不擋標題 / tucked into the corner below lg so it never sits behind the headline */}
+      <g className="-translate-y-[62px] translate-x-[84px] lg:translate-x-0 lg:translate-y-0">
+        <circle cx="1290" cy="110" r="190" fill="url(#landing-sun)" />
+        <circle cx="1290" cy="110" r={night ? 24 : 22} fill={night ? '#F6F1DF' : '#FBBF24'} />
+        {night && <g fill="#D9D2BC"><circle cx="1283" cy="103" r="5.4" /><circle cx="1298" cy="113" r="4" /><circle cx="1285" cy="120" r="3" /></g>}
+      </g>
+      {night && STARS.map(([show, dots]) => (
+        <g key={show} className={show} fill="#F4F1E4">{dots.map(([x, y], n) => <circle key={x} cx={x} cy={y} r={1 + (n % 3) * 0.5} opacity={0.5 + (n % 4) * 0.13} />)}</g>
+      ))}
       {[[1050, 70, 1.5, 0.8], [1180, 176, 2, 0.85], [60, 150, 1.8, 0.75]].map(([x, y, k, o]) => (
-        <path key={x} transform={`translate(${x} ${y}) scale(${k})`} opacity={o} d={CLOUD} />
+        <path key={x} className={x === 1180 ? 'hidden lg:inline' : ''} transform={`translate(${x} ${y}) scale(${k})`} opacity={o} d={CLOUD} />
       ))}
     </svg>
   );

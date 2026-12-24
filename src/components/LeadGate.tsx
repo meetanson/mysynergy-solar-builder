@@ -1,3 +1,4 @@
+import { useTheme } from '../lib/theme';
 import { BuildingArt } from './Buildings';
 import { Tilt } from './Tilt';
 import { TextureButton } from './vendor/texture-button';
@@ -36,10 +37,11 @@ const T = {
 };
 
 function Intro({ head }: { head: string }) {
+  const { night } = useTheme();
   return (
     <div className="relative h-32 overflow-hidden rounded-2xl bg-sky lg:h-auto lg:min-h-[560px]">
       <Tilt className="absolute inset-y-0 right-0 w-[58%] lg:inset-0 lg:w-full" max={3}>
-        <BuildingArt caseType="residential" />
+        <BuildingArt caseType="residential" mode={night ? 'night' : 'day'} />
       </Tilt>
       <h1 className="relative z-10 flex h-full w-[62%] items-center whitespace-pre-line bg-gradient-to-r from-sky from-75% to-transparent p-4 font-display text-base font-semibold leading-snug text-ink lg:h-auto lg:w-full lg:max-w-[18ch] lg:bg-none lg:p-8 lg:text-4xl lg:leading-tight lg:tracking-[-0.01em]">{head}</h1>
     </div>
@@ -47,7 +49,7 @@ function Intro({ head }: { head: string }) {
 }
 
 function FieldError({ id, text }: { id: string; text?: string }) {
-  return text ? <p id={id} className="mt-1.5 text-sm font-medium text-red-700">{text}</p> : null;
+  return text ? <p id={id} className="mt-1.5 text-sm font-medium text-danger">{text}</p> : null;
 }
 
 export function LeadGate({ onDone }: { onDone: () => void }) {
@@ -76,11 +78,11 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
   const clear = (f: LeadField) => setErrors((list) => list.filter((x) => x !== f));
   const err = (f: LeadField) => (errors.includes(f) ? T.err[f][i] : undefined);
   const invalid = (f: LeadField) => ({ 'aria-invalid': errors.includes(f) || undefined, 'aria-describedby': errors.includes(f) ? `lead-${f}-error` : undefined });
-  const field = (f: LeadField) => `ui mt-1.5 min-h-12 w-full rounded-xl border bg-white px-4 text-base text-ink placeholder:text-zinc-500 ${errors.includes(f) ? 'border-red-700' : 'border-zinc-400 hover:border-zinc-500'}`;
+  const field = (f: LeadField) => `ui mt-1.5 min-h-12 w-full rounded-xl border bg-surface px-4 text-base text-ink placeholder:text-zinc-500 ${errors.includes(f) ? 'border-danger' : 'border-zinc-400 hover:border-zinc-500'}`;
   return (
     <main className="fade-in mx-auto grid max-w-xl gap-3 px-4 py-3 sm:px-6 lg:max-w-5xl lg:grid-cols-2 lg:gap-6 lg:py-8">
       <Intro head={T.head[i]} />
-      <form onSubmit={submit} className="relative min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-8" noValidate>
+      <form onSubmit={submit} className="relative min-w-0 rounded-2xl border border-zinc-200/80 bg-surface p-4 sm:p-8" noValidate>
         <h2 className="font-display text-lg font-semibold sm:text-xl">{T.title[i]}</h2>
         <p className="mt-1 text-sm leading-relaxed text-zinc-600">{T.sub[i]}</p>
         <div className="mt-4 space-y-3 sm:mt-6 sm:space-y-4">
