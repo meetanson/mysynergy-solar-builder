@@ -13,6 +13,9 @@ export const LEAD_CONFIG = {
   privacyContact: `WhatsApp ${CONTACT.whatsappLabel}`,
 };
 
+/** 沒有接收名單的網址就不顯示聯絡表單，客人直接開始組裝 / without a webhook there is nowhere to send a lead, so the form is skipped */
+export const hasLeadGate = () => Boolean(LEAD_CONFIG.sheetWebhookUrl);
+
 export const MY_STATES = [
   'Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang',
   'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor',

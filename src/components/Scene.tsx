@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CASE_TYPES, type CaseType } from '../config/components';
 import type { Summary } from '../lib/calc';
@@ -27,6 +28,10 @@ export function Scene({ caseType, summary, intensity, mode, power }: Props) {
     for (let i = 0; i < n; i++) tiles.push({ key: `${comp.id}-${i}`, hi: comp.tier > 1 });
   }
   const overflow = Math.max(0, tiles.length - cfg.roofSlots);
+  // 一次裝很多片時依序落下 / a batch of panels lands one after another
+  const placed = useRef(0);
+  const step = Math.min(0.03, 0.8 / Math.max(1, tiles.length - placed.current));
+  useEffect(() => { placed.current = tiles.length; });
 
   // ── 設備 / equipment ──
   const inverters = summary.items.filter((i) => i.comp.category === 'inverter');
@@ -111,7 +116,7 @@ export function Scene({ caseType, summary, intensity, mode, power }: Props) {
               initial={reduce ? { opacity: 0 } : { y: -90, opacity: 0 }}
               animate={reduce ? { opacity: 1 } : { y: 0, opacity: 1 }}
               exit={reduce ? { opacity: 0 } : { y: -18, opacity: 0, transition: { duration: 0.18 } }}
-              transition={reduce ? { duration: 0.2 } : { y: DROP, opacity: { duration: 0.1 } }}
+              transition={reduce ? { duration: 0.2 } : { y: { ...DROP, delay: Math.max(0, slot - placed.current) * step }, opacity: { duration: 0.1, delay: Math.max(0, slot - placed.current) * step } }}
             >
               <PanelTile caseType={caseType} slot={slot} hi={tile.hi} />
             </motion.g>
@@ -131,8 +136,8 @@ export function Scene({ caseType, summary, intensity, mode, power }: Props) {
           <path d={`M${onRoof(caseType, 0.86, 0.3).join(' ')}L${g.roof.tr[0] + 14} ${g.roof.tr[1] - 16}H${g.roof.tr[0] + 22}`} stroke="#0E7490" strokeWidth="1" fill="none" />
           <circle cx={onRoof(caseType, 0.86, 0.3)[0]} cy={onRoof(caseType, 0.86, 0.3)[1]} r="2.4" fill="#FFFFFF" stroke="#0E7490" strokeWidth="1.2" />
           <rect x={g.roof.tr[0] + 22} y={g.roof.tr[1] - 26} width={56} height={20} rx={5} fill="#0B1730" />
-          <circle cx={g.roof.tr[0] + 30} cy={g.roof.tr[1] - 16} r="2.2" fill="#67E8F9" />
-          <text x={g.roof.tr[0] + 73} y={g.roof.tr[1] - 12} textAnchor="end" fontSize="11" fontWeight="600" fill="#ECFEFF" style={{ fontVariantNumeric: 'tabular-nums' }}>{summary.peakKw >= 100 ? Math.round(summary.peakKw) : summary.peakKw.toFixed(1)}kW</text>
+          <circle cx={g.roof.tr[0] + 28.5} cy={g.roof.tr[1] - 16} r="1.9" fill="#67E8F9" />
+          <text x={g.roof.tr[0] + 74.5} y={g.roof.tr[1] - 12.2} textAnchor="end" fontSize="10.5" fontWeight="600" fill="#ECFEFF" style={{ fontVariantNumeric: 'tabular-nums' }}>{summary.peakKw >= 100 ? Math.round(summary.peakKw) : summary.peakKw.toFixed(1)}kW</text>
         </g>
       )}
       {overflow > 0 && (

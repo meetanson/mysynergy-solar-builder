@@ -86,6 +86,28 @@ export function sanitizeStoredQuotes(raw: unknown): QuoteEntry[] {
   return quotes;
 }
 
+/** 正在組裝、還沒加入報價單的內容 / the build in progress */
+export interface Draft { caseType: CaseType; qty: Qty; bill: number; }
+const DRAFT_KEY = 'mysynergy.solarBuilder.draft.v1';
+
+export function sanitizeDraft(raw: unknown): Draft | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const d = raw as Record<string, unknown>;
+  if (!isCaseType(d.caseType)) return null;
+  return { caseType: d.caseType, qty: sanitizeQty(d.qty, d.caseType), bill: sanitizeBill(d.bill, d.caseType) };
+}
+
+/** 只留到分頁關閉，重新整理時不會白做 / kept until the tab closes, so a refresh loses nothing */
+export function loadDraft(): Draft | null {
+  try { return sanitizeDraft(JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null')); } catch { return null; }
+}
+export function saveDraft(draft: Draft | null): void {
+  try {
+    if (draft) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    else sessionStorage.removeItem(DRAFT_KEY);
+  } catch { /* storage unavailable */ }
+}
+
 function readStorage(): Storage | null {
   try {
     if (typeof localStorage === 'undefined') return null;

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BOOTH } from '../config/booth';
-import { COMPANY } from '../config/contact';
 import { dict, type DictKey } from './dict';
 import type { L10n, Lang } from '../config/components';
+import { ENTRY } from '../lib/entry';
 
 const STORAGE_KEY = 'mysynergy-lang';
 
@@ -18,11 +18,12 @@ const Ctx = createContext<LangCtx | null>(null);
 
 function readStored(): Lang {
   if (BOOTH) return 'zh'; // 攤位平板每次都從預設語言開始 / a booth tablet always starts in the default language
+  if (ENTRY.lang) return ENTRY.lang; // 從官網過來就用官網的語言 / keep the language chosen on the main website
   try {
     const v = localStorage.getItem(STORAGE_KEY);
-    return v === 'en' || v === 'ms' ? v : 'zh';
+    return v === 'zh' || v === 'ms' ? v : 'en';
   } catch {
-    return 'zh';
+    return 'en';
   }
 }
 
@@ -31,7 +32,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
-    document.title = `${dict[lang].appName} | ${COMPANY}`;
+    document.title = dict[lang].pageTitle;
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {

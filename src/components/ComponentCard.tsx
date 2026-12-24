@@ -66,15 +66,12 @@ export function ComponentCard({ comp, qty, onInc, onDec, badge, extraChip }: Pro
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="rounded-md bg-zinc-50 px-2 py-0.5 text-xs text-zinc-700">{l(comp.specLabel)}</span>
-          <span className="tnum text-zinc-500">
-            {comp.price === null ? (
-              t('priceTbd')
-            ) : (
-              <>
-                {CURRENCY} {formatMoney(comp.price)} <span>{t('perUnit', { unit: l(comp.unit) })}</span>
-              </>
-            )}
-          </span>
+          {/* 沒有單價就不寫，底部結帳條會說明 / no price per card until there is one; the bottom bar explains */}
+          {comp.price !== null && (
+            <span className="tnum text-zinc-500">
+              {CURRENCY} {formatMoney(comp.price)} <span>{t('perUnit', { unit: l(comp.unit) })}</span>
+            </span>
+          )}
         </div>
         {gains.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">

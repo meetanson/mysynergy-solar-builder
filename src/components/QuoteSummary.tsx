@@ -36,6 +36,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
     const lines = [
       COMPANY,
       `${t('configN', { n: q.id })} — ${t(q.caseType)}`,
+      `${t('billLabel')}: ${formatMoney(q.bill)}`,
       `${round(s.kwp, 2)} kWp, ${round(s.dailyKwh, 1)} ${t('unitDay')}${s.batteryKwh ? `, ${s.batteryKwh} kWh` : ''}`,
       `${t('sumSave', { v: formatMoney(Math.round(im.savingsRm)) })} (${t('sumCover', { v: Math.round(im.coverage * 100) })}, ${t('estimate')})`,
       ...(im.usableKwh > 0 ? [`${t('kpiBackup')}: ${fmtH(im.backupBasicH)}`] : []),

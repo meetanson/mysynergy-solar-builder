@@ -16,8 +16,8 @@ export function Logo({ className = '' }: { className?: string }) {
 export function LangToggle() {
   const { lang, setLang, t } = useT();
   const opts: { v: Lang; label: string }[] = [
-    { v: 'zh', label: '中' },
     { v: 'en', label: 'EN' },
+    { v: 'zh', label: '中' },
     { v: 'ms', label: 'BM' },
   ];
   return (

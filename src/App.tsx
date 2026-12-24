@@ -1,21 +1,23 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { CaseSelect } from './components/CaseSelect';
 import { CheckoutBar } from './components/CheckoutBar';
 import { FlyToCart, type Flyer } from './components/FlyToCart';
+import { Footer } from './components/Footer';
 import { LangToggle, Logo, NextButton, QuoteButton } from './components/Header';
 import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
 import { RebateNote } from './components/RebateNote';
 import { WorkbenchSkeleton } from './components/Skeleton';
 import { Steps } from './components/Steps';
-import { COMPANY } from './config/contact';
+import { COMPANY, SITE, SSM } from './config/contact';
 import { Toast, type ToastAction } from './components/Toast';
 import { LeadGate } from './components/LeadGate';
 import { useT } from './i18n/LanguageContext';
 import { summarize } from './lib/calc';
-import { computeImpact, recommend } from './lib/impact';
-import { LEAD_CONFIG, flushLeads } from './lib/lead';
+import { computeImpact } from './lib/impact';
+import { flushLeads, hasLeadGate } from './lib/lead';
+import { useBackClose } from './lib/useBackClose';
 import { useDialog } from './lib/useDialog';
 import { useBuild } from './state/useBuild';
 
@@ -65,10 +67,10 @@ function ImpactSheet({ open, onClose, children }: { open: boolean; onClose: () =
 
 /** onNext 只有展覽模式才有 / onNext is set in booth mode only */
 export default function App({ onNext }: { onNext?: () => void }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const reduce = useReducedMotion();
   const [state, dispatch] = useBuild();
-  const { caseType, qty, quotes, bill } = state;
+  const { caseType, qty, quotes, bill, auto } = state;
 
   const stageRef = useRef<HTMLDivElement>(null);
   const quoteRef = useRef<HTMLButtonElement>(null);
@@ -80,17 +82,20 @@ export default function App({ onNext }: { onNext?: () => void }) {
   const [impactOpen, setImpactOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [leadDone, setLeadDone] = useState(() => {
+    if (!hasLeadGate()) return true;
     try {
       const flag = localStorage.getItem('mysynergy-lead');
-      if (flag === 'preview') return !LEAD_CONFIG.sheetWebhookUrl;
-      return Boolean(flag); // Also recognize the original saved lead format.
+      return Boolean(flag) && flag !== 'preview'; // Also recognize the original saved lead format.
     } catch {
       return false;
     }
   });
 
-  const summary = useMemo(() => (caseType ? summarize(caseType, qty) : null), [caseType, qty]);
-  const impact = useMemo(() => (caseType && summary ? computeImpact(summary, caseType, bill) : null), [caseType, summary, bill]);
+  // 拉滑桿時先讓滑桿跟手，房子和圖表隨後更新 / the slider stays with the finger; the scene and charts follow
+  const parts = useDeferredValue(qty);
+  const usage = useDeferredValue(bill);
+  const summary = useMemo(() => (caseType ? summarize(caseType, parts) : null), [caseType, parts]);
+  const impact = useMemo(() => (caseType && summary ? computeImpact(summary, caseType, usage) : null), [caseType, summary, usage]);
 
   // 上次斷網沒送到的名單，連上後補送 / resend leads that were waiting for a connection
   useEffect(() => {
@@ -146,7 +151,7 @@ export default function App({ onNext }: { onNext?: () => void }) {
 
   const applyRecommended = () => {
     if (!caseType) return;
-    dispatch({ type: 'setQty', qty: recommend(caseType, bill) });
+    dispatch({ type: 'match' });
     // 已經手動配過的內容可以復原 / a hand-made build can be brought back
     showToast(t('toastRecommended'), Object.keys(qty).length > 0 ? () => dispatch({ type: 'restore', qty, quotes }) : undefined);
   };
@@ -156,6 +161,9 @@ export default function App({ onNext }: { onNext?: () => void }) {
   const removeFlyer = useCallback((id: number) => setFlyers((f) => f.filter((x) => x.id !== id)), []);
   const step = summaryOpen && quotes.length > 0 ? 4 : !leadDone ? 1 : caseType ? 3 : 2;
   const backToCases = () => dispatch({ type: 'setCase', caseType: null });
+  useBackClose(caseType !== null, backToCases);
+  useBackClose(summaryOpen, closeSummary);
+  useBackClose(impactOpen, closeImpact);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-canvas text-ink">
@@ -169,7 +177,6 @@ export default function App({ onNext }: { onNext?: () => void }) {
           >
             <Logo className="h-9 w-auto shrink-0" />
             <span className="hidden truncate font-display text-base font-semibold tracking-[-0.02em] sm:block">{t('appName')}</span>
-            <span className={`hidden ${onNext ? 'lg:inline-block' : 'min-[375px]:inline-block'} shrink-0 rounded-full border border-zinc-200/80 bg-white px-2 py-0.5 text-xs font-medium text-zinc-500`}>{t('demo')}</span>
           </button>
           <Steps current={step} className="mx-auto hidden xl:flex" />
           <div className="ml-auto flex items-center gap-2 xl:ml-0">
@@ -182,6 +189,11 @@ export default function App({ onNext }: { onNext?: () => void }) {
                 {t('changeCase')}
               </button>
             )}
+            {!caseType && !onNext && (
+              <a href={SITE[lang]} className="ui hidden min-h-11 items-center rounded-full px-3 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200/70 sm:inline-flex">
+                {t('mainSite')}
+              </a>
+            )}
             <LangToggle />
             {onNext && <NextButton onClick={onNext} />}
             <QuoteButton ref={quoteRef} count={quotes.length} bump={bump} onClick={() => setSummaryOpen(true)} />
@@ -189,7 +201,7 @@ export default function App({ onNext }: { onNext?: () => void }) {
         </div>
       </header>
 
-      {step < 3 && <Steps current={step} className="mx-auto flex max-w-5xl justify-center px-4 pt-3 sm:justify-start sm:px-6 sm:pt-5 xl:hidden" />}
+      {!leadDone && <Steps current={step} className="mx-auto flex max-w-5xl justify-center px-4 pt-3 sm:justify-start sm:px-6 sm:pt-5 xl:hidden" />}
 
       {!leadDone ? (
         <LeadGate onDone={() => setLeadDone(true)} />
@@ -208,8 +220,9 @@ export default function App({ onNext }: { onNext?: () => void }) {
                 caseType={caseType}
                 summary={summary}
                 impact={impact}
-                qty={qty}
+                qty={parts}
                 bill={bill}
+                auto={auto}
                 dispatch={dispatch}
                 stageRef={stageRef}
                 applyRecommended={applyRecommended}
@@ -228,7 +241,11 @@ export default function App({ onNext }: { onNext?: () => void }) {
           <RebateNote caseType={caseType} summary={summary} className="mt-4" />
         </ImpactSheet>
       )}
-      <footer className={`mx-auto max-w-5xl px-4 text-center text-xs font-medium text-zinc-500 sm:px-6 ${leadDone && caseType ? '-mt-36 pb-32 lg:-mt-24 lg:pb-28' : 'pb-8 pt-2'}`}>{COMPANY}</footer>
+      {leadDone && caseType ? (
+        <footer className="mx-auto -mt-36 max-w-5xl px-4 pb-32 text-center text-xs font-medium text-zinc-500 sm:px-6 lg:-mt-24 lg:pb-28">{COMPANY} <span className="whitespace-nowrap">{t('regNo', { n: SSM })}</span></footer>
+      ) : (
+        <Footer />
+      )}
       <FlyToCart flyers={flyers} onDone={removeFlyer} />
       <Toast message={toast?.message ?? null} action={toast?.action} />
       <AnimatePresence>

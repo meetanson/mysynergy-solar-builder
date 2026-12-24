@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BOOTH } from '../config/booth';
 import { CONTACT } from '../config/contact';
 import { useT } from '../i18n/LanguageContext';
+import { hasLeadGate } from '../lib/lead';
 import { ScanCode } from './ScanCode';
 
 function WhatsAppButton({ href }: { href: string }) {
@@ -29,9 +30,13 @@ function WhatsAppButton({ href }: { href: string }) {
 export function ContactCard({ quoteText, scanText }: { quoteText: string; scanText: string }) {
   const { t } = useT();
   const [copied, setCopied] = useState(false);
+  const [name, setName] = useState('');
+  const [area, setArea] = useState('');
   const wa = CONTACT.whatsapp.replace(/\D/g, '');
   const link = (text: string) => (wa ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : '');
-  const waHref = link(`${t('waGreeting')}\n\n${quoteText}`);
+  const who = [[t('contactName'), name], [t('contactArea'), area]].filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v.trim()}`).join('\n');
+  const waHref = link([t('waGreeting'), who, quoteText].filter(Boolean).join('\n\n'));
+  const field = 'ui mt-1 min-h-11 w-full rounded-xl border border-zinc-400 bg-white px-3 text-base text-ink placeholder:text-zinc-500 hover:border-zinc-500';
 
   // 還沒填聯絡方式就不顯示 / hidden until contact details are filled in
   if (!waHref && !CONTACT.email) return null;
@@ -74,6 +79,22 @@ export function ContactCard({ quoteText, scanText }: { quoteText: string; scanTe
     <section aria-labelledby="contact-title" className="rounded-xl border border-amber-line bg-amber-soft p-4">
       <h3 id="contact-title" className="font-display text-lg font-semibold tracking-[-0.02em]">{t('contactTitle')}</h3>
       <p className="mt-1 text-sm leading-[1.6] text-zinc-600">{t('contactBody')}</p>
+      {/* 開頭已經填過聯絡表單就不再問 / skipped when the contact form already asked */}
+      {waHref && !hasLeadGate() ? (
+        <div className="mt-3">
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <label className="block min-w-0">
+              {t('contactName')} <span className="text-zinc-600">{t('contactOpt')}</span>
+              <input className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" />
+            </label>
+            <label className="block min-w-0">
+              {t('contactArea')} <span className="text-zinc-600">{t('contactOpt')}</span>
+              <input className={field} value={area} onChange={(e) => setArea(e.target.value)} maxLength={80} autoComplete="address-level2" placeholder={t('contactAreaPh')} />
+            </label>
+          </div>
+          <p className="mt-2 text-xs leading-[1.6] text-zinc-600">{t('contactPrivacy')}</p>
+        </div>
+      ) : null}
       <div className="mt-3 flex flex-col gap-2.5">
         {waHref ? (
           <WhatsAppButton href={waHref} />
@@ -89,6 +110,16 @@ export function ContactCard({ quoteText, scanText }: { quoteText: string; scanTe
           </div>
         ) : null}
       </div>
+      {waHref ? (
+        <div className="mt-4 border-t border-amber-line pt-3 text-sm leading-[1.6]">
+          <h4 className="font-semibold">{t('afterTitle')}</h4>
+          <ol className="mt-1.5 space-y-1.5 text-zinc-700">
+            {[t('after1'), t('after2'), t('after3')].map((text, i) => (
+              <li key={i} className="flex gap-2.5"><span className="tnum font-semibold text-amber-deep">{i + 1}</span>{text}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
     </section>
   );
 }

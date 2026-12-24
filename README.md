@@ -20,7 +20,7 @@ npm run dev      # http://localhost:5173
 所有元件都在 **`src/config/components.ts`**，只改這個檔就好。
 
 ```ts
-price: null,   // 顯示「價格待定 / Price TBD」
+price: null,   // 底部顯示「價格在現場勘察後報」
 price: 1250,   // 每一個 unit 的價格，單位 RM
 ```
 
@@ -32,7 +32,7 @@ price: 1250,   // 每一個 unit 的價格，單位 RM
   price: INV_PRICE[kw] ?? null,
   ```
   或者把那一段 `.map` 展開成一筆一筆的物件。
-- **畫面上選的元件全部都有價格**時，底部結帳條才會顯示「預估總價」（數字會跳動），按鈕變成「加入報價單」。只要有一個是 `null`，就顯示「價格待定」和「取得報價」。
+- **畫面上選的元件全部都有價格**時，底部結帳條才會顯示「預估總價」（數字會跳動），按鈕變成「加入報價單」。只要有一個是 `null`，就顯示「價格在現場勘察後報」和「索取報價」，配件卡片上不寫價格。
 - 貨幣符號：`CURRENCY`（預設 `'RM'`）。
 
 ## 新增元件規格 / Add a component
@@ -99,11 +99,11 @@ price: 1250,   // 每一個 unit 的價格，單位 RM
 
 ## 文案 / Copy (中 / EN / BM)
 
-所有介面文字都在 **`src/i18n/dict.ts`**，`zh`、`en`、`ms`（馬來語）三組。新增 key 時三組都要加，少一邊 TypeScript 會報錯。元件名稱、規格文字放在 `components.ts` 每一筆的 `{ zh, en, ms }` 欄位。馬來語是我翻的，正式上線前建議請懂馬來語的同事看一遍。預設語言是中文，使用者選的語言會記在瀏覽器。
+所有介面文字都在 **`src/i18n/dict.ts`**，`zh`、`en`、`ms`（馬來語）三組。新增 key 時三組都要加，少一邊 TypeScript 會報錯。元件名稱、規格文字放在 `components.ts` 每一筆的 `{ zh, en, ms }` 欄位。馬來語是我翻的，正式上線前建議請懂馬來語的同事看一遍。預設語言是英文（`?booth` 展覽模式是中文），使用者選的語言會記在瀏覽器。
 
 ## 報價單會留在這台瀏覽器 / Saved quotes
 
-按「取得報價」之後，報價清單會存在這台瀏覽器的 `localStorage`（鍵名 `mysynergy.solarBuilder.quotes.v1`）。重新整理頁面還在；按報價單裡的「清空重新組」會清掉。還沒加入報價單的半成品不會被記住。沒有帳號、沒有上傳。私密瀏覽或儲存空間滿了時，這次的清單只留在畫面上，不會讓頁面壞掉。
+按「取得報價」之後，報價清單會存在這台瀏覽器的 `localStorage`（鍵名 `mysynergy.solarBuilder.quotes.v1`）。重新整理頁面還在；按報價單裡的「清空重新組」會清掉。還沒加入報價單的半成品只記到分頁關閉。沒有帳號、沒有上傳。私密瀏覽或儲存空間滿了時，這次的清單只留在畫面上，不會讓頁面壞掉。
 
 ## 專案結構
 
@@ -127,6 +127,10 @@ src/
 
 動畫會遵守系統的「減少動態」設定（prefers-reduced-motion）：掉落和飛入動畫改成單純淡入。
 
-## 部署 / 預覽連結
+## 部署
 
-目前是用 Claude Artifact 發布的私人預覽頁（頁首有「預覽版」標籤），還沒部署到正式網站。更新預覽：`npm run build` 後把 `dist/assets` 裡的 js/css 重新發布。之後要上線時，`npm run build` 產生的 `dist/` 可以放到任何靜態主機（Netlify、Vercel、Cloudflare Pages 等）。
+正式網址是 https://solar.singersolar.asia ，推到 `main` 後 Render 會自動打包更新。
+
+官網連過來時網址會帶 `?lang=en|zh|ms&case=residential|commercial&bill=450`，客人不用再選一次。
+
+分享到 WhatsApp 或 Facebook 的預覽圖是 `public/og.jpg`（1200×630）。

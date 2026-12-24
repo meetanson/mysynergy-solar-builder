@@ -11,13 +11,6 @@ const T = {
   head: ['自己组太阳能，\n看每月省多少电费', 'Build your own solar system and see what it saves', 'Bina sistem solar anda dan lihat penjimatannya'],
   title: ['先留个联络方式', 'Your contact details', 'Maklumat hubungan anda'],
   sub: ['填好资料即可开始组装你的太阳能套餐，报价仅供参考。', 'Enter your details to build a solar package and get an estimate.', 'Isi maklumat anda untuk membina pakej solar dan mendapatkan anggaran.'],
-  preview: ['预览模式，请使用示例资料。联络资料不会发送或保存。', 'Preview mode. Use sample details. Contact information is neither sent nor saved.', 'Mod pratonton. Gunakan maklumat contoh. Maklumat hubungan tidak dihantar atau disimpan.'],
-  local: ['浏览器只会记住你已完成此步骤，并保留你保存的报价与语言设定。', 'This browser remembers that you completed this step, your saved quotes and your language preference.', 'Pelayar ini mengingati status langkah ini, sebut harga yang disimpan dan pilihan bahasa anda.'],
-  previewTerms: [
-    '我明白本预览仅供参考。实际价格及发电量会因现场勘察、天气、屋顶方向与遮挡而异。',
-    'I understand this is an estimate. Final pricing requires a site survey. Generation depends on weather, roof orientation and shade.',
-    'Saya faham ini hanya anggaran. Harga akhir tertakluk pada tinjauan tapak. Penjanaan bergantung pada cuaca, arah bumbung dan teduhan.',
-  ],
   name: ['名字', 'Name', 'Nama'],
   mobile: ['手机号码 (WhatsApp)', 'Mobile number (WhatsApp)', 'Nombor telefon (WhatsApp)'],
   state: ['州属或地区', 'State or region', 'Negeri atau wilayah'],
@@ -67,7 +60,6 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
   const [errors, setErrors] = useState<LeadField[]>([]);
   const { lang } = useT();
   const i = lang === 'zh' ? 0 : lang === 'en' ? 1 : 2;
-  const preview = !LEAD_CONFIG.sheetWebhookUrl;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,16 +82,16 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
       <Intro head={T.head[i]} />
       <form onSubmit={submit} className="relative min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-8" noValidate>
         <h2 className="font-display text-lg font-semibold sm:text-xl">{T.title[i]}</h2>
-        <p className="mt-1 text-sm leading-relaxed text-zinc-600">{preview ? T.preview[i] : T.sub[i]}</p>
+        <p className="mt-1 text-sm leading-relaxed text-zinc-600">{T.sub[i]}</p>
         <div className="mt-4 space-y-3 sm:mt-6 sm:space-y-4">
           <div>
             <label htmlFor="lead-name" className="block text-sm font-medium">{T.name[i]}</label>
-            <input id="lead-name" className={field('name')} name="name" value={name} onChange={(e) => { setName(e.target.value); clear('name'); }} autoComplete={preview || BOOTH ? 'off' : 'name'} placeholder="Ahmad / 陈小明" {...invalid('name')} />
+            <input id="lead-name" className={field('name')} name="name" value={name} onChange={(e) => { setName(e.target.value); clear('name'); }} autoComplete={BOOTH ? 'off' : 'name'} placeholder="Ahmad / 陈小明" {...invalid('name')} />
             <FieldError id="lead-name-error" text={err('name')} />
           </div>
           <div>
             <label htmlFor="lead-mobile" className="block text-sm font-medium">{T.mobile[i]}</label>
-            <input id="lead-mobile" className={field('mobile')} name="mobile" value={mobile} onChange={(e) => { setMobile(e.target.value); clear('mobile'); }} type="tel" autoComplete={preview || BOOTH ? 'off' : 'tel'} inputMode="tel" placeholder="012-3456789 / +65 9123 4567" {...invalid('mobile')} />
+            <input id="lead-mobile" className={field('mobile')} name="mobile" value={mobile} onChange={(e) => { setMobile(e.target.value); clear('mobile'); }} type="tel" autoComplete={BOOTH ? 'off' : 'tel'} inputMode="tel" placeholder="012-3456789 / +65 9123 4567" {...invalid('mobile')} />
             <FieldError id="lead-mobile-error" text={err('mobile')} />
           </div>
           <div>
@@ -119,7 +111,7 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
           <div>
             <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-zinc-700">
               <input name="tnc" type="checkbox" checked={tnc} onChange={(e) => { setTnc(e.target.checked); clear('tnc'); }} className="mt-0.5 h-5 w-5 shrink-0 accent-ink" {...invalid('tnc')} />
-              <span>{preview ? T.previewTerms[i] : T.tnc[i]}</span>
+              <span>{T.tnc[i]}</span>
             </label>
             <FieldError id="lead-tnc-error" text={err('tnc')} />
           </div>
@@ -130,7 +122,7 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
             </button>
             {showPrivacy && (
               <p className="fade-in mt-2 rounded-xl border border-zinc-100 bg-zinc-50/60 p-4">
-                {preview ? T.local[i] : T.privacy[i]}
+                {T.privacy[i]}
               </p>
             )}
           </div>

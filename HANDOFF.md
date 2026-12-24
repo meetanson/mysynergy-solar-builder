@@ -3,19 +3,19 @@
 - **專案名稱**：太陽能套餐自選組裝器（mysynergy-solar-builder）
 - **公司全名**：MY SYNERGY O2 SOLAR POWER SDN. BHD.（一律全大寫，寫在 `src/config/contact.ts` 的 `COMPANY`）。logo 圖是「老鷹 + SYNERGY」，不等於公司全名
 - **文件日期**：2026-12-23
-- **目前版本**：`main` 的介面是 `33c94b2`；分支 `feat/ui-flow-polish` 是流程與介面優化，**等委託人看過才合併**。本文件描述的是這個分支
+- **目前版本**：`main`。推到 `main` 後，正式網址 https://solar.singersolar.asia 會自動更新（Render）
 - **原始碼（唯一依據）**：https://github.com/meetanson/mysynergy-solar-builder ，`main` 分支
-- **目前狀態**：功能已完成，**尚未部署到正式網站**；價格、客戶資料接收和聯絡方式都還沒設定（見第 12 節）
+- **目前狀態**：已上線，和官網 https://singersolar.asia 同一套外觀。價格還沒設定；正式網址沒有接收名單的網址，所以不顯示聯絡表單（見第 7.2 節）
 - **讀者**：接手這個專案的 AI 或工程師。本文件說明架構、規則和決策；細節與程式不一致時，以 `main` 的程式碼為準。
 
 ---
 
 ## 0. 給接手 AI 的最重要事項（先讀這段）
 
-1. **不要部署到正式環境。** 委託人原話：「不要部署到正式環境，先給我看過。」任何上線動作都要先問委託人。
+1. **推到 `main` 就是上線。** 大改動先問委託人；12-24 的改版由委託人授權直接上線。
 2. **所有價格都是 `null`**，畫面顯示「價格待定 / Price TBD / Harga belum ditetapkan」。不要自己編價格。
 3. **所有元件資料只放在一個檔案**：`src/config/components.ts`。改價格、加規格、調估算參數都只改這裡。
-4. **三種語言**：中文（zh，預設）、English（en）、Bahasa Melayu（ms）。`src/i18n/dict.ts` 用 `typeof zh` 型別鎖住，新增 key 時三組都要加，否則 TypeScript 編譯會失敗。
+4. **三種語言**：English（en，預設）、中文（zh）、Bahasa Melayu（ms）。`src/i18n/dict.ts` 用 `typeof zh` 型別鎖住，新增 key 時三組都要加，否則 TypeScript 編譯會失敗。
 5. **給一般人看的數字一律是「估算」**，畫面上要標「估算」。白話成果（省多少錢、停電撐多久）是這個產品的核心價值，因為委託人回饋過：「小白根本看不懂發電能用多久」。
 6. **要尊重 `prefers-reduced-motion`**：所有掉落、彈跳、電流動畫在「減少動態」模式下都要改成淡入或停止。
 7. **以 GitHub 的 `main` 為準。** 用 `git clone` 取得原始碼，再執行 `npm install && npm run dev`。委託人電腦上沒有 git 的舊資料夾，以及 Google Drive **Handoffs** 裡的 zip，都是舊版，只當備份，不要在上面繼續改。
@@ -28,15 +28,15 @@
 
 這是馬來西亞太陽能公司 **MY SYNERGY O2 SOLAR POWER SDN. BHD.** 的客戶自選報價工具，概念參考「自己組漢堡」的點餐網站。客戶依序：
 
-1. **填寫聯絡資料**（LeadGate）：名字、手機、州屬，並同意條款。目前是預覽模式，資料不會傳送或儲存。
+1. **填寫聯絡資料**（LeadGate）：名字、手機、州屬，並同意條款。只有打包時設了 `VITE_LEAD_URL` 才會出現；沒設就直接從選地點開始，姓名和地點改在報價單裡選填，跟著 WhatsApp 訊息送出。
 2. **選案件類型**：住家（約 3–15 kWp）或公司廠房（約 50–500 kWp）。
-3. **輸入每月電費**，按「依 RM X 電費幫我配」，依電費自動配好一套系統。
+3. **輸入每月電費**，系統跟著電費自動配好。選好地點就先用預設電費配一套，不會看到空屋頂。自己加減過配件後就不再自動改，要重配才按「依 RM X 電費幫我配」。
 4. **加減元件**：太陽能板、逆變器、電池、控制器與監控。元件依規格分組並排序。
 5. 元件會**帶著重力和彈跳掉進舞台**：板子掉到屋頂上，設備落在地面。舞台上的數字即時更新。
 6. 看到**白話成果**：每月約省 RM、用電抵銷 %、停電可撐多久、大太陽時能同時開哪些電器、一天的電從哪來。
 7. 按「取得報價」，元件飛進報價單圖示，接著開啟報價單摘要。摘要可以複製成文字；設定聯絡方式後，還可以用 WhatsApp 傳給公司。
 
-這是純前端工具，**沒有自己的後端、資料庫、登入或付款**。客戶資料表單設計成送到 Google Apps Script，再寫進 Google Sheet，但網址還沒設定（見第 7.2 節）。已加入報價單的配置會寫進瀏覽器 `localStorage`（鍵名 `mysynergy.solarBuilder.quotes.v1`），重新整理後還原；「清空重新組」會清掉這份清單。正在組裝、尚未按「取得報價」的草稿仍只留在記憶體。讀取時會丟掉壞掉的 JSON、未知元件 id，並把數量收成非負整數。私密瀏覽或容量滿了就略過儲存，不讓頁面當掉。
+這是純前端工具，**沒有自己的後端、資料庫、登入或付款**。客戶資料表單設計成送到 Google Apps Script，再寫進 Google Sheet，但網址還沒設定（見第 7.2 節）。已加入報價單的配置會寫進瀏覽器 `localStorage`（鍵名 `mysynergy.solarBuilder.quotes.v1`），重新整理後還原；「清空重新組」會清掉這份清單。正在組裝的草稿放在 `sessionStorage`，重新整理還在，關掉分頁就清掉。讀取時會丟掉壞掉的 JSON、未知元件 id，並把數量收成非負整數。私密瀏覽或容量滿了就略過儲存，不讓頁面當掉。
 
 ---
 
@@ -342,7 +342,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - 標題先說明工具能做什麼（「自己組太陽能，看每月省多少電費」），再請客戶留聯絡方式。手機版標題和插畫並排，375×812 一屏內看得到送出按鈕。
 - 送出時一次標出所有有問題的欄位：錯誤寫在欄位下方，加 `aria-invalid` 和 `aria-describedby`，焦點移到第一個錯誤；修改該欄位後，它的錯誤就消失。
 - 欄位：名字（至少 2 個字）、馬來西亞或新加坡手機號碼、州屬或 Singapore、同意條款。另有可展開的 PDPA 說明。
-- **預覽模式**：`LEAD_CONFIG.sheetWebhookUrl` 是空字串時啟用。畫面會提示使用範例資料，只在 `localStorage['mysynergy-lead']` 記下 `preview`，不傳送也不儲存聯絡資料。
+- **沒設接收網址時**：`LEAD_CONFIG.sheetWebhookUrl` 是空字串，`hasLeadGate()` 回傳 false，整個表單跳過，不問也不儲存任何聯絡資料。
 - **正式模式**：填好網址後，資料會 POST 到 Apps Script，並記下 `complete`。之前只走過預覽的瀏覽器會重新看到表單。設定步驟見 `docs/LEAD_CAPTURE_SETUP.md`。
 - 防垃圾提交：隱藏欄位（honeypot）、同一號碼每小時最多 3 次、10 分鐘內相同手機和州屬視為重複。這些情況都靜默丟棄，不顯示錯誤。
 - 資料在背景送出，不讓客戶等；斷網時先存在裝置上，連上後補送並刪除。每筆有 id，伺服器不會重複存。
@@ -439,10 +439,10 @@ QuoteEntry = { id: number; caseType; qty; bill }
 | navy / dusk / roof | #18181B / #F4F4F5 / #3F3F46 | 沿用舊名稱，現在都是灰階 |
 
 - 彩色只放在房子和廠房的插畫與場景；按鈕、連結和焦點不再用 teal。錯誤用紅色，用電超過上限用玫瑰紅。
-- 字型：`font-display` 和 `font-sans` 都是 Inter + Noto Sans SC。會變動的數字加 `.tnum`（等寬數字）。
+- 字型：`font-display` 和 `font-sans` 都是 Inter（自己放，26 KB，只有英文和數字）加手機內建的中文字型。會變動的數字加 `.tnum`（等寬數字）。
 - 圓角：舞台、案件卡片和 modal 用 `rounded-2xl`，元件卡片用 `rounded-xl`，按鈕全圓。
 - 圖示全部自繪 SVG，**不用 emoji**。
-- 外部元件庫（授權見 `THIRD_PARTY_NOTICES.md`）：Animate UI Highlight（時段切換、類別分頁）、React Bits GlareHover（案件卡片）、Cult UI TextureButton（三個主要按鈕）、Motion Primitives SlidingNumber（每月省錢數字）、Libraries.dev border-beam（系統供電時的舞台光邊）。Aceternity UI 的授權不允許在公開 repo 散布原始碼，所以只參考傾斜互動，`Tilt.tsx` 是自己寫的；不要貼它的程式碼進來。
+- 外部元件庫（授權見 `THIRD_PARTY_NOTICES.md`）：Animate UI Highlight（時段切換、類別分頁）、React Bits GlareHover（案件卡片）、Cult UI TextureButton（三個主要按鈕）、Motion Primitives SlidingNumber（每月省錢數字）、Libraries.dev border-beam（配件定下來後舞台光邊繞一圈就停；要疊在卡片上面，不能包住內容，否則整張卡片每格重算，手機會頓）。Aceternity UI 的授權不允許在公開 repo 散布原始碼，所以只參考傾斜互動，`Tilt.tsx` 是自己寫的；不要貼它的程式碼進來。
 - 無障礙：
   - `:focus-visible` 顯示 2px 深色外框，主要觸控目標 ≥ 44px，圖示按鈕要有 aria-label。
   - 會變動的重要資訊放在 `aria-live` 區塊；對話框加 `role="dialog"` 和 `aria-modal`。
@@ -460,7 +460,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 - `src/i18n/dict.ts`：`const zh = {...}`、`const en: typeof zh`、`const ms: typeof zh`，匯出 `dict` 和 `DictKey`。由 `dict.test.ts` 檢查三語的 key 和佔位符是否一致。
 - 佔位符寫成 `{name}`，用 `t('key', { name })` 取代。元件和電器名稱用 `l(L10n)` 取對應語言。
-- `LanguageContext`：預設 zh，語言記在 `localStorage['mysynergy-lang']`（讀寫都包 try/catch），並同步設定 `<html lang>`（zh-Hans / en / ms）和 `document.title`。
+- `LanguageContext`：預設 en（`?booth` 展覽模式預設 zh），語言記在 `localStorage['mysynergy-lang']`（讀寫都包 try/catch），並同步設定 `<html lang>`（zh-Hans / en / ms）和 `document.title`。
 - 有動態組 key 的地方：`cat_${category}`、`hint_${category}`、`hint_inverter_residential|commercial`、`backupBasic_${caseType}`、`backupHeavy_${caseType}`。
 - 馬來語是 AI 翻譯，**上線前需要懂馬來語的同事校對**。為了不讓結帳條換行，有些字刻意縮短，例如 sumSave 'Jimat ~RM {v} sebulan'、kpiCover 'Imbangan guna'、kpiBackup 'Sandaran'。
 - 用「用电抵消 / Usage offset」，不要改回「電費覆蓋」：時間軸上仍有 TNB 時段，「覆蓋 100% 電費」會互相矛盾。
@@ -527,6 +527,15 @@ QuoteEntry = { id: number; caseType; qty; bill }
     - 原本把賣回電網的電也當全價，RM 300 住家顯示每月省 RM 300，內部逐時模型只算出約 RM 243。改成自用和賣回分開計價。
     - 加入 SuRIA Home 和 SuRIA Bakti 提示。改公式後，共用同一份公式的小遊戲也要同步。
 
+15. **和官網接起來**（12-24，委託人授權直接上線）：
+    - 首頁改成天空背景，加上用法三步驟、公寓和小店屋提示；頁尾是和官網同一個傍晚街景，加上 SSM 註冊號碼。
+    - 官網連過來會帶 `?lang=en|zh|ms&case=residential|commercial&bill=450`，讀完就從網址拿掉（`src/lib/entry.ts`）。電費低於該類地點的下限時不採用。
+    - 選好地點就先配好一套，電費一改就跟著變（`useBuild` 的 `auto`）。
+    - 手機順暢度：光邊只跑一圈、拉滑桿時場景延後更新（`useDeferredValue`）。4 倍降速下靜止畫面每格由 105 ms 降到 15 ms。
+    - 手機按返回會先關報價單、再回選地點（`src/lib/useBackClose.ts`）。
+    - 報價單可以選填姓名和地點，並說明發送之後會怎麼進行。
+    - 沒有接收名單的網址時不再顯示聯絡表單，也不再出現「請使用示例資料」。
+
 ---
 
 ## 12. 已知限制 / 待辦 / 建議下一步
@@ -543,7 +552,9 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - [ ] 公司人員確認估算假設：電價 0.50 / 0.45、自用與賣回價格、白天用電比例、停電負載、電器清單。
 - [ ] 懂馬來語的人校對 ms 文案，包括 `LeadGate.tsx` 裡的條款和 PDPA。
 - [ ] 確認條款和 PDPA 說明的內容。
-- [ ] 確認品牌色，並移除「預覽版」徽章。正式 logo 已換上（`Header.tsx` 的 `Logo`，取自委託人的 PDF）。
+- [x] 已移除「預覽版」徽章，顏色和官網一致。正式 logo 已換上（`Header.tsx` 的 `Logo`，取自委託人的 PDF）。
+
+- [ ] 正式網址要收名單的話：在 Render 的環境變數加 `VITE_LEAD_URL` 和 `VITE_LEAD_TOKEN`（內容和 `.env.pages.local` 一樣），重新部署後聯絡表單就會出現在第一步。
 
 **功能缺口（要做之前先問委託人）**
 - [x] 展覽共用平板：網址加 `?booth` 開啟展覽模式（`src/config/booth.ts`、`src/components/Session.tsx`）。多了「下一位」按鈕；2 分鐘沒人碰會詢問，再 20 秒自動清空；每次載入都從第一頁開始。還沒送出的名單會留在裝置上，連網後補送。一般網址不受影響。

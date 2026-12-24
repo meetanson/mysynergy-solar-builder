@@ -1,7 +1,10 @@
 import { useEffect, useReducer } from 'react';
 import { COMPONENT_BY_ID, IMPACT, type CaseType } from '../config/components';
 import type { Qty } from '../lib/calc';
-import { clearStoredQuotes, loadQuotes, saveQuotes, type QuoteEntry } from './quoteStorage';
+import { BOOTH } from '../config/booth';
+import { ENTRY } from '../lib/entry';
+import { recommend } from '../lib/impact';
+import { clearStoredQuotes, loadDraft, loadQuotes, saveDraft, saveQuotes, type QuoteEntry } from './quoteStorage';
 
 export type { QuoteEntry };
 
@@ -12,18 +15,25 @@ export interface State {
   qty: Qty;
   bill: number;
   quotes: QuoteEntry[];
+  /** 還沒自己加減過配件：電費一改就重新配 / no manual changes yet, so the system follows the bill */
+  auto: boolean;
 }
 
 type Action =
   | { type: 'setCase'; caseType: CaseType | null }
   | { type: 'inc'; id: string }
   | { type: 'dec'; id: string }
-  | { type: 'setQty'; qty: Qty }
+  | { type: 'match' }
   | { type: 'setBill'; bill: number }
-  | { type: 'clear' }
   | { type: 'startOver' }
   | { type: 'restore'; qty: Qty; quotes: QuoteEntry[] }
   | { type: 'addQuote' };
+
+/** 現在的配件是不是剛好等於依電費配的那一套 / is this exactly the matched system? */
+function matches(caseType: CaseType | null, qty: Qty, bill: number) {
+  const key = (q: Qty) => Object.entries(q).sort().join();
+  return caseType !== null && key(qty) === key(recommend(caseType, bill));
+}
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -31,7 +41,7 @@ export function reducer(state: State, action: Action): State {
       if (action.caseType === state.caseType) return state;
       // 回到選案件畫面，或再選同一種案件時，保留已配好的內容 / going back, or re-picking the same case, keeps the build
       if (!action.caseType || action.caseType === state.buildCase) return { ...state, caseType: action.caseType };
-      return { ...state, caseType: action.caseType, buildCase: action.caseType, qty: {}, bill: IMPACT[action.caseType].defaultBill };
+      return { ...state, caseType: action.caseType, buildCase: action.caseType, qty: recommend(action.caseType, IMPACT[action.caseType].defaultBill), bill: IMPACT[action.caseType].defaultBill, auto: true };
     }
     case 'inc': {
       const comp = COMPONENT_BY_ID[action.id];
@@ -46,7 +56,7 @@ export function reducer(state: State, action: Action): State {
           if (id !== action.id && COMPONENT_BY_ID[id]?.category === comp.category) delete qty[id];
         }
       }
-      return { ...state, qty };
+      return { ...state, qty, auto: false };
     }
     case 'dec': {
       const comp = COMPONENT_BY_ID[action.id];
@@ -55,19 +65,17 @@ export function reducer(state: State, action: Action): State {
       const next = Math.max(0, cur - (comp.step ?? 1));
       const qty: Qty = { ...state.qty, [action.id]: next };
       if (next === 0) delete qty[action.id];
-      return { ...state, qty };
+      return { ...state, qty, auto: false };
     }
-    case 'setQty':
-      return { ...state, qty: { ...action.qty } };
+    case 'match': // 依電費重新配 / match the parts to the bill
+      return state.caseType ? { ...state, qty: recommend(state.caseType, state.bill), auto: true } : state;
     case 'setBill':
-      return { ...state, bill: action.bill };
-    case 'clear':
-      return { ...state, qty: {} };
+      return { ...state, bill: action.bill, ...(state.auto && state.caseType && { qty: recommend(state.caseType, action.bill) }) };
     case 'startOver':
       // 清空正在組的數量，也丟掉已存報價。Clear the draft and the saved quote list.
-      return { ...state, qty: {}, quotes: [] };
+      return { ...state, qty: {}, quotes: [], auto: false };
     case 'restore': // 復原 / undo
-      return { ...state, qty: action.qty, quotes: action.quotes };
+      return { ...state, qty: action.qty, quotes: action.quotes, auto: matches(state.buildCase, action.qty, state.bill) };
     case 'addQuote':
       if (!state.caseType || Object.keys(state.qty).length === 0) return state;
       const nextId = state.quotes.reduce((max, q) => (q.id > max ? q.id : max), 0) + 1;
@@ -82,7 +90,15 @@ export function reducer(state: State, action: Action): State {
 }
 
 function init(): State {
-  return { caseType: null, buildCase: null, qty: {}, bill: IMPACT.residential.defaultBill, quotes: loadQuotes() };
+  const blank: State = { caseType: null, buildCase: null, qty: {}, bill: IMPACT.residential.defaultBill, quotes: loadQuotes(), auto: true };
+  if (BOOTH) return blank;
+  const { caseType } = ENTRY;
+  if (caseType) {
+    const bill = ENTRY.bill ?? IMPACT[caseType].defaultBill;
+    return { ...blank, caseType, buildCase: caseType, bill, qty: recommend(caseType, bill) };
+  }
+  const draft = loadDraft();
+  return draft ? { ...blank, ...draft, buildCase: draft.caseType, auto: matches(draft.caseType, draft.qty, draft.bill) } : blank;
 }
 
 export function useBuild() {
@@ -91,5 +107,9 @@ export function useBuild() {
     if (state.quotes.length === 0) clearStoredQuotes();
     else saveQuotes(state.quotes);
   }, [state.quotes]);
+  const { caseType, qty, bill } = state;
+  useEffect(() => {
+    if (!BOOTH) saveDraft(caseType && { caseType, qty, bill });
+  }, [caseType, qty, bill]);
   return [state, dispatch] as const;
 }

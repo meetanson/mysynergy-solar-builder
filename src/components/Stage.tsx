@@ -108,6 +108,16 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
   const warning = summary.warnings[0];
   const { pops, drop } = useStagePops(summary);
 
+  // 配件定下來後流光繞一圈就停，拉滑桿時不跑 / one lap of the beam once the parts settle; off while the slider moves
+  const powered = !reduce && (power === 'solar' || power === 'battery');
+  const [beam, setBeam] = useState(false);
+  useEffect(() => {
+    setBeam(false);
+    if (!powered) return;
+    const on = setTimeout(() => setBeam(true), 500);
+    const off = setTimeout(() => setBeam(false), 6500);
+    return () => { clearTimeout(on); clearTimeout(off); };
+  }, [summary, powered]);
   const caption =
     power === 'needInverter' ? t('sceneNeedInverter')
     : power === 'off' ? t('sceneOff')
@@ -123,7 +133,7 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
   ];
 
   return (
-    <BorderBeam className="lg:h-full" size="md" theme="light" colorVariant="gold" strength={0.75} duration={6} borderRadius={16} active={!reduce && (power === 'solar' || power === 'battery')}>
+    <div className="relative lg:h-full">
     <div ref={ref} className="relative flex h-auto min-h-0 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-zinc-200/80 bg-white text-ink lg:h-full">
       <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pt-6 short:!pt-4" aria-live="polite">
         <div className="min-w-0">
@@ -195,6 +205,13 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
       <ApplianceRow />
       <GainPops pops={pops} onDone={drop} />
     </div>
-    </BorderBeam>
+      {/* 流光疊在卡片上面，不包住內容：它每格都改 CSS 變數，包住的話整張卡片會跟著重算，手機會頓 */}
+      {/* laid over the card, not around it: it animates inherited CSS variables, which would restyle everything inside on every frame */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
+        <BorderBeam className="h-full" size="md" theme="light" colorVariant="gold" strength={0.75} duration={6} borderRadius={16} active={beam}>
+          <div className="h-full" />
+        </BorderBeam>
+      </div>
+    </div>
   );
 });

@@ -24,10 +24,13 @@ export default {
         sky: '#E6F2F8',
         line: '#E4E4E7',
         slate: '#52525B',
+        /* 頁尾的夜晚，和官網一致 / footer night, same as the main website */
+        night: '#0B1730',
       },
       fontFamily: {
-        display: ['Inter', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
-        sans: ['Inter', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+        /* 中文用手機和電腦內建的字型，不用下載 / Chinese uses the fonts already on the device */
+        display: ['Inter', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans SC"', '"Noto Sans CJK SC"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans SC"', '"Noto Sans CJK SC"', 'system-ui', 'sans-serif'],
       },
       maxWidth: {
         workbench: '1360px',
