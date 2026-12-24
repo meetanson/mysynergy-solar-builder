@@ -198,7 +198,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
             <button
               type="button"
               onClick={copy}
-              className="ui min-h-11 rounded-full bg-ink px-4 text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.98] active:bg-zinc-950"
+              className="ui min-h-11 rounded-full border border-zinc-200/80 bg-white px-4 text-sm font-medium hover:border-zinc-300 hover:bg-zinc-50 active:bg-zinc-100"
             >
               {copied ? t('copied') : t('copy')}
             </button>

@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { CONTACT } from '../config/contact';
 import { spamGuard, submitLead, validateLead } from './lead';
 
 vi.mock('./lead', async (importOriginal) => {
@@ -40,4 +41,9 @@ it('lets one booth tablet register many people, but not the same person twice', 
   expect(spamGuard(lead('0123456700', 'Kedah'))).toBeNull();
   expect(spamGuard(lead('0123456700', 'Melaka'))).toBe('rate');
   expect(JSON.stringify(store)).not.toContain('0123456700');
+});
+
+it('shows the same WhatsApp number it dials', () => {
+  expect(CONTACT.whatsapp).toMatch(/^60\d{8,11}$/);
+  expect(CONTACT.whatsappLabel.replace(/\D/g, '')).toBe(CONTACT.whatsapp);
 });

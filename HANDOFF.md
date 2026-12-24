@@ -82,7 +82,7 @@ mysynergy-solar-builder/
    ├─ Workbench.tsx           組裝頁版面（lazy load）
    ├─ index.css               Tailwind、.ui、.tnum、pv-cell、skeleton、keyframes、電費滑桿、.fade-in / .rise-in
    ├─ config/components.ts    ★ 元件資料唯一來源：型別、元件、常數、估算參數、電器清單
-   ├─ config/contact.ts       ★ WhatsApp 和 email（目前是空的）
+   ├─ config/contact.ts       ★ 公司全名、WhatsApp（+60 11-5336 3999）；email 還是空的
    ├─ lib/calc.ts             summarize()、gainPerTap()、fmtGain()、round()、formatMoney()
    ├─ lib/impact.ts           computeImpact()、recommendInverter()、recommend()、fmtTime()
    ├─ lib/lead.ts             ★ LEAD_CONFIG、州屬清單、validateLead()、invalidFields()、spamGuard()、submitLead()
@@ -518,7 +518,8 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - [ ] 真實產品型號、規格、價格。目前全是示意規格，價格都是 null。
 - [ ] 設定客戶資料接收：`src/lib/lead.ts` 的 `sheetWebhookUrl`、`webhookToken`、`privacyContact` 都是空的。沒設定就上線，客戶填的資料會遺失。
 - [ ] 部署 Apps Script 時，把 `TEAM_EMAIL` 填在 Apps Script 裡。收件地址不要從網頁傳，也不要寫進前端。
-- [ ] 填寫 `src/config/contact.ts` 的 WhatsApp（國碼開頭、只有數字）和 email。沒填時聯絡卡片不會出現。
+- [x] WhatsApp 已填（委託人 2026-12-24 提供），報價單最上面的按鈕會帶著整份配置開啟 WhatsApp。
+- [ ] `src/config/contact.ts` 的 email 還沒填。
 - [ ] 公司人員確認估算假設：電價 0.50 / 0.45、白天用電比例、停電負載、電器清單。
 - [ ] 懂馬來語的人校對 ms 文案，包括 `LeadGate.tsx` 裡的條款和 PDPA。
 - [ ] 確認條款和 PDPA 說明的內容。

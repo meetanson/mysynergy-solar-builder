@@ -34,15 +34,16 @@ export function ContactCard({ quoteText }: { quoteText: string }) {
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="ui inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.98] active:bg-zinc-950"
+            className="ui inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-[#0B7A5B] px-5 text-base font-semibold text-white hover:bg-[#096A4F] active:scale-[0.98] active:bg-[#075A43]"
           >
-            <svg viewBox="0 0 20 20" className="h-5 w-5 text-amber-bright" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-              <path d="M4 15.5l1-3.2A6.5 6.5 0 1 1 7.7 15l-3.7.5Z" strokeLinejoin="round" />
-              <path d="M7.5 8.5h5M7.5 11h3" strokeLinecap="round" />
+            <svg viewBox="0 0 20 20" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <path d="M2.8 17.2l1-3.7a7.4 7.4 0 1 1 2.8 2.7Z" strokeLinejoin="round" />
+              <path d="M7.4 6.600c-1 .9-.6 2.600.9 4.200s3.300 2.300 4.300 1.300l.4-.8-1.700-1.100-.8.7c-.8-.3-1.500-1-1.800-1.800l.7-.8-1-1.800Z" fill="currentColor" stroke="none" />
             </svg>
             {t('contactWhatsapp')}
           </a>
         ) : null}
+        {waHref ? <p className="tnum select-all text-center text-sm text-zinc-600">{CONTACT.whatsappLabel}</p> : null}
         {CONTACT.email ? (
           <div className="flex min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-sm border border-amber-line">
             <span className="shrink-0 text-zinc-500">{t('contactEmailLabel')}</span>

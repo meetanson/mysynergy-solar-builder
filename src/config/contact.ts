@@ -6,6 +6,8 @@ export const COMPANY = 'MY SYNERGY O2 SOLAR POWER SDN. BHD.';
  * whatsapp：國碼開頭、只有數字，例如 60123456789（不要 + 或空格）/ digits only with country code.
  */
 export const CONTACT = {
-  whatsapp: '',
+  whatsapp: '601153363999',
+  /** 顯示給客人看的寫法 / how the number is shown */
+  whatsappLabel: '+60 11-5336 3999',
   email: '',
 };
