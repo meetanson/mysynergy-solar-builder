@@ -27,6 +27,7 @@ export function BillInput({ caseType, bill, onChange, onRecommend }: Props) {
             {t('billQ')}
           </h2>
           <p className="tnum mt-2 text-sm leading-[1.6] text-zinc-600">{t('billNote', { tariff: cfg.tariff.toFixed(2), kwh: formatMoney(Math.round(bill / cfg.tariff)) })}</p>
+          {caseType === 'commercial' && <p className="mt-1 text-sm leading-[1.6] text-zinc-600">{t('voltageNote')}</p>}
         </div>
         <label className="ui tnum flex min-h-12 w-full items-center gap-2 sm:w-auto rounded-xl border border-zinc-200/80 bg-white px-3 hover:border-zinc-300 focus-within:border-ink focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
           <span className="text-sm text-zinc-500">RM</span>

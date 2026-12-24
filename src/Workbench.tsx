@@ -9,6 +9,7 @@ import type { Qty, Summary } from './lib/calc';
 import type { Impact } from './lib/impact';
 import type { useBuild } from './state/useBuild';
 import { ImpactPanel } from './components/ImpactPanel';
+import { RebateNote } from './components/RebateNote';
 
 interface Props {
   caseType: CaseType;
@@ -45,6 +46,7 @@ export default function Workbench({ caseType, summary, impact, qty, bill, dispat
           </div>
           <div className="my-8 hidden border-t border-zinc-200/80 lg:block" />
           <ImpactPanel impact={impact} caseType={caseType} className="hidden lg:block" />
+          <RebateNote caseType={caseType} summary={summary} className="mt-6 hidden lg:block" />
           <div className="mb-6 mt-8 border-t border-zinc-200/80 lg:my-8" />
           <div className="sticky top-16 z-10 -mx-4 mb-6 border-b border-zinc-200/80 bg-canvas px-4 py-2 sm:-mx-6 sm:px-6 lg:hidden">
             <CategoryTabs />

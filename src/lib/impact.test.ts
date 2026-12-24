@@ -101,7 +101,9 @@ describe('computeImpact', () => {
     expect(summary.kwp).toBeCloseTo(6.05, 5);
     expect(impact.usageKwh).toBeCloseTo(600, 5);
     expect(impact.monthlyKwh).toBeCloseTo(635.25, 5);
-    expect(impact.savingsRm).toBeCloseTo(300, 5);
+    // 每天自用 6.4 + 電池 9 × 0.9 = 14.5 度，賣回可抵 5.5 度 / 14.5 kWh self-used, 5.5 kWh credited a day
+    expect(impact.savingsRm).toBeCloseTo(30 * (14.5 * 0.4443 + 5.5 * 0.2703), 5);
+    expect(Math.round(impact.savingsRm)).toBe(238);
     expect(impact.coverage).toBe(1);
     expect(Math.round(impact.coverage * 100)).toBe(100);
     expect(impact.batteryEnd).toBeCloseTo(28.5, 5);
@@ -120,7 +122,8 @@ describe('computeImpact', () => {
   it('saves less than the bill when 10 × 550W does not cover a RM 300 home', () => {
     const impact = computeImpact(summarize('residential', { 'res-panel-550': 10 }), 'residential', 300);
     expect(impact.monthlyKwh).toBeCloseTo(577.5, 5);
-    expect(impact.savingsRm).toBeCloseTo(288.75, 5);
+    expect(impact.savingsRm).toBeCloseTo(30 * (6.4 * 0.4443 + 12.85 * 0.2703), 5);
+    expect(Math.round(impact.savingsRm)).toBe(190);
     expect(impact.coverage).toBeCloseTo(0.9625, 5);
     expect(Math.round(impact.coverage * 100)).toBe(96);
     expect(impact.backupBasicH).toBe(0);
@@ -157,7 +160,7 @@ describe('computeImpact', () => {
 
     expect(summary.kwp).toBeCloseTo(427.8, 5);
     expect(summary.inverterKw).toBe(7 * 50);
-    expect(impact.savingsRm).toBeCloseTo(20_000, 5);
+    expect(Math.round(impact.savingsRm)).toBe(17_874);
     expect(impact.coverage).toBe(1);
     expect(Math.round(impact.coverage * 100)).toBe(100);
     expect(impact.peakKw).toBe(350);
@@ -205,7 +208,7 @@ describe('computeImpact', () => {
 
   it('does not save more than generation when the bill is far above the system', () => {
     const home = computeImpact(summarize('residential', { 'res-panel-550': 10 }), 'residential', 100_000);
-    expect(home.savingsRm).toBeCloseTo(288.75, 5);
+    expect(home.savingsRm).toBeCloseTo(577.5 * 0.4443, 5);
     expect(home.savingsRm).toBeLessThan(100_000);
     expect(home.coverage).toBeCloseTo(577.5 / 200_000, 5);
     expect(Math.round(home.coverage * 100)).toBe(0);
@@ -215,6 +218,30 @@ describe('computeImpact', () => {
     expect(factory.savingsRm).toBeCloseTo(generationValue, 5);
     expect(factory.savingsRm).toBeLessThan(500_000);
     expect(factory.coverage).toBeLessThan(0.05);
+  });
+
+  it('never values exported power at the retail price, and a battery raises the savings', () => {
+    for (const site of ['residential', 'commercial'] as const) {
+      const cfg = IMPACT[site];
+      expect(cfg.exportRate).toBeLessThan(cfg.selfRate);
+      expect(cfg.selfRate).toBeLessThanOrEqual(cfg.tariff);
+      const { billRange: [min, max], billStep } = cfg;
+      for (let bill = min; bill <= max; bill += billStep * 10) {
+        const kit = recommend(site, bill);
+        const noBattery = Object.fromEntries(Object.entries(kit).filter(([id]) => !id.includes('-bat-')));
+        const withB = computeImpact(summarize(site, kit), site, bill);
+        const without = computeImpact(summarize(site, noBattery), site, bill);
+        const retail = Math.min(withB.monthlyKwh, withB.usageKwh) * cfg.selfRate;
+        expect(withB.savingsRm).toBeLessThanOrEqual(retail + 1e-8);
+        expect(without.savingsRm).toBeLessThanOrEqual(withB.savingsRm + 1e-8);
+        expect(without.savingsRm).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('does not raise the savings once panels already export more than is bought', () => {
+    const at = (n: number) => computeImpact(summarize('residential', { 'res-panel-550': n }), 'residential', 300).savingsRm;
+    expect(at(25)).toBeCloseTo(at(20), 5);
   });
 
   it('unlocks every home appliance once peak covers the list, and stops at the inverter cap', () => {

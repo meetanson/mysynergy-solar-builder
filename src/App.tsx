@@ -6,6 +6,7 @@ import { FlyToCart, type Flyer } from './components/FlyToCart';
 import { LangToggle, Logo, NextButton, QuoteButton } from './components/Header';
 import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
+import { RebateNote } from './components/RebateNote';
 import { WorkbenchSkeleton } from './components/Skeleton';
 import { Steps } from './components/Steps';
 import { COMPANY } from './config/contact';
@@ -220,10 +221,11 @@ export default function App({ onNext }: { onNext?: () => void }) {
       )}
 
       {leadDone && summary && impact && <CheckoutBar submitting={submitting} summary={summary} impact={impact} onSubmit={submit} onOpenImpact={() => setImpactOpen(true)} />}
-      {impact && caseType && (
+      {impact && summary && caseType && (
         <ImpactSheet open={impactOpen} onClose={closeImpact}>
           <p className="mb-4 text-sm font-medium">{t('sumCover', { v: Math.round(impact.coverage * 100) })}</p>
           <ImpactPanel impact={impact} caseType={caseType} />
+          <RebateNote caseType={caseType} summary={summary} className="mt-4" />
         </ImpactSheet>
       )}
       <footer className={`mx-auto max-w-5xl px-4 text-center text-xs font-medium text-zinc-500 sm:px-6 ${leadDone && caseType ? '-mt-36 pb-32 lg:-mt-24 lg:pb-28' : 'pb-8 pt-2'}`}>{COMPANY}</footer>

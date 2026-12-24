@@ -10,6 +10,7 @@ import { useDialog } from '../lib/useDialog';
 import { ContactCard } from './ContactCard';
 import { Logo } from './Header';
 import { EmptyState } from './EmptyState';
+import { RebateNote } from './RebateNote';
 import { useFmtHours } from './ImpactPanel';
 import type { QuoteEntry } from '../state/useBuild';
 
@@ -150,7 +151,9 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
                       {s.warnings.map((warning) => (
                         <li key={warning.kind} className="text-amber-deep">{warningText(warning, t)}</li>
                       ))}
+                      {q.caseType === 'commercial' && <li className="text-zinc-600">{t('voltageNote')}</li>}
                     </ul>
+                    {idx === 0 && <RebateNote caseType={q.caseType} summary={s} className="mt-4" />}
                     {s.items.length === 0 ? (
                       <EmptyState icon="parts" title={t('emptyPartsTitle')} body={t('emptyPartsBody')} />
                     ) : (

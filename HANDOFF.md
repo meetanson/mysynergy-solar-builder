@@ -201,7 +201,10 @@ export interface SolarComponent {
 
 | 欄位 | 住家 | 廠房 | 意義 |
 |---|---|---|---|
-| tariff | 0.50 | 0.45 | 估算電價 RM/kWh |
+| tariff | 0.50 | 0.45 | 用電費反推用電量的電價 RM/kWh |
+| selfRate | 0.4443 | 0.45 | 自己用掉一度太陽能實際省多少 RM |
+| exportRate | 0.2703 | 0 | 賣回電網一度抵多少 RM；工商跟 SMP 浮動，先當 0 |
+| dayMatch | 0.8 | 0.9 | 白天用電最多有多少比例能即時用到太陽能 |
 | defaultBill | 300 | 20,000 | 電費輸入預設值（RM） |
 | billRange | [80, 1500] | [3000, 150000] | 滑桿範圍 |
 | billStep | 10 | 500 | 滑桿每格 |
@@ -248,7 +251,15 @@ export interface SolarComponent {
 ```
 usageKwh   = max(0, bill) / tariff               // 每月用電
 monthlyKwh = dailyKwh × 30                       // 每月發電
-savingsRm  = min(monthlyKwh, usageKwh) × tariff  // 不會超過電費
+
+// 每月省多少（每天計，最後 × 30）。賣回電網的電不能當全價
+use        = usageKwh / 30
+direct     = min(dailyKwh, use × dayShare × dayMatch)          // 發電當下用掉
+stored     = min(batteryKwh × 0.9, dailyKwh − direct, (use − direct) / 0.9)
+selfUsed   = direct + stored × 0.9                              // 電池進出損耗 10%
+credited   = min(dailyKwh − direct − stored, use − selfUsed)    // 最多抵到當月買電度數
+savingsRm  = 30 × (selfUsed × selfRate + credited × exportRate)
+
 coverage   = min(1, monthlyKwh / usageKwh)
 
 // 電器解鎖：依序累加，夠 peakKw 就解鎖
@@ -288,7 +299,9 @@ segments：沒有板子 → 全天 grid；
 - 住家 10 × 550W → 5.5 kWp，19.25 kWh/天
 - 住家電費 RM 300 →「幫我配一套」→ 11 × 550W、5kW 逆變器、10kWh 電池、Wi-Fi 監控 → 6.05 kWp、用電抵銷 100%、電池撐到約 4:30am、停電基本用電 18 小時
 - 混搭 5kWh + 15kWh × 2 = 35kWh → 基本用電約 2.6 天、含冷氣約 19 小時
-- 廠房電費 RM 20,000 → 690 × 620W = 427.8 kWp、7 × 50kW 逆變器
+- 廠房電費 RM 20,000 → 690 × 620W = 427.8 kWp、7 × 50kW 逆變器、每月約省 RM 17,874
+- 同一套 RM 300 住家每月約省 RM 238；只有 10 × 550W、沒有電池時約 RM 190
+- 2026-12-24 用公司內部較細的逐時模型比對 48 個組合，低壓用戶的數字最多高 1%，多數較低
 - 暫時把價格都改成 RM 1,000 時，總價會正常顯示並跳動（RM 253,000），測完已改回 null
 
 這些數字由 `npm test` 回歸鎖定（`src/lib/calc.test.ts`、`src/lib/impact.test.ts`）。
@@ -377,7 +390,8 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - 「一天的電從哪來」：24 小時三色條（太陽能琥珀、電池深灰、TNB 淺灰），區段寬度 > 11% 時才顯示文字。
 - 一句白話說明：dayNone、dayNoBattery、dayAllNight（batteryHours ≥ 13.9）或 dayBattery；白天自給不足時再補 dayPartial。
 - 「停電時可以撐多久」：基本用電和加開冷氣（或生產設備）兩種時數；沒有電池時說明系統會依安全規定停止。
-- 「這些數字怎麼估算的？」：列出假設和免責說明，包括省電金額假設逆變器合適，且發電量可按相同電價抵扣。
+- 「這些數字怎麼估算的？」：列出假設和免責說明，包括自用和賣回電網的價格不同、逆變器合適，且已通過 Solar ATAP 審批。
+- 下面是 `RebateNote`（政府補助）。金額、期限和自動隱藏日期在 `src/config/rebates.ts`，手機在 ImpactSheet 和報價單裡看得到。住家用板子和逆變器較小的容量估 SuRIA Home；工商只提示 SuRIA Bakti 限宗教場所和福利機構，不估金額。
 
 ### 7.10 ComponentGrid / ComponentCard
 - 每個類別有圖示、名稱、「選配」（電池和控制器）和一句提示。
@@ -509,6 +523,9 @@ QuoteEntry = { id: number; caseType; qty; bill }
     - 委託人要求房子更豪華、使用六個 UI 元件庫、加強 UX、加入適當科技感，並符合馬來西亞熱帶和一般住家。
     - 委託人同意合併；合併前以三種語言 × 住家 / 廠房 × 手機 / 電腦共 12 條流程走過一遍。
     - 重畫住家和廠房，加入白天 / 晚上 / 停電切換、即時讀數；「幫我配」蓋掉已有配置或「清空重新組」後可以按「復原」。
+14. **節省估算與政府補助**（12-24，分支 `claude/admiring-dijkstra-jbjxsm`，**等委託人看過才合併**）：
+    - 原本把賣回電網的電也當全價，RM 300 住家顯示每月省 RM 300，內部逐時模型只算出約 RM 243。改成自用和賣回分開計價。
+    - 加入 SuRIA Home 和 SuRIA Bakti 提示。改公式後，共用同一份公式的小遊戲也要同步。
 
 ---
 
@@ -523,7 +540,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - [x] 新名單通知寄給部署 Apps Script 的帳號；要改收件人就填 Apps Script 裡的 `TEAM_EMAIL`。收件地址不要從網頁傳，也不要寫進前端。
 - [x] WhatsApp 已填（委託人 2026-12-24 提供），報價單最上面的按鈕會帶著整份配置開啟 WhatsApp。
 - [ ] `src/config/contact.ts` 的 email 還沒填。
-- [ ] 公司人員確認估算假設：電價 0.50 / 0.45、白天用電比例、停電負載、電器清單。
+- [ ] 公司人員確認估算假設：電價 0.50 / 0.45、自用與賣回價格、白天用電比例、停電負載、電器清單。
 - [ ] 懂馬來語的人校對 ms 文案，包括 `LeadGate.tsx` 裡的條款和 PDPA。
 - [ ] 確認條款和 PDPA 說明的內容。
 - [ ] 確認品牌色，並移除「預覽版」徽章。正式 logo 已換上（`Header.tsx` 的 `Logo`，取自委託人的 PDF）。
@@ -532,7 +549,8 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - [x] 展覽共用平板：網址加 `?booth` 開啟展覽模式（`src/config/booth.ts`、`src/components/Session.tsx`）。多了「下一位」按鈕；2 分鐘沒人碰會詢問，再 20 秒自動清空；每次載入都從第一頁開始。還沒送出的名單會留在裝置上，連網後補送。一般網址不受影響。
 - [x] 展覽模式的報價單改顯示 QR code（`src/components/ScanCode.tsx`），客人用自己的手機掃，WhatsApp 會帶著精簡版配置。訊息開頭寫「在展览」，同事看得出名單來源。加長 `scanGreeting` 或配件名稱後，要重新確認掃得到。
 - [ ] 自訂網域：委託人已買網域，要用子網域。`scripts/publish-pages.sh` 會保留 `gh-pages` 上的 `CNAME` 檔。
-- [ ] 電價是單一費率，沒有 TNB 級距電價或 NEM / SELCO 等方案邏輯。
+- [ ] 電價仍是單一費率，沒有 TNB 級距、EEI、AFA 或 SELCO。中壓以上的工廠最大需量費不會因太陽能減少，組裝器會高估，畫面已提醒；要準確就得加一題問低壓或中壓。
+- [ ] 政府補助資料整理自 2026-12-24 的新聞，上線前要由公司對照 SEDA 或 TNB 公告確認。
 - [ ] 日發電只用固定 3.5 小時，沒有考慮屋頂方位、遮蔭或季節。
 - [ ] 報價配置不會隨客戶資料送出，只能由客戶自己複製或用 WhatsApp 傳送。
 - [ ] 畫面（三種語言、375px、減少動態）沒有自動化測試，靠人工在瀏覽器檢查。

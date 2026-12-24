@@ -1,6 +1,7 @@
 import {
   AIRCON_KW,
   APPLIANCES,
+  BATTERY_EFFICIENCY,
   BATTERY_USABLE,
   CASE_TYPES,
   IMPACT,
@@ -39,12 +40,26 @@ export interface Impact {
   segments: Segment[];
 }
 
+/**
+ * 每月省多少：自己用掉的電省零售價，賣回電網的電只抵較低的價，而且最多抵到當月向 TNB 買的度數。
+ * Self-used solar saves the retail price; exports earn a lower credit, up to the units still bought that month.
+ */
+function monthlySavings(summary: Summary, usageKwh: number, cfg: (typeof IMPACT)[CaseType]) {
+  const use = usageKwh / 30;
+  const direct = Math.min(summary.dailyKwh, use * cfg.dayShare * cfg.dayMatch);
+  const spare = summary.dailyKwh - direct;
+  const stored = Math.min(summary.batteryKwh * BATTERY_USABLE, spare, (use - direct) / BATTERY_EFFICIENCY);
+  const selfUsed = direct + stored * BATTERY_EFFICIENCY;
+  const credited = Math.min(spare - stored, use - selfUsed);
+  return 30 * (selfUsed * cfg.selfRate + credited * cfg.exportRate);
+}
+
 /** 把系統數字翻成白話成果 / turn system numbers into plain-language results */
 export function computeImpact(summary: Summary, caseType: CaseType, monthlyBill: number): Impact {
   const cfg = IMPACT[caseType];
   const usageKwh = Math.max(0, monthlyBill) / cfg.tariff;
   const monthlyKwh = summary.dailyKwh * 30;
-  const savingsRm = Math.min(monthlyKwh, usageKwh) * cfg.tariff;
+  const savingsRm = monthlySavings(summary, usageKwh, cfg);
   const coverage = usageKwh > 0 ? Math.min(1, monthlyKwh / usageKwh) : 0;
 
   const peakKw = summary.peakKw;

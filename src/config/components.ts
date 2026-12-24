@@ -227,8 +227,14 @@ export const COMPONENTS: SolarComponent[] = [
 export const IMPACT: Record<
   CaseType,
   {
-    /** 估算電價 RM / kWh / estimated tariff */
+    /** 用電費反推用電量的電價 RM / kWh / tariff used to turn a bill into usage */
     tariff: number;
+    /** 自己用掉一度太陽能，實際少付多少 RM / what one self-used kWh really saves */
+    selfRate: number;
+    /** 賣回電網一度抵多少 RM，比買電便宜 / credit per exported kWh, below the buying price */
+    exportRate: number;
+    /** 白天用電最多有多少比例能即時用到太陽能 / share of daytime use solar can meet as it is generated */
+    dayMatch: number;
     /** 電費輸入的預設值、範圍、每格 / bill input default, range, step (RM) */
     defaultBill: number;
     billRange: [number, number];
@@ -240,12 +246,16 @@ export const IMPACT: Record<
     backupHeavyKw: number;
   }
 > = {
-  residential: { tariff: 0.5, defaultBill: 300, billRange: [80, 1500], billStep: 10, dayShare: 0.4, backupBasicKw: 0.5, backupHeavyKw: 1.7 },
-  commercial: { tariff: 0.45, defaultBill: 20000, billRange: [3000, 150000], billStep: 500, dayShare: 0.75, backupBasicKw: 20, backupHeavyKw: 80 },
+  // 住家（TNB 低壓）：自用省下電能費 0.2703 + 容量與網絡費 0.1740；Solar ATAP 賣回只抵電能費 0.2703。
+  // 工商：賣回價跟每月平均 SMP 浮動，先當 0；中壓以上的最大需量費不會因太陽能減少，實際節省較低。
+  residential: { tariff: 0.5, selfRate: 0.4443, exportRate: 0.2703, dayMatch: 0.8, defaultBill: 300, billRange: [80, 1500], billStep: 10, dayShare: 0.4, backupBasicKw: 0.5, backupHeavyKw: 1.7 },
+  commercial: { tariff: 0.45, selfRate: 0.45, exportRate: 0, dayMatch: 0.9, defaultBill: 20000, billRange: [3000, 150000], billStep: 500, dayShare: 0.75, backupBasicKw: 20, backupHeavyKw: 80 },
 };
 
 /** 電池可用深度 / usable share of battery capacity */
 export const BATTERY_USABLE = 0.9;
+/** 存進電池再拿出來剩多少 / energy left after charging and discharging */
+export const BATTERY_EFFICIENCY = 0.9;
 
 /** 太陽能主要供電時段（24 小時制）/ main solar hours */
 export const SOLAR_HOURS: [number, number] = [8, 18];

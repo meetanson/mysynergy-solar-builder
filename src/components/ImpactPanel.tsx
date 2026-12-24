@@ -92,6 +92,8 @@ export function ImpactPanel({ impact, caseType, className = '' }: { impact: Impa
         </summary>
         <ul className="tnum mt-2 list-disc space-y-2 pl-5 leading-[1.6] text-zinc-600">
           <li>{t('howTariff', { v: IMPACT[caseType].tariff.toFixed(2) })}</li>
+          <li>{t('howSelf', { v: IMPACT[caseType].selfRate.toFixed(2) })}</li>
+          <li>{t(`howExport_${caseType}` as DictKey, { v: IMPACT[caseType].exportRate.toFixed(2) })}</li>
           <li>{t('howSun', { v: PEAK_SUN_HOURS })}</li>
           <li>{t('howDerate', { v: Math.round(PEAK_DERATE * 100) })}</li>
           <li>{t('howDay', { v: Math.round(IMPACT[caseType].dayShare * 100) })}</li>
