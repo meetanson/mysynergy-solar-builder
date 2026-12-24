@@ -50,6 +50,8 @@ export function CaseSelect({ onPick }: { onPick: (c: CaseType) => void }) {
           );
         })}
       </div>
+      {/* 公寓不能直接選住家 / condo owners shouldn't assume the home option fits */}
+      <p className="mt-6 max-w-2xl text-sm leading-[1.6] text-zinc-600">{t('condoNote')}</p>
     </section>
   );
 }

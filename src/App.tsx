@@ -8,6 +8,7 @@ import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
 import { WorkbenchSkeleton } from './components/Skeleton';
 import { Steps } from './components/Steps';
+import { COMPANY } from './config/contact';
 import { Toast, type ToastAction } from './components/Toast';
 import { LeadGate } from './components/LeadGate';
 import { useT } from './i18n/LanguageContext';
@@ -156,7 +157,7 @@ export default function App() {
             aria-label={caseType ? t('changeCase') : t('appName')}
             className="ui flex min-h-11 min-w-0 items-center gap-3 rounded-lg pr-2 hover:bg-zinc-100 active:bg-zinc-200/70"
           >
-            <Logo className="h-8 w-8 shrink-0" />
+            <Logo className="h-9 w-auto shrink-0" />
             <span className="hidden truncate font-display text-base font-semibold tracking-[-0.02em] sm:block">{t('appName')}</span>
             <span className="hidden min-[375px]:inline-block shrink-0 rounded-full border border-zinc-200/80 bg-white px-2 py-0.5 text-xs font-medium text-zinc-500">{t('demo')}</span>
           </button>
@@ -215,6 +216,7 @@ export default function App() {
           <ImpactPanel impact={impact} caseType={caseType} />
         </ImpactSheet>
       )}
+      <footer className={`mx-auto max-w-5xl px-4 text-center text-xs font-medium text-zinc-500 sm:px-6 ${leadDone && caseType ? '-mt-36 pb-32 lg:-mt-24 lg:pb-28' : 'pb-8 pt-2'}`}>{COMPANY}</footer>
       <FlyToCart flyers={flyers} onDone={removeFlyer} />
       <Toast message={toast?.message ?? null} action={toast?.action} />
       <AnimatePresence>

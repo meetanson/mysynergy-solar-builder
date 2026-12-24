@@ -1,6 +1,7 @@
-# My Synergy 太陽能套餐自選組裝器 — AI 交接文件
+# 太陽能套餐自選組裝器 — AI 交接文件
 
-- **專案名稱**：My Synergy 太陽能套餐自選組裝器（mysynergy-solar-builder）
+- **專案名稱**：太陽能套餐自選組裝器（mysynergy-solar-builder）
+- **公司全名**：MY SYNERGY O2 SOLAR POWER SDN. BHD.（一律全大寫，寫在 `src/config/contact.ts` 的 `COMPANY`）。logo 圖是「老鷹 + SYNERGY」，不等於公司全名
 - **文件日期**：2026-12-23
 - **目前版本**：`main` 的介面是 `33c94b2`；分支 `feat/ui-flow-polish` 是流程與介面優化，**等委託人看過才合併**。本文件描述的是這個分支
 - **原始碼（唯一依據）**：https://github.com/meetanson/mysynergy-solar-builder ，`main` 分支
@@ -25,7 +26,7 @@
 
 ## 1. 產品是什麼
 
-這是馬來西亞太陽能公司 **My Synergy** 的客戶自選報價工具，概念參考「自己組漢堡」的點餐網站。客戶依序：
+這是馬來西亞太陽能公司 **MY SYNERGY O2 SOLAR POWER SDN. BHD.** 的客戶自選報價工具，概念參考「自己組漢堡」的點餐網站。客戶依序：
 
 1. **填寫聯絡資料**（LeadGate）：名字、手機、州屬，並同意條款。目前是預覽模式，資料不會傳送或儲存。
 2. **選案件類型**：住家（約 3–15 kWp）或公司廠房（約 50–500 kWp）。
@@ -33,7 +34,7 @@
 4. **加減元件**：太陽能板、逆變器、電池、控制器與監控。元件依規格分組並排序。
 5. 元件會**帶著重力和彈跳掉進舞台**：板子掉到屋頂上，設備落在地面。舞台上的數字即時更新。
 6. 看到**白話成果**：每月約省 RM、用電抵銷 %、停電可撐多久、大太陽時能同時開哪些電器、一天的電從哪來。
-7. 按「取得報價」，元件飛進報價單圖示，接著開啟報價單摘要。摘要可以複製成文字；設定聯絡方式後，還可以用 WhatsApp 傳給 My Synergy。
+7. 按「取得報價」，元件飛進報價單圖示，接著開啟報價單摘要。摘要可以複製成文字；設定聯絡方式後，還可以用 WhatsApp 傳給公司。
 
 這是純前端工具，**沒有自己的後端、資料庫、登入或付款**。客戶資料表單設計成送到 Google Apps Script，再寫進 Google Sheet，但網址還沒設定（見第 7.2 節）。已加入報價單的配置會寫進瀏覽器 `localStorage`（鍵名 `mysynergy.solarBuilder.quotes.v1`），重新整理後還原；「清空重新組」會清掉這份清單。正在組裝、尚未按「取得報價」的草稿仍只留在記憶體。讀取時會丟掉壞掉的 JSON、未知元件 id，並把數量收成非負整數。私密瀏覽或容量滿了就略過儲存，不讓頁面當掉。
 
@@ -515,15 +516,16 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 **上線前必做**
 - [ ] 真實產品型號、規格、價格。目前全是示意規格，價格都是 null。
-- [ ] 設定客戶資料接收：`src/lib/lead.ts` 的 `sheetWebhookUrl`、`webhookToken`、`backupEmail`、`privacyContact` 都是空的。沒設定就上線，客戶填的資料會遺失。
-- [ ] 部署 Apps Script 前，**把備份收件地址直接寫在 Apps Script 裡**，不要用網頁傳來的 `d.backupEmail`。目前 `docs/LEAD_CAPTURE_SETUP.md` 的範例會寄到請求指定的地址，而 token 在前端是公開的，別人可以借委託人的 Google 帳號寄信。
+- [ ] 設定客戶資料接收：`src/lib/lead.ts` 的 `sheetWebhookUrl`、`webhookToken`、`privacyContact` 都是空的。沒設定就上線，客戶填的資料會遺失。
+- [ ] 部署 Apps Script 時，把 `TEAM_EMAIL` 填在 Apps Script 裡。收件地址不要從網頁傳，也不要寫進前端。
 - [ ] 填寫 `src/config/contact.ts` 的 WhatsApp（國碼開頭、只有數字）和 email。沒填時聯絡卡片不會出現。
 - [ ] 公司人員確認估算假設：電價 0.50 / 0.45、白天用電比例、停電負載、電器清單。
 - [ ] 懂馬來語的人校對 ms 文案，包括 `LeadGate.tsx` 裡的條款和 PDPA。
 - [ ] 確認條款和 PDPA 說明的內容。
-- [ ] 正式 logo 和品牌色（目前 Logo 是自繪示意圖），並移除「預覽版」徽章。
+- [ ] 確認品牌色，並移除「預覽版」徽章。正式 logo 已換上（`Header.tsx` 的 `Logo`，取自委託人的 PDF）。
 
 **功能缺口（要做之前先問委託人）**
+- [ ] 展覽共用平板：填過聯絡資料後，下一位客人會跳過表單，也看得到上一位的報價。需要「下一位」按鈕或閒置重置。
 - [ ] 電價是單一費率，沒有 TNB 級距電價或 NEM / SELCO 等方案邏輯。
 - [ ] 日發電只用固定 3.5 小時，沒有考慮屋頂方位、遮蔭或季節。
 - [ ] 報價配置不會隨客戶資料送出，只能由客戶自己複製或用 WhatsApp 傳送。

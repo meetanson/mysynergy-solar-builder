@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { submitLead, validateLead } from './lead';
+import { spamGuard, submitLead, validateLead } from './lead';
 
 vi.mock('./lead', async (importOriginal) => {
   const lead = await importOriginal<typeof import('./lead')>();
@@ -28,4 +28,16 @@ it('keeps personal details out of preview storage and network requests', async (
   expect(setItem).toHaveBeenCalledTimes(1);
   expect(setItem).toHaveBeenCalledWith('mysynergy-lead', 'preview');
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it('lets one booth tablet register many people, but not the same person twice', () => {
+  const store: Record<string, string> = {};
+  vi.stubGlobal('localStorage', { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } });
+  const lead = (mobile: string, state = 'Johor') => ({ name: 'Demo', mobile, state, tncAccepted: true, submittedAt: 'test' });
+  for (let i = 0; i < 20; i++) expect(spamGuard(lead(`01234567${String(i).padStart(2, '0')}`))).toBeNull();
+  expect(spamGuard(lead('+60 12-345 6700'))).toBe('duplicate');
+  expect(spamGuard(lead('0123456700', 'Perak'))).toBeNull();
+  expect(spamGuard(lead('0123456700', 'Kedah'))).toBeNull();
+  expect(spamGuard(lead('0123456700', 'Melaka'))).toBe('rate');
+  expect(JSON.stringify(store)).not.toContain('0123456700');
 });

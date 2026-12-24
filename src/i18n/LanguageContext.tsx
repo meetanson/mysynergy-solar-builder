@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { COMPANY } from '../config/contact';
 import { dict, type DictKey } from './dict';
 import type { L10n, Lang } from '../config/components';
 
@@ -28,7 +29,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
-    document.title = dict[lang].appName;
+    document.title = `${dict[lang].appName} | ${COMPANY}`;
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {

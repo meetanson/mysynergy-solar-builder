@@ -1,4 +1,6 @@
-# My Synergy 太陽能套餐組裝器 / Solar Builder
+# 太陽能套餐組裝器 / Solar Builder
+
+MY SYNERGY O2 SOLAR POWER SDN. BHD.
 
 客戶自選太陽能系統的報價工具：選案件類型（住家 / 廠房）→ 加減元件 → 元件掉到屋頂上 → 即時看到 kWp 和預估發電量 → 取得報價。
 

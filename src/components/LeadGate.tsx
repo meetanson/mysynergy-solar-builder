@@ -1,6 +1,7 @@
 import { BuildingArt } from './Buildings';
 import { Tilt } from './Tilt';
 import { TextureButton } from './vendor/texture-button';
+import { COMPANY } from '../config/contact';
 import { useT } from '../i18n/LanguageContext';
 import { useState } from 'react';
 import { LEAD_CONFIG, MY_STATES, invalidFields, submitLead, type LeadField } from '../lib/lead';
@@ -21,15 +22,15 @@ const T = {
   state: ['州属或地区', 'State or region', 'Negeri atau wilayah'],
   pick: ['请选择州属', 'Select state', 'Pilih negeri'],
   tnc: [
-    '我同意条款：本页报价仅供参考，实际价格以现场勘察后报价为准；发电量为估算值，会因天气、屋顶方向与遮挡而不同，不保证实际发电量。My Synergy 可就此报价联络我。',
-    'I agree: quotes here are for reference only; final pricing is subject to a site survey. Generation figures are estimates and vary with weather, roof direction and shading, and are not guaranteed. My Synergy may contact me about this quote.',
-    'Saya bersetuju bahawa sebut harga ini hanya sebagai rujukan. Harga akhir tertakluk pada tinjauan tapak. Penjanaan tenaga ialah anggaran yang bergantung pada cuaca, arah bumbung dan teduhan, tanpa jaminan. My Synergy boleh menghubungi saya mengenai sebut harga ini.',
+    `我同意条款：本页报价仅供参考，实际价格以现场勘察后报价为准；发电量为估算值，会因天气、屋顶方向与遮挡而不同，不保证实际发电量。${COMPANY} 可就此报价联络我。`,
+    `I agree: quotes here are for reference only; final pricing is subject to a site survey. Generation figures are estimates and vary with weather, roof direction and shading, and are not guaranteed. ${COMPANY} may contact me about this quote.`,
+    `Saya bersetuju bahawa sebut harga ini hanya sebagai rujukan. Harga akhir tertakluk pada tinjauan tapak. Penjanaan tenaga ialah anggaran yang bergantung pada cuaca, arah bumbung dan teduhan, tanpa jaminan. ${COMPANY} boleh menghubungi saya mengenai sebut harga ini.`,
   ],
   privacyLink: ['个人资料保护说明 (PDPA)', 'Privacy notice (PDPA)', 'Notis privasi (PDPA)'],
   privacy: [
-    '依马来西亚《个人资料保护法》(PDPA)：我们收集你的名字、手机号码与所在地区，仅用于提供太阳能报价及就此报价与你联络。资料保存在 My Synergy 的 Google Sheet，仅限相关人员查看，不会出售或提供给第三方作营销用途。资料保留至报价跟进结束或你要求删除为止；你可随时联络我们查阅、更正或删除你的资料' + (LEAD_CONFIG.privacyContact ? `（${LEAD_CONFIG.privacyContact}）` : '（联络方式待公布）') + '。提交表格即表示你同意上述收集与使用。',
-    'Under Malaysia’s Personal Data Protection Act (PDPA): we collect your name, mobile number and state/region solely to provide a solar quote and contact you about it. Data is stored in a My Synergy Google Sheet with staff-only access and is never sold or shared with third parties for marketing. We keep it until quote follow-up ends or you ask us to delete it; you may request access, correction or deletion at any time' + (LEAD_CONFIG.privacyContact ? ` via ${LEAD_CONFIG.privacyContact}` : ' (contact to be published)') + '. Submitting this form means you consent to this collection and use.',
-    'Di bawah Akta Perlindungan Data Peribadi Malaysia (PDPA), kami mengumpul nama, nombor telefon dan negeri anda hanya untuk menyediakan sebut harga solar dan menghubungi anda mengenainya. Data disimpan dalam Google Sheet My Synergy dengan akses terhad kepada kakitangan berkaitan dan tidak dijual atau dikongsi untuk pemasaran. Data disimpan sehingga susulan selesai atau anda meminta pemadaman. Untuk melihat, membetulkan atau memadam data, hubungi kami' + (LEAD_CONFIG.privacyContact ? ' melalui ' + LEAD_CONFIG.privacyContact : ' (maklumat hubungan akan diumumkan)') + '. Dengan menghantar borang ini, anda bersetuju dengan pengumpulan dan penggunaan tersebut.',
+    `依马来西亚《个人资料保护法》(PDPA)：我们收集你的名字、手机号码与所在地区，仅用于提供太阳能报价及就此报价与你联络。资料保存在 ${COMPANY} 的 Google Sheet，仅限相关人员查看，不会出售或提供给第三方作营销用途。资料保留至报价跟进结束或你要求删除为止；你可随时联络我们查阅、更正或删除你的资料` + (LEAD_CONFIG.privacyContact ? `（${LEAD_CONFIG.privacyContact}）` : '（联络方式待公布）') + '。提交表格即表示你同意上述收集与使用。',
+    `Under Malaysia’s Personal Data Protection Act (PDPA): we collect your name, mobile number and state/region solely to provide a solar quote and contact you about it. Data is stored in a Google Sheet owned by ${COMPANY} with staff-only access and is never sold or shared with third parties for marketing. We keep it until quote follow-up ends or you ask us to delete it; you may request access, correction or deletion at any time` + (LEAD_CONFIG.privacyContact ? ` via ${LEAD_CONFIG.privacyContact}` : ' (contact to be published)') + '. Submitting this form means you consent to this collection and use.',
+    `Di bawah Akta Perlindungan Data Peribadi Malaysia (PDPA), kami mengumpul nama, nombor telefon dan negeri anda hanya untuk menyediakan sebut harga solar dan menghubungi anda mengenainya. Data disimpan dalam Google Sheet ${COMPANY} dengan akses terhad kepada kakitangan berkaitan dan tidak dijual atau dikongsi untuk pemasaran. Data disimpan sehingga susulan selesai atau anda meminta pemadaman. Untuk melihat, membetulkan atau memadam data, hubungi kami` + (LEAD_CONFIG.privacyContact ? ' melalui ' + LEAD_CONFIG.privacyContact : ' (maklumat hubungan akan diumumkan)') + '. Dengan menghantar borang ini, anda bersetuju dengan pengumpulan dan penggunaan tersebut.',
   ],
   cta: ['开始组装', 'Start building', 'Mula bina'],
   err: {

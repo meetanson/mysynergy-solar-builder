@@ -1,3 +1,6 @@
+/** 公司全名，一律全大寫 / full company name, always in capitals */
+export const COMPANY = 'MY SYNERGY O2 SOLAR POWER SDN. BHD.';
+
 /**
  * 聯絡方式：填好後「聯絡我們」卡片才會出現 / contact details — the "Contact us" step turns on once these are filled.
  * whatsapp：國碼開頭、只有數字，例如 60123456789（不要 + 或空格）/ digits only with country code.

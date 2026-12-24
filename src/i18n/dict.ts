@@ -1,10 +1,12 @@
+import { COMPANY } from '../config/contact';
+
 /**
  * 所有介面文案。新增文案時，zh 和 en 兩邊都要加（少一邊 TypeScript 會報錯）。
  * All UI copy. Add every new key to both zh and en — TypeScript errors if one is missing.
  * {name} 這類大括號會被替換成變數 / {name} placeholders are replaced at runtime.
  */
 const zh = {
-  appName: 'My Synergy 太阳能自选',
+  appName: '太阳能自选',
   demo: '预览版',
   langLabel: '切换语言 / Switch language / Tukar bahasa',
 
@@ -29,6 +31,7 @@ const zh = {
 
   chooseTitle: '这套系统要装在哪里？',
   chooseSub: '先选地点类型，我们会列出适合的配件规格。之后每个配件都可以自己加减。',
+  condoNote: '住公寓或组屋？屋顶是公共产业，通常不能自己装，要先问管理处（JMB / MC）。',
   residential: '住家',
   residentialDesc: '独立式洋房、半独立式、排屋',
   commercial: '工厂与商业',
@@ -149,7 +152,7 @@ const zh = {
   contactEmailLabel: '或寄 email',
   copyShort: '复制',
   copiedShort: '已复制',
-  waGreeting: '你好，我用 My Synergy 太阳能自选组了一套系统，想要正式报价：',
+  waGreeting: `你好 ${COMPANY}，我用太阳能自选组了一套系统，想要正式报价：`,
   copy: '复制配置',
   copied: '已复制',
   keepEditing: '继续调整',
@@ -170,7 +173,7 @@ const zh = {
 };
 
 const en: typeof zh = {
-  appName: 'My Synergy Solar Builder',
+  appName: 'Solar Builder',
   demo: 'Preview',
   langLabel: '切换语言 / Switch language / Tukar bahasa',
 
@@ -195,6 +198,7 @@ const en: typeof zh = {
 
   chooseTitle: 'Where is this system going?',
   chooseSub: 'Pick the site type and we’ll list the parts that fit. You can add or remove each part after.',
+  condoNote: 'Living in a condo or flat? The roof is common property, so you usually can’t fit your own panels. Ask your building management (JMB / MC) first.',
   residential: 'Home',
   residentialDesc: 'Bungalow, semi-D and terrace roofs',
   commercial: 'Factory & commercial',
@@ -315,7 +319,7 @@ const en: typeof zh = {
   contactEmailLabel: 'Or email',
   copyShort: 'Copy',
   copiedShort: 'Copied',
-  waGreeting: 'Hi, I built a system with the My Synergy Solar Builder and would like a firm quote:',
+  waGreeting: `Hi ${COMPANY}, I built a system with your Solar Builder and would like a firm quote:`,
   copy: 'Copy configuration',
   copied: 'Copied',
   keepEditing: 'Keep editing',
@@ -337,7 +341,7 @@ const en: typeof zh = {
 
 
 const ms: typeof zh = {
-  appName: 'My Synergy Pembina Solar',
+  appName: 'Pembina Solar',
   demo: 'Pratonton',
   langLabel: '切换语言 / Switch language / Tukar bahasa',
 
@@ -362,6 +366,7 @@ const ms: typeof zh = {
 
   chooseTitle: 'Di mana sistem ini akan dipasang?',
   chooseSub: 'Pilih jenis premis dan kami akan senaraikan komponen yang sesuai. Anda boleh tambah atau kurangkan setiap komponen selepas itu.',
+  condoNote: 'Tinggal di kondo atau flat? Bumbung ialah harta bersama, jadi biasanya tidak boleh pasang panel sendiri. Tanya pihak pengurusan (JMB / MC) dahulu.',
   residential: 'Kediaman',
   residentialDesc: 'Bumbung banglo, berkembar dan teres',
   commercial: 'Kilang & komersial',
@@ -482,7 +487,7 @@ const ms: typeof zh = {
   contactEmailLabel: 'Atau e-mel',
   copyShort: 'Salin',
   copiedShort: 'Disalin',
-  waGreeting: 'Hai, saya bina sistem dengan My Synergy Pembina Solar dan mahu sebut harga sebenar:',
+  waGreeting: `Hai ${COMPANY}, saya bina sistem dengan Pembina Solar anda dan mahu sebut harga sebenar:`,
   copy: 'Salin konfigurasi',
   copied: 'Disalin',
   keepEditing: 'Terus ubah',

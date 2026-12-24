@@ -5,7 +5,7 @@ Flow: LeadGate form → Apps Script Web App → appends row to Google Sheet in D
 Spam protection layers:
 1. **Honeypot** — hidden `website` field; bots that fill it are silently dropped
    (client-side in `submitLead`, re-checked server-side below).
-2. **Client rate/duplicate guard** — max 3 submissions/hour/browser; same
+2. **Client rate/duplicate guard** — max 3 submissions/hour per mobile number; same
    mobile+state within 10 minutes dropped (`spamGuard` in `src/lib/lead.ts`).
 3. **Shared token** — `LEAD_CONFIG.webhookToken` must match `LEAD_TOKEN` in the
    Apps Script. Sent as `X-Lead-Token` header (for a future backend) and in the
@@ -20,13 +20,17 @@ Spam protection layers:
    committed in this repo; add them via config when Anson provides them.
 
 ## One-time setup (Anson, ~5 min)
-1. In Google Drive create a Google Sheet, e.g. `My Synergy Solar Leads`, headers:
+1. In Google Drive create a Google Sheet, e.g. `Solar Leads`, headers:
    `submittedAt | name | mobile | state | tncAccepted`
 2. Generate a long random token (e.g. password manager, 32+ chars).
 3. Extensions → Apps Script, paste (replace `PASTE_TOKEN_HERE`):
 
 ```js
 const LEAD_TOKEN = 'PASTE_TOKEN_HERE'; // same value as LEAD_CONFIG.webhookToken
+const TEAM_EMAIL = ''; // who gets a copy of each lead; keep it here, never take it from the web page
+
+// Text starting with = + - @ would run as a formula in the Sheet
+const cell = (v) => (/^[=+\-@]/.test(String(v)) ? "'" + v : v);
 
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
@@ -45,18 +49,19 @@ function doPost(e) {
   cache.put(key, String(count + 1), 3600);
 
   const sh = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  sh.appendRow([d.submittedAt, d.name, d.mobile, d.state, d.tncAccepted]);
-  if (d.backupEmail) {
-    MailApp.sendEmail(d.backupEmail, 'New solar lead: ' + d.name,
+  sh.appendRow([d.submittedAt, d.name, d.mobile, d.state, d.tncAccepted].map(cell));
+  if (TEAM_EMAIL) {
+    MailApp.sendEmail(TEAM_EMAIL, 'New solar lead: ' + d.name,
       [d.name, d.mobile, d.state, d.submittedAt].join('\n'));
   }
   return ContentService.createTextOutput('ok');
 }
 ```
 
+   Set `TEAM_EMAIL` in the script to the address that should get a copy of each lead.
 4. Deploy → Web app → Execute as: Me → Who has access: Anyone → copy URL.
 5. In `src/lib/lead.ts` fill `LEAD_CONFIG`: `sheetWebhookUrl` (step 4 URL),
-   `webhookToken` (step 2 token), `backupEmail` (TBD by Anson),
+   `webhookToken` (step 2 token),
    `privacyContact` (PDPA access/deletion contact, TBD by Anson).
 
 Until then preview mode stores only a completion flag (`mysynergy-lead`) for this form
@@ -71,6 +76,6 @@ The form shows a bilingual privacy notice next to the T&C checkbox: data collect
 (name/mobile/state), purpose (quote + contact), storage (Google Sheet, staff-only),
 retention (until follow-up ends or deletion requested), and the right to request
 access/correction/deletion via `LEAD_CONFIG.privacyContact` (TBD — publish a real
-contact before public launch). Keep Sheet access restricted to My Synergy staff;
+contact before public launch). Keep Sheet access restricted to MY SYNERGY O2 SOLAR POWER SDN. BHD. staff;
 delete rows on request and when follow-up is done. This notice is a plain-language
 summary, not legal advice — have it reviewed if the business scales lead volume.

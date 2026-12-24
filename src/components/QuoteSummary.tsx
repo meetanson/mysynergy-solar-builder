@@ -1,12 +1,14 @@
 import { motion } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { CURRENCY } from '../config/components';
+import { COMPANY } from '../config/contact';
 import { warningText } from '../i18n/warningText';
 import { useT } from '../i18n/LanguageContext';
 import { formatMoney, round, summarize } from '../lib/calc';
 import { computeImpact } from '../lib/impact';
 import { useDialog } from '../lib/useDialog';
 import { ContactCard } from './ContactCard';
+import { Logo } from './Header';
 import { EmptyState } from './EmptyState';
 import { useFmtHours } from './ImpactPanel';
 import type { QuoteEntry } from '../state/useBuild';
@@ -30,6 +32,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
     const s = summarize(q.caseType, q.qty);
     const im = computeImpact(s, q.caseType, q.bill);
     const lines = [
+      COMPANY,
       `${t('configN', { n: q.id })} — ${t(q.caseType)}`,
       `${round(s.kwp, 2)} kWp, ${round(s.dailyKwh, 1)} ${t('unitDay')}${s.batteryKwh ? `, ${s.batteryKwh} kWh` : ''}`,
       `${t('sumSave', { v: formatMoney(Math.round(im.savingsRm)) })} (${t('sumCover', { v: Math.round(im.coverage * 100) })}, ${t('estimate')})`,
@@ -92,7 +95,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
             />
           ) : (
             <div className="space-y-8">
-              <ContactCard quoteText={describe(quotes[0])} />
+              <ContactCard quoteText={describe(quotes[0]).replace(`${COMPANY}\n`, '')} />
               {quotes.map((q, idx) => {
                 const s = summarize(q.caseType, q.qty);
                 const im = computeImpact(s, q.caseType, q.bill);
@@ -182,9 +185,10 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
                   </article>
                 );
               })}
-              <p className="text-xs leading-[1.6] text-zinc-500">
-                {t('summaryNote')}
-              </p>
+              <div className="flex items-center gap-3 border-t border-zinc-200/80 pt-4">
+                <Logo className="h-9 w-auto shrink-0" />
+                <p className="text-xs leading-[1.6] text-zinc-500"><span className="font-medium text-ink">{COMPANY}</span><br />{t('summaryNote')}</p>
+              </div>
             </div>
           )}
         </div>

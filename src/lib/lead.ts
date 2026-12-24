@@ -2,8 +2,8 @@
 export const LEAD_CONFIG = {
   // Google Apps Script Web App URL that appends rows to the Google Sheet in Drive.
   sheetWebhookUrl: '', // TODO: paste Apps Script deployment URL
-  // Backup notification email (TBD by Anson). The Apps Script sends a copy here.
-  backupEmail: '', // TODO: e.g. 'leads@example.com'
+  // The backup email address lives in the Apps Script (TEAM_EMAIL), never here:
+  // this file ships to every visitor.
   // Shared secret for webhook spam protection. Generate a long random string,
   // paste the SAME value into the Apps Script (LEAD_TOKEN) — see setup doc.
   // NOTE: anything shipped in front-end JS is visible to visitors, so this only
@@ -25,17 +25,21 @@ export interface Lead { name: string; mobile: string; state: string; tncAccepted
 
 // --- Client-side spam guards (defence in depth; server re-checks) ---
 const GUARD_KEY = 'mysynergy-lead-guard';
-const MAX_PER_HOUR = 3;          // submissions per browser per hour
+const MAX_PER_HOUR = 3;          // submissions per mobile number per hour; one booth tablet serves many people
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000; // same mobile+state within 10 min = duplicate
 
-interface GuardState { times: number[]; lastKey: string; lastAt: number; }
+/** 只存號碼的代碼，不把別人的電話留在攤位平板 / a short code, so a shared tablet never keeps phone numbers */
+const code = (mobile: string) => [...mobile.replace(/\D/g, '').replace(/^60/, '0')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 16777213, 7);
+
+interface GuardState { sent: { mobile: number; state: string; at: number }[]; }
 
 function readGuard(): GuardState {
   try {
     const raw = localStorage.getItem(GUARD_KEY);
-    if (raw) return JSON.parse(raw) as GuardState;
+    const g = raw ? (JSON.parse(raw) as GuardState) : null;
+    if (Array.isArray(g?.sent)) return g;
   } catch { /* private mode */ }
-  return { times: [], lastKey: '', lastAt: 0 };
+  return { sent: [] };
 }
 
 function writeGuard(g: GuardState) {
@@ -45,13 +49,12 @@ function writeGuard(g: GuardState) {
 /** Returns 'rate' | 'duplicate' if this submission should be silently dropped. */
 export function spamGuard(lead: Lead): 'rate' | 'duplicate' | null {
   const now = Date.now();
-  const g = readGuard();
-  g.times = g.times.filter((t) => now - t < 60 * 60 * 1000);
-  const key = `${lead.mobile.replace(/[\s-]/g, '')}|${lead.state}`;
-  if (key === g.lastKey && now - g.lastAt < DUPLICATE_WINDOW_MS) return 'duplicate';
-  if (g.times.length >= MAX_PER_HOUR) return 'rate';
-  g.times.push(now); g.lastKey = key; g.lastAt = now;
-  writeGuard(g);
+  const mobile = code(lead.mobile);
+  const sent = readGuard().sent.filter((x) => now - x.at < 60 * 60 * 1000);
+  const mine = sent.filter((x) => x.mobile === mobile);
+  if (mine.some((x) => x.state === lead.state && now - x.at < DUPLICATE_WINDOW_MS)) return 'duplicate';
+  if (mine.length >= MAX_PER_HOUR) return 'rate';
+  writeGuard({ sent: [...sent, { mobile, state: lead.state, at: now }] });
   return null;
 }
 
@@ -93,7 +96,6 @@ export async function submitLead(lead: Lead, honeypot = ''): Promise<SubmitResul
     headers: { 'Content-Type': 'text/plain', 'X-Lead-Token': LEAD_CONFIG.webhookToken },
     body: JSON.stringify({
       ...lead,
-      backupEmail: LEAD_CONFIG.backupEmail,
       token: LEAD_CONFIG.webhookToken,
       website: honeypot, // honeypot echo — server drops non-empty
     }),
