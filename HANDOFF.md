@@ -82,7 +82,7 @@ mysynergy-solar-builder/
    ├─ Workbench.tsx           組裝頁版面（lazy load）
    ├─ index.css               Tailwind、.ui、.tnum、pv-cell、skeleton、keyframes、電費滑桿、.fade-in / .rise-in
    ├─ config/components.ts    ★ 元件資料唯一來源：型別、元件、常數、估算參數、電器清單
-   ├─ config/contact.ts       ★ 公司全名、WhatsApp（+60 11-5336 3999）；email 還是空的
+   ├─ config/contact.ts       ★ 公司全名、WhatsApp（+60 11-5336 3999）、email（bp.mysyg@gmail.com，之後可能會改）
    ├─ lib/calc.ts             summarize()、gainPerTap()、fmtGain()、round()、formatMoney()
    ├─ lib/impact.ts           computeImpact()、recommendInverter()、recommend()、fmtTime()
    ├─ lib/lead.ts             ★ LEAD_CONFIG、州屬清單、validateLead()、invalidFields()、spamGuard()、submitLead()
@@ -558,7 +558,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - [ ] 換資料庫時只要改 `src/lib/lead.ts` 的送出網址和接收端程式。資料庫密碼只能放在接收端，不能放進網頁。
 - [x] 新名單通知寄給部署 Apps Script 的帳號；要改收件人就填 Apps Script 裡的 `TEAM_EMAIL`。收件地址不要從網頁傳，也不要寫進前端。
 - [x] WhatsApp 已填（委託人 2026-12-24 提供），報價單最上面的按鈕會帶著整份配置開啟 WhatsApp。
-- [ ] `src/config/contact.ts` 的 email 還沒填。
+- [x] `src/config/contact.ts` 的 email 已填 bp.mysyg@gmail.com（2026-12-24）。委託人說之後可能會改，只改這個檔案。
 - [ ] 公司人員確認估算假設：電價 0.50 / 0.45、自用與賣回價格、白天用電比例、停電負載、電器清單。
 - [ ] 懂馬來語的人校對 ms 文案，包括 `LeadGate.tsx` 裡的條款和 PDPA。
 - [ ] 確認條款和 PDPA 說明的內容。

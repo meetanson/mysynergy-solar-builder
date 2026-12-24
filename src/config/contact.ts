@@ -14,5 +14,6 @@ export const CONTACT = {
   whatsapp: '601153363999',
   /** 顯示給客人看的寫法 / how the number is shown */
   whatsappLabel: '+60 11-5336 3999',
-  email: '',
+  /** 之後可能會改，只改這裡 / may change later; this is the only place to edit */
+  email: 'bp.mysyg@gmail.com',
 };

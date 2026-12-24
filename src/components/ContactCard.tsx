@@ -102,8 +102,11 @@ export function ContactCard({ quoteText, scanText }: { quoteText: string; scanTe
         {waHref ? <p className="tnum select-all text-center text-sm text-zinc-600">{CONTACT.whatsappLabel}</p> : null}
         {CONTACT.email ? (
           <div className="flex min-h-[44px] items-center gap-2 rounded-full bg-surface px-4 text-sm border border-amber-line">
-            <span className="shrink-0 text-zinc-500">{t('contactEmailLabel')}</span>
-            <span data-email className="min-w-0 flex-1 select-all truncate font-medium">{CONTACT.email}</span>
+            {/* 手機上分兩行，email 才不會被截斷 / two lines on phones so the address is never cut off */}
+            <div className="flex min-w-0 flex-1 flex-col py-1.5 sm:flex-row sm:items-center sm:gap-2 sm:py-0">
+              <span className="shrink-0 text-xs text-zinc-500 sm:text-sm">{t('contactEmailLabel')}</span>
+              <span data-email className="min-w-0 select-all break-all font-medium">{CONTACT.email}</span>
+            </div>
             <button type="button" onClick={copyEmail} className="-mr-2 min-h-[44px] shrink-0 rounded-full px-3 font-medium text-amber-deep hover:text-ink">
               {copied ? t('copiedShort') : t('copyShort')}
             </button>
