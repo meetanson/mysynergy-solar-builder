@@ -14,7 +14,7 @@ import { LeadGate } from './components/LeadGate';
 import { useT } from './i18n/LanguageContext';
 import { summarize } from './lib/calc';
 import { computeImpact, recommend } from './lib/impact';
-import { LEAD_CONFIG } from './lib/lead';
+import { LEAD_CONFIG, flushLeads } from './lib/lead';
 import { useDialog } from './lib/useDialog';
 import { useBuild } from './state/useBuild';
 
@@ -89,6 +89,14 @@ export default function App() {
 
   const summary = useMemo(() => (caseType ? summarize(caseType, qty) : null), [caseType, qty]);
   const impact = useMemo(() => (caseType && summary ? computeImpact(summary, caseType, bill) : null), [caseType, summary, bill]);
+
+  // 上次斷網沒送到的名單，連上後補送 / resend leads that were waiting for a connection
+  useEffect(() => {
+    const go = () => void flushLeads();
+    go();
+    window.addEventListener('online', go);
+    return () => window.removeEventListener('online', go);
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);

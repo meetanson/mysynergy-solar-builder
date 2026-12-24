@@ -64,12 +64,11 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
   const [website, setWebsite] = useState(''); // honeypot — humans never see this
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [errors, setErrors] = useState<LeadField[]>([]);
-  const [busy, setBusy] = useState(false);
   const { lang } = useT();
   const i = lang === 'zh' ? 0 : lang === 'en' ? 1 : 2;
   const preview = !LEAD_CONFIG.sheetWebhookUrl;
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const bad = invalidFields(name, mobile, state, tnc);
     setErrors(bad);
@@ -77,10 +76,7 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
       e.currentTarget.querySelector<HTMLElement>(`[name="${bad[0]}"]`)?.focus();
       return;
     }
-    setBusy(true);
-    try {
-      await submitLead({ name: name.trim(), mobile: mobile.trim(), state, tncAccepted: true, submittedAt: new Date().toISOString() }, website);
-    } catch { /* never block the quote on lead delivery */ }
+    submitLead({ id: crypto.randomUUID(), lang, name: name.trim(), mobile: mobile.trim(), state, tncAccepted: true, submittedAt: new Date().toISOString() }, website);
     onDone();
   };
 
@@ -137,8 +133,8 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
               </p>
             )}
           </div>
-          <TextureButton type="submit" disabled={busy} className="w-full text-base">
-            {busy ? '…' : T.cta[i]}
+          <TextureButton type="submit" className="w-full text-base">
+            {T.cta[i]}
           </TextureButton>
         </div>
       </form>

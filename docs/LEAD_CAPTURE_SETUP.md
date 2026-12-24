@@ -1,81 +1,26 @@
-# Lead capture setup (Google Sheet + email backup + spam protection + PDPA)
+# 客戶資料接收設定（Google Sheet + email 通知）
 
-Flow: LeadGate form → Apps Script Web App → appends row to Google Sheet in Drive → emails backup copy.
+聯絡表單 → `src/lib/lead.ts` → Google Apps Script（`docs/lead-script.gs`）→ Google Sheet 一列 → 寄 email 通知。
 
-Spam protection layers:
-1. **Honeypot** — hidden `website` field; bots that fill it are silently dropped
-   (client-side in `submitLead`, re-checked server-side below).
-2. **Client rate/duplicate guard** — max 3 submissions/hour per mobile number; same
-   mobile+state within 10 minutes dropped (`spamGuard` in `src/lib/lead.ts`).
-3. **Shared token** — `LEAD_CONFIG.webhookToken` must match `LEAD_TOKEN` in the
-   Apps Script. Sent as `X-Lead-Token` header (for a future backend) and in the
-   JSON body (Apps Script cannot read custom headers under `no-cors`).
-   ⚠️ Front-end JS is public, so the token only stops casual spam. Rotate it if
-   abused; the server-side checks below are the real gate.
-4. **Server checks** — token match, honeypot empty, per-mobile rate limit via
-   CacheService (max 3/hour), basic field validation.
-5. **reCAPTCHA (optional, not wired)** — if spam persists: create keys at
-   google.com/recaptcha (v3), add site key to the form + verify the token in
-   Apps Script via UrlFetchApp to siteverify with the secret key. No keys are
-   committed in this repo; add them via config when Anson provides them.
+**claude.ai 上的 artifact 連結不能用這個功能**：那裡會擋掉傳往其他網站的資料。網站要放在一般網址（例如 GitHub Pages）才收得到名單。
 
-## One-time setup (Anson, ~5 min)
-1. In Google Drive create a Google Sheet, e.g. `Solar Leads`, headers:
-   `submittedAt | name | mobile | state | tncAccepted`
-2. Generate a long random token (e.g. password manager, 32+ chars).
-3. Extensions → Apps Script, paste (replace `PASTE_TOKEN_HERE`):
+1. 用公司的 Google 帳號開 https://sheets.new ，取名後，點「擴充功能 → Apps Script」。
+2. 貼上 `docs/lead-script.gs` 全部內容，把 `TOKEN` 換成一串長亂碼。通知預設寄給部署的帳號；要寄給別人就填 `TEAM_EMAIL`。
+3. 部署 → 新增部署作業 → 網頁應用程式 → 執行身分「我」→ 誰可以存取「所有人」→ 部署並授權 → 複製網址。
+4. 用瀏覽器打開網址，看到 `"status":"ready"` 就成功。
+5. 在 `src/lib/lead.ts` 填 `sheetWebhookUrl`（步驟 3）、`webhookToken`（步驟 2）、`privacyContact`（查閱或刪除資料時聯絡誰）。
+6. 自己填一次表單，確認 Sheet 多一列、收到通知，再刪掉測試資料。
 
-```js
-const LEAD_TOKEN = 'PASTE_TOKEN_HERE'; // same value as LEAD_CONFIG.webhookToken
-const TEAM_EMAIL = ''; // who gets a copy of each lead; keep it here, never take it from the web page
+改了 Apps Script 之後，要到「管理部署作業 → 編輯 → 新版本」重新部署，網址才不會變。
 
-// Text starting with = + - @ would run as a formula in the Sheet
-const cell = (v) => (/^[=+\-@]/.test(String(v)) ? "'" + v : v);
+## 防亂灌
+- 隱藏欄位：機器人填了就丟掉。
+- 同一裝置：同一個號碼一小時最多 3 筆，10 分鐘內重複不送。展覽平板可以登記很多不同的人。
+- 伺服器：檢查 token 和每個欄位，同一號碼一天 5 筆，全部一天 500 筆。
+- token 打包後訪客看得到，只能擋隨手亂送的人。真正的保護是伺服器端的檢查。通知信箱只寫在 Apps Script，網頁改不了。
 
-function doPost(e) {
-  const d = JSON.parse(e.postData.contents);
-  // Spam gates: wrong token or filled honeypot = silent drop (fake ok)
-  if (d.token !== LEAD_TOKEN || (d.website && String(d.website).trim() !== '')) {
-    return ContentService.createTextOutput('ok');
-  }
-  if (!d.name || !/^(\+?60|0)1\d{8,9}$/.test(String(d.mobile).replace(/[\s-]/g, '')) || !d.state || !d.tncAccepted) {
-    return ContentService.createTextOutput('ok');
-  }
-  // Per-mobile rate limit: max 3 leads/hour
-  const cache = CacheService.getScriptCache();
-  const key = 'lead:' + String(d.mobile).replace(/\D/g, '');
-  const count = Number(cache.get(key) || 0);
-  if (count >= 3) return ContentService.createTextOutput('ok');
-  cache.put(key, String(count + 1), 3600);
+## 斷網
+名單會先存在裝置上，連上後自動補送並刪除。
 
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  sh.appendRow([d.submittedAt, d.name, d.mobile, d.state, d.tncAccepted].map(cell));
-  if (TEAM_EMAIL) {
-    MailApp.sendEmail(TEAM_EMAIL, 'New solar lead: ' + d.name,
-      [d.name, d.mobile, d.state, d.submittedAt].join('\n'));
-  }
-  return ContentService.createTextOutput('ok');
-}
-```
-
-   Set `TEAM_EMAIL` in the script to the address that should get a copy of each lead.
-4. Deploy → Web app → Execute as: Me → Who has access: Anyone → copy URL.
-5. In `src/lib/lead.ts` fill `LEAD_CONFIG`: `sheetWebhookUrl` (step 4 URL),
-   `webhookToken` (step 2 token),
-   `privacyContact` (PDPA access/deletion contact, TBD by Anson).
-
-Until then preview mode stores only a completion flag (`mysynergy-lead`) for this form
-and the quote flow still works — no lead reaches the Sheet. Do not deploy publicly
-before step 5, or early leads will be lost.
-
-Note: `mode: 'no-cors'` means the browser cannot confirm delivery; check the Sheet
-after a test submission.
-
-## PDPA (Malaysia Personal Data Protection Act)
-The form shows a bilingual privacy notice next to the T&C checkbox: data collected
-(name/mobile/state), purpose (quote + contact), storage (Google Sheet, staff-only),
-retention (until follow-up ends or deletion requested), and the right to request
-access/correction/deletion via `LEAD_CONFIG.privacyContact` (TBD — publish a real
-contact before public launch). Keep Sheet access restricted to MY SYNERGY O2 SOLAR POWER SDN. BHD. staff;
-delete rows on request and when follow-up is done. This notice is a plain-language
-summary, not legal advice — have it reviewed if the business scales lead volume.
+## 個資（PDPA）
+只收名字、手機、州屬和同意。Sheet 只分享給需要跟進的同事；客人要求就刪除。表單上的說明是白話摘要，不是法律意見，正式使用前請公司確認。

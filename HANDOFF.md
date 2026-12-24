@@ -517,6 +517,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 **上線前必做**
 - [ ] 真實產品型號、規格、價格。目前全是示意規格，價格都是 null。
 - [ ] 設定客戶資料接收：`src/lib/lead.ts` 的 `sheetWebhookUrl`、`webhookToken`、`privacyContact` 都是空的。沒設定就上線，客戶填的資料會遺失。
+- [ ] claude.ai 的公開連結會擋掉傳往 Google 的資料，要收名單就得把網站放到一般網址（先問委託人）。
 - [ ] 部署 Apps Script 時，把 `TEAM_EMAIL` 填在 Apps Script 裡。收件地址不要從網頁傳，也不要寫進前端。
 - [x] WhatsApp 已填（委託人 2026-12-24 提供），報價單最上面的按鈕會帶著整份配置開啟 WhatsApp。
 - [ ] `src/config/contact.ts` 的 email 還沒填。

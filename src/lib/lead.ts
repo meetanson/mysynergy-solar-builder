@@ -21,7 +21,7 @@ export const MY_STATES = [
   'Terengganu', 'Kuala Lumpur', 'Labuan', 'Putrajaya',
 ] as const;
 
-export interface Lead { name: string; mobile: string; state: string; tncAccepted: boolean; submittedAt: string; }
+export interface Lead { id: string; lang: string; name: string; mobile: string; state: string; tncAccepted: boolean; submittedAt: string; }
 
 // --- Client-side spam guards (defence in depth; server re-checks) ---
 const GUARD_KEY = 'mysynergy-lead-guard';
@@ -79,26 +79,60 @@ export function validateLead(name: string, mobile: string, state: string, tnc: b
   return null;
 }
 
-export type SubmitResult = 'sent' | 'preview' | 'dropped';
+export type SubmitResult = 'queued' | 'preview' | 'dropped';
+const QUEUE_KEY = 'mysynergy-lead-queue';
 
-export async function submitLead(lead: Lead, honeypot = ''): Promise<SubmitResult> {
-  // Honeypot: real users never see/fill the hidden field. Bots that fill it
-  // get a fake success — nothing is stored or sent.
+function readQueue(): Lead[] {
+  try {
+    const q = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]');
+    return Array.isArray(q) ? q : [];
+  } catch { return []; }
+}
+function writeQueue(q: Lead[]) {
+  try {
+    if (q.length) localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+    else localStorage.removeItem(QUEUE_KEY);
+  } catch { /* private mode */ }
+}
+
+/** true = the server answered (saved or refused); false = try again later */
+async function post(lead: Lead): Promise<boolean> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 12000);
+  try {
+    // text/plain avoids a CORS preflight, which Apps Script cannot answer
+    const res = await fetch(LEAD_CONFIG.sheetWebhookUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...lead, token: LEAD_CONFIG.webhookToken }), signal: stop.signal });
+    if (!res.ok) return false;
+    const body = (await res.json()) as { ok?: boolean; retry?: boolean };
+    return Boolean(body.ok) || !body.retry;
+  } catch {
+    return false;
+  } finally { clearTimeout(timer); }
+}
+
+let flushing = false;
+/** 送出還沒送到的名單，斷網會留到下次 / send what is waiting; the server ignores repeated ids */
+export async function flushLeads() {
+  if (flushing || !LEAD_CONFIG.sheetWebhookUrl) return;
+  flushing = true;
+  try {
+    for (let next = readQueue()[0]; next; next = readQueue()[0]) {
+      const { id } = next;
+      if (!(await post(next))) break;
+      writeQueue(readQueue().filter((l) => l.id !== id));
+    }
+  } finally { flushing = false; }
+}
+
+/** 客人不用等網路：先記下來，背景送出 / never makes the visitor wait for the network */
+export function submitLead(lead: Lead, honeypot = ''): SubmitResult {
+  // Honeypot: real users never see the hidden field. Bots that fill it get a fake success.
   if (honeypot.trim() !== '') return 'dropped';
   if (LEAD_CONFIG.sheetWebhookUrl && spamGuard(lead)) return 'dropped';
   try { localStorage.setItem('mysynergy-lead', LEAD_CONFIG.sheetWebhookUrl ? 'complete' : 'preview'); } catch { /* private mode */ }
   if (!LEAD_CONFIG.sheetWebhookUrl) return 'preview';
-  await fetch(LEAD_CONFIG.sheetWebhookUrl, {
-    method: 'POST', mode: 'no-cors',
-    // X-Lead-Token header is for a future real backend; Apps Script cannot read
-    // custom headers under no-cors, so the token is ALSO sent in the body and
-    // verified server-side there. Keep both in sync.
-    headers: { 'Content-Type': 'text/plain', 'X-Lead-Token': LEAD_CONFIG.webhookToken },
-    body: JSON.stringify({
-      ...lead,
-      token: LEAD_CONFIG.webhookToken,
-      website: honeypot, // honeypot echo — server drops non-empty
-    }),
-  });
-  return 'sent';
+  writeQueue([...readQueue(), lead]);
+  if (!readQueue().some((l) => l.id === lead.id)) void post(lead); // storage blocked: send directly
+  else void flushLeads();
+  return 'queued';
 }
