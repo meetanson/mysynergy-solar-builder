@@ -49,6 +49,11 @@ it('shows the same WhatsApp number it dials', () => {
   expect(CONTACT.whatsappLabel.replace(/\D/g, '')).toBe(CONTACT.whatsapp);
 });
 
+it('takes Malaysian and Singapore mobiles, and nothing else', () => {
+  for (const ok of ['012-3456789', '011-5336 3999', '+60123456789', '60123456789', '+65 9123 4567', '6581234567', '9123 4567']) expect(validateLead('Demo', ok, 'Singapore', true), ok).toBeNull();
+  for (const bad of ['12345', '03-12345678', '+65 6123 4567', '+65 9123 456', '+86 13800138000', '91234567890']) expect(validateLead('Demo', bad, 'Singapore', true), bad).toBe('mobile');
+});
+
 describe('Google Sheet', () => {
   const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
   const lead = (n = 1, more = {}) => ({ id: uuid(n), lang: 'zh', name: 'Demo', mobile: `01234567${String(n).padStart(2, '0')}`, state: 'Johor', tncAccepted: true, submittedAt: 'test', ...more });
@@ -74,6 +79,11 @@ describe('Google Sheet', () => {
     expect(s.rows[1].slice(1)).toEqual([uuid(1), 'Demo', '0123456701', 'Johor', 'zh', 'yes']);
     expect(s.mails.map((m) => m.to)).toEqual(['owner@example.com']);
     expect(s.mails[0].body).toContain('https://wa.me/60123456701');
+  });
+  it('saves Singapore numbers with a working WhatsApp link, however they are typed', () => {
+    const s = server();
+    ['+65 9123 4567', '91234567'].forEach((mobile, i) => expect(s.post({ ...lead(i + 1, { mobile, state: 'Singapore' }), token: 'secret' })).toEqual({ ok: true }));
+    for (const m of s.mails) expect(m.body).toContain('https://wa.me/6591234567');
   });
   it('refuses wrong tokens, bots, missing consent and junk', () => {
     const s = server();

@@ -35,7 +35,7 @@ const T = {
   cta: ['开始组装', 'Start building', 'Mula bina'],
   err: {
     name: ['请填写名字', 'Enter your name', 'Masukkan nama anda'],
-    mobile: ['请填写有效的马来西亚手机号码', 'Enter a valid Malaysian mobile number', 'Masukkan nombor telefon bimbit Malaysia yang sah'],
+    mobile: ['请填写有效的马来西亚或新加坡手机号码', 'Enter a valid Malaysian or Singapore mobile number', 'Masukkan nombor telefon bimbit Malaysia atau Singapura yang sah'],
     state: ['请选择地区', 'Select your state', 'Pilih negeri anda'],
     tnc: ['请先同意条款', 'Accept the terms to continue', 'Sila terima syarat untuk meneruskan'],
   },
@@ -98,7 +98,7 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
           </div>
           <div>
             <label htmlFor="lead-mobile" className="block text-sm font-medium">{T.mobile[i]}</label>
-            <input id="lead-mobile" className={field('mobile')} name="mobile" value={mobile} onChange={(e) => { setMobile(e.target.value); clear('mobile'); }} type="tel" autoComplete={preview ? 'off' : 'tel'} inputMode="tel" placeholder="012-3456789" {...invalid('mobile')} />
+            <input id="lead-mobile" className={field('mobile')} name="mobile" value={mobile} onChange={(e) => { setMobile(e.target.value); clear('mobile'); }} type="tel" autoComplete={preview ? 'off' : 'tel'} inputMode="tel" placeholder="012-3456789 / +65 9123 4567" {...invalid('mobile')} />
             <FieldError id="lead-mobile-error" text={err('mobile')} />
           </div>
           <div>

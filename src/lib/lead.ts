@@ -18,7 +18,7 @@ export const LEAD_CONFIG = {
 export const MY_STATES = [
   'Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang',
   'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor',
-  'Terengganu', 'Kuala Lumpur', 'Labuan', 'Putrajaya',
+  'Terengganu', 'Kuala Lumpur', 'Labuan', 'Putrajaya', 'Singapore',
 ] as const;
 
 export interface Lead { id: string; lang: string; name: string; mobile: string; state: string; tncAccepted: boolean; submittedAt: string; }
@@ -29,7 +29,7 @@ const MAX_PER_HOUR = 3;          // submissions per mobile number per hour; one 
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000; // same mobile+state within 10 min = duplicate
 
 /** 只存號碼的代碼，不把別人的電話留在攤位平板 / a short code, so a shared tablet never keeps phone numbers */
-const code = (mobile: string) => [...mobile.replace(/\D/g, '').replace(/^60/, '0')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 16777213, 7);
+const code = (mobile: string) => [...mobile.replace(/\D/g, '').replace(/^60/, '0').replace(/^65(?=[89]\d{7}$)/, '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 16777213, 7);
 
 interface GuardState { sent: { mobile: number; state: string; at: number }[]; }
 
@@ -73,7 +73,8 @@ export function invalidFields(name: string, mobile: string, state: string, tnc: 
 export function validateLead(name: string, mobile: string, state: string, tnc: boolean): 'name' | 'mobile' | 'state' | 'tnc' | null {
   if (name.trim().length < 2) return 'name';
   const digits = mobile.replace(/[\s-]/g, '');
-  if (!/^(\+?60|0)1\d{8,9}$/.test(digits)) return 'mobile';
+  // 馬來西亞手機 01…，或新加坡手機 8／9 開頭 / Malaysian or Singapore mobile numbers
+  if (!/^((\+?60|0)1\d{8,9}|(\+?65)?[89]\d{7})$/.test(digits)) return 'mobile';
   if (!state) return 'state';
   if (!tnc) return 'tnc';
   return null;

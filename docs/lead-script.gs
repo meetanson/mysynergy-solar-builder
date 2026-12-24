@@ -42,11 +42,12 @@ function clean_(d) {
   if (TOKEN === 'PASTE_TOKEN_HERE' || d.token !== TOKEN || String(d.website || '').trim()) return null;
   const o = { id: String(d.id || ''), name: String(d.name || '').replace(/[\r\n<>]/g, ' ').trim(), mobile: String(d.mobile || '').trim(), state: String(d.state || '').trim(), lang: String(d.lang || '') };
   if (!/^[0-9a-f-]{36}$/.test(o.id) || o.name.length < 2 || o.name.length > 60 || /https?:|www\.|\/\//i.test(o.name)) return null;
-  if (!/^(\+?60|0)1\d{8,9}$/.test(o.mobile.replace(/[\s-]/g, ''))) return null;
+  // 馬來西亞手機 01…，或新加坡手機 8／9 開頭 / Malaysian or Singapore mobile numbers
+  if (!/^((\+?60|0)1\d{8,9}|(\+?65)?[89]\d{7})$/.test(o.mobile.replace(/[\s-]/g, ''))) return null;
   if (!/^[A-Za-z ]{4,20}$/.test(o.state) || !['zh', 'en', 'ms'].includes(o.lang) || d.tncAccepted !== true) return null;
   return o;
 }
-function digits_(x) { return String(x).replace(/\D/g, '').replace(/^0/, '60'); }
+function digits_(x) { return String(x).replace(/\D/g, '').replace(/^0/, '60').replace(/^([89]\d{7})$/, '65$1'); }
 // 開頭是 = + - @ 0 的文字會被當成公式或數字 / keep these as plain text
 function cell_(x) { return typeof x === 'string' && /^[=+\-@0]/.test(x) ? "'" + x : x; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
