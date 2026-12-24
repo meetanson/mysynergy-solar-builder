@@ -13,6 +13,9 @@ npx vite build --mode pages --outDir "$out" --emptyOutDir; touch "$out/.nojekyll
 sed -i.bak 's#<meta charset="UTF-8" />#<meta charset="UTF-8" /><meta name="robots" content="noindex" />#' "$out/index.html" && rm "$out/index.html.bak"
 grep -q noindex "$out/index.html"
 [ "${1:-}" = "--local" ] && { echo "$out"; exit 0; }
+# 保留 GitHub Pages 的自訂網域設定（CNAME 檔），不然每次發布都會洗掉 / keep the custom domain
+git fetch -q origin gh-pages
+if git cat-file -e FETCH_HEAD:CNAME 2>/dev/null; then git show FETCH_HEAD:CNAME > "$out/CNAME"; echo "網域：$(cat "$out/CNAME")"; fi
 url=$(git remote get-url origin); src=$(git rev-parse --short HEAD); name=$(git config user.name); mail=$(git config user.email)
 cd "$out"; git init -q -b gh-pages; git add -A
 git -c user.name="$name" -c user.email="$mail" commit -q -m "Publish $src" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"

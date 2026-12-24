@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { CaseSelect } from './components/CaseSelect';
 import { CheckoutBar } from './components/CheckoutBar';
 import { FlyToCart, type Flyer } from './components/FlyToCart';
-import { LangToggle, Logo, QuoteButton } from './components/Header';
+import { LangToggle, Logo, NextButton, QuoteButton } from './components/Header';
 import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
 import { WorkbenchSkeleton } from './components/Skeleton';
@@ -62,7 +62,8 @@ function ImpactSheet({ open, onClose, children }: { open: boolean; onClose: () =
   );
 }
 
-export default function App() {
+/** onNext 只有展覽模式才有 / onNext is set in booth mode only */
+export default function App({ onNext }: { onNext?: () => void }) {
   const { t } = useT();
   const reduce = useReducedMotion();
   const [state, dispatch] = useBuild();
@@ -167,7 +168,7 @@ export default function App() {
           >
             <Logo className="h-9 w-auto shrink-0" />
             <span className="hidden truncate font-display text-base font-semibold tracking-[-0.02em] sm:block">{t('appName')}</span>
-            <span className="hidden min-[375px]:inline-block shrink-0 rounded-full border border-zinc-200/80 bg-white px-2 py-0.5 text-xs font-medium text-zinc-500">{t('demo')}</span>
+            <span className={`hidden ${onNext ? 'lg:inline-block' : 'min-[375px]:inline-block'} shrink-0 rounded-full border border-zinc-200/80 bg-white px-2 py-0.5 text-xs font-medium text-zinc-500`}>{t('demo')}</span>
           </button>
           <Steps current={step} className="mx-auto hidden xl:flex" />
           <div className="ml-auto flex items-center gap-2 xl:ml-0">
@@ -175,12 +176,13 @@ export default function App() {
               <button
                 type="button"
                 onClick={backToCases}
-                className="ui hidden min-h-11 items-center rounded-full px-3 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200/70 sm:inline-flex"
+                className={`ui hidden min-h-11 items-center rounded-full px-3 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200/70 ${onNext ? 'lg:inline-flex' : 'sm:inline-flex'}`}
               >
                 {t('changeCase')}
               </button>
             )}
             <LangToggle />
+            {onNext && <NextButton onClick={onNext} />}
             <QuoteButton ref={quoteRef} count={quotes.length} bump={bump} onClick={() => setSummaryOpen(true)} />
           </div>
         </div>
@@ -233,6 +235,7 @@ export default function App() {
             quotes={quotes}
             selectionEmpty={!summary || summary.items.length === 0}
             onClose={closeSummary}
+            onNext={onNext}
             onStartOver={() => {
               dispatch({ type: 'startOver' });
               setSummaryOpen(false);

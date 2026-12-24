@@ -78,6 +78,11 @@ export function validateLead(name: string, mobile: string, state: string, tnc: b
   return null;
 }
 
+/** 換下一位客人時，重新顯示表單 / show the form again for the next customer */
+export function forgetLeadStep() {
+  try { localStorage.removeItem('mysynergy-lead'); } catch { /* private mode */ }
+}
+
 export type SubmitResult = 'queued' | 'preview' | 'dropped';
 const QUEUE_KEY = 'mysynergy-lead-queue';
 

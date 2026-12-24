@@ -18,9 +18,10 @@ interface Props {
   selectionEmpty: boolean;
   onClose: () => void;
   onStartOver: () => void;
+  onNext?: () => void;
 }
 
-export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: Props) {
+export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onNext }: Props) {
   const { lang, t, l } = useT();
   const [copied, setCopied] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -210,7 +211,15 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver }: P
           >
             {t('keepEditing')}
           </button>
-          {quotes.length > 0 && (
+          {onNext ? (
+            <button
+              type="button"
+              onClick={onNext}
+              className="ui ml-auto min-h-11 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.98]"
+            >
+              {t('nextCustomer')}
+            </button>
+          ) : quotes.length > 0 && (
             <button
               type="button"
               onClick={onStartOver}

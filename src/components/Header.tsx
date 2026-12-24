@@ -43,6 +43,25 @@ export function LangToggle() {
   );
 }
 
+/** 展覽模式：換下一位客人 / booth mode only */
+export function NextButton({ onClick }: { onClick: () => void }) {
+  const { t } = useT();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={t('nextCustomer')}
+      className="ui inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.98] md:px-4"
+    >
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 19.5c.6-3.6 3.2-5.500 6.500-5.500 1.600 0 3 .4 4.100 1.300M15.500 18.500h6M19 15.500l3 3-3 3" />
+      </svg>
+      <span className="hidden whitespace-nowrap md:inline">{t('nextCustomer')}</span>
+    </button>
+  );
+}
+
 interface QuoteButtonProps {
   count: number;
   bump: number;

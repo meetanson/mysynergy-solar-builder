@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { BOOTH } from '../config/booth';
 import { COMPANY } from '../config/contact';
 import { dict, type DictKey } from './dict';
 import type { L10n, Lang } from '../config/components';
@@ -16,6 +17,7 @@ interface LangCtx {
 const Ctx = createContext<LangCtx | null>(null);
 
 function readStored(): Lang {
+  if (BOOTH) return 'zh'; // 攤位平板每次都從預設語言開始 / a booth tablet always starts in the default language
   try {
     const v = localStorage.getItem(STORAGE_KEY);
     return v === 'en' || v === 'ms' ? v : 'zh';

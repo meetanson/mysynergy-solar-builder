@@ -1,6 +1,7 @@
 import { BuildingArt } from './Buildings';
 import { Tilt } from './Tilt';
 import { TextureButton } from './vendor/texture-button';
+import { BOOTH } from '../config/booth';
 import { COMPANY } from '../config/contact';
 import { useT } from '../i18n/LanguageContext';
 import { useState } from 'react';
@@ -93,12 +94,12 @@ export function LeadGate({ onDone }: { onDone: () => void }) {
         <div className="mt-4 space-y-3 sm:mt-6 sm:space-y-4">
           <div>
             <label htmlFor="lead-name" className="block text-sm font-medium">{T.name[i]}</label>
-            <input id="lead-name" className={field('name')} name="name" value={name} onChange={(e) => { setName(e.target.value); clear('name'); }} autoComplete={preview ? 'off' : 'name'} placeholder="Ahmad / 陈小明" {...invalid('name')} />
+            <input id="lead-name" className={field('name')} name="name" value={name} onChange={(e) => { setName(e.target.value); clear('name'); }} autoComplete={preview || BOOTH ? 'off' : 'name'} placeholder="Ahmad / 陈小明" {...invalid('name')} />
             <FieldError id="lead-name-error" text={err('name')} />
           </div>
           <div>
             <label htmlFor="lead-mobile" className="block text-sm font-medium">{T.mobile[i]}</label>
-            <input id="lead-mobile" className={field('mobile')} name="mobile" value={mobile} onChange={(e) => { setMobile(e.target.value); clear('mobile'); }} type="tel" autoComplete={preview ? 'off' : 'tel'} inputMode="tel" placeholder="012-3456789 / +65 9123 4567" {...invalid('mobile')} />
+            <input id="lead-mobile" className={field('mobile')} name="mobile" value={mobile} onChange={(e) => { setMobile(e.target.value); clear('mobile'); }} type="tel" autoComplete={preview || BOOTH ? 'off' : 'tel'} inputMode="tel" placeholder="012-3456789 / +65 9123 4567" {...invalid('mobile')} />
             <FieldError id="lead-mobile-error" text={err('mobile')} />
           </div>
           <div>
