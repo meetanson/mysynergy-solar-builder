@@ -45,6 +45,12 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
     return lines.join('\n');
   };
 
+  /** QR code 用的精簡版：同事看得懂要報什麼就好 / just enough for an advisor to quote from */
+  const describeShort = (q: QuoteEntry) => {
+    const s = summarize(q.caseType, q.qty);
+    return [`${t(q.caseType)}, ${round(s.kwp, 2)} kWp`, `${t('billLabel')}: ${q.bill}`, ...s.items.map((i) => `${l(i.comp.name)} x ${i.qty}`)].join('\n');
+  };
+
   const copy = async () => {
     if (!quotes[0]) return;
     try {
@@ -96,7 +102,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
             />
           ) : (
             <div className="space-y-8">
-              <ContactCard quoteText={describe(quotes[0]).replace(`${COMPANY}\n`, '')} />
+              <ContactCard quoteText={describe(quotes[0]).replace(`${COMPANY}\n`, '')} scanText={describeShort(quotes[0])} />
               {quotes.map((q, idx) => {
                 const s = summarize(q.caseType, q.qty);
                 const im = computeImpact(s, q.caseType, q.bill);
@@ -195,7 +201,8 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
         </div>
 
         <div className="flex flex-wrap gap-2 border-t border-zinc-200/80 px-4 py-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-6">
-          {quotes.length > 0 && (
+          {/* 攤位平板複製了也帶不走 / copying is no use on a shared tablet */}
+          {quotes.length > 0 && !onNext && (
             <button
               type="button"
               onClick={copy}

@@ -1,13 +1,17 @@
 import { useState } from 'react';
+import { BOOTH } from '../config/booth';
 import { CONTACT } from '../config/contact';
 import { useT } from '../i18n/LanguageContext';
+import { ScanCode } from './ScanCode';
 
 /** 報價完成後的下一步：WhatsApp 傳配置 + email / next step after a quote: WhatsApp the setup, or email */
-export function ContactCard({ quoteText }: { quoteText: string }) {
+/** scanText 是精簡版，給展覽的 QR code 用 / a shorter version for the booth QR code */
+export function ContactCard({ quoteText, scanText }: { quoteText: string; scanText: string }) {
   const { t } = useT();
   const [copied, setCopied] = useState(false);
   const wa = CONTACT.whatsapp.replace(/\D/g, '');
-  const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(`${t('waGreeting')}\n\n${quoteText}`)}` : '';
+  const link = (text: string) => (wa ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : '');
+  const waHref = link(`${t('waGreeting')}\n\n${quoteText}`);
 
   // 還沒填聯絡方式就不顯示 / hidden until contact details are filled in
   if (!waHref && !CONTACT.email) return null;
@@ -23,6 +27,21 @@ export function ContactCard({ quoteText }: { quoteText: string }) {
       if (el) window.getSelection()?.selectAllChildren(el);
     }
   };
+
+  // 攤位平板上的按鈕會打開平板自己的 WhatsApp，所以改用 QR code 讓客人用自己的手機掃
+  // a button here would open the tablet's own WhatsApp, so the customer scans with their phone instead
+  if (BOOTH && wa) {
+    return (
+      <section aria-labelledby="contact-title" className="flex flex-col items-center gap-4 rounded-xl border border-amber-line bg-amber-soft p-4 sm:flex-row sm:gap-6">
+        <ScanCode value={link(`${t('scanGreeting')}\n${scanText}`)} label={t('scanLabel')} />
+        <div className="min-w-0 text-center sm:text-left">
+          <h3 id="contact-title" className="font-display text-lg font-semibold tracking-[-0.02em]">{t('scanTitle')}</h3>
+          <p className="mt-2 text-base leading-[1.6] text-zinc-700">{t('scanBody')}</p>
+          <p className="tnum mt-3 select-all text-sm text-zinc-600">WhatsApp <span className="whitespace-nowrap">{CONTACT.whatsappLabel}</span></p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby="contact-title" className="rounded-xl border border-amber-line bg-amber-soft p-4">

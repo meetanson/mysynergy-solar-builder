@@ -530,7 +530,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 **功能缺口（要做之前先問委託人）**
 - [x] 展覽共用平板：網址加 `?booth` 開啟展覽模式（`src/config/booth.ts`、`src/components/Session.tsx`）。多了「下一位」按鈕；2 分鐘沒人碰會詢問，再 20 秒自動清空；每次載入都從第一頁開始。還沒送出的名單會留在裝置上，連網後補送。一般網址不受影響。
-- [ ] 展覽平板上按 WhatsApp 會打開平板自己的 WhatsApp。建議展覽模式改顯示 QR code，讓客人用自己的手機掃描（先問委託人）。
+- [x] 展覽模式的報價單改顯示 QR code（`src/components/ScanCode.tsx`），客人用自己的手機掃，WhatsApp 會帶著精簡版配置。訊息開頭寫「在展览」，同事看得出名單來源。加長 `scanGreeting` 或配件名稱後，要重新確認掃得到。
 - [ ] 自訂網域：委託人已買網域，要用子網域。`scripts/publish-pages.sh` 會保留 `gh-pages` 上的 `CNAME` 檔。
 - [ ] 電價是單一費率，沒有 TNB 級距電價或 NEM / SELCO 等方案邏輯。
 - [ ] 日發電只用固定 3.5 小時，沒有考慮屋頂方位、遮蔭或季節。
