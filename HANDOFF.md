@@ -547,7 +547,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 **功能缺口（要做之前先問委託人）**
 - [x] 展覽共用平板：網址加 `?booth` 開啟展覽模式（`src/config/booth.ts`、`src/components/Session.tsx`）。多了「下一位」按鈕；2 分鐘沒人碰會詢問，再 20 秒自動清空；每次載入都從第一頁開始。還沒送出的名單會留在裝置上，連網後補送。一般網址不受影響。
-- [x] 展覽模式的報價單改顯示 QR code（`src/components/ScanCode.tsx`），客人用自己的手機掃，WhatsApp 會帶著精簡版配置。訊息開頭寫「在展览」，同事看得出名單來源。加長 `scanGreeting` 或配件名稱後，要重新確認掃得到。
+- [x] 展覽模式的報價單同時有 QR code（`src/components/ScanCode.tsx`，精簡版配置）和 WhatsApp 按鈕：平板上 QR code 在左，手機上按鈕排在前面。在共用平板上按按鈕，打開的是平板自己的 WhatsApp。訊息開頭寫「在展览」，同事看得出名單來源。加長 `scanGreeting` 或配件名稱後，要重新確認掃得到。
 - [ ] 自訂網域：委託人已買網域，要用子網域。`scripts/publish-pages.sh` 會保留 `gh-pages` 上的 `CNAME` 檔。
 - [ ] 電價仍是單一費率，沒有 TNB 級距、EEI、AFA 或 SELCO。中壓以上的工廠最大需量費不會因太陽能減少，組裝器會高估，畫面已提醒；要準確就得加一題問低壓或中壓。
 - [ ] 政府補助資料整理自 2026-12-24 的新聞，上線前要由公司對照 SEDA 或 TNB 公告確認。
