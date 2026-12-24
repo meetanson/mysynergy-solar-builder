@@ -70,7 +70,7 @@ export function QuoteSummary({ quotes, selectionEmpty, onClose, onStartOver, onN
         role="dialog"
         aria-modal="true"
         aria-labelledby="summary-title"
-        className="relative flex max-h-[88vh] w-full max-w-xl flex-col rounded-t-2xl border border-zinc-200/80 bg-white sm:rounded-2xl"
+        className={`relative flex max-h-[88vh] w-full ${onNext ? 'max-w-2xl' : 'max-w-xl'} flex-col rounded-t-2xl border border-zinc-200/80 bg-white sm:rounded-2xl`}
         initial={{ y: 16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 16, opacity: 0 }}
