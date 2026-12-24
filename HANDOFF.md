@@ -328,11 +328,11 @@ QuoteEntry = { id: number; caseType; qty; bill }
 ### 7.2 第一步 LeadGate（客戶資料）
 - 標題先說明工具能做什麼（「自己組太陽能，看每月省多少電費」），再請客戶留聯絡方式。手機版標題和插畫並排，375×812 一屏內看得到送出按鈕。
 - 送出時一次標出所有有問題的欄位：錯誤寫在欄位下方，加 `aria-invalid` 和 `aria-describedby`，焦點移到第一個錯誤；修改該欄位後，它的錯誤就消失。
-- 欄位：名字（至少 2 個字）、馬來西亞手機號碼、州屬、同意條款。另有可展開的 PDPA 說明。
+- 欄位：名字（至少 2 個字）、馬來西亞或新加坡手機號碼、州屬或 Singapore、同意條款。另有可展開的 PDPA 說明。
 - **預覽模式**：`LEAD_CONFIG.sheetWebhookUrl` 是空字串時啟用。畫面會提示使用範例資料，只在 `localStorage['mysynergy-lead']` 記下 `preview`，不傳送也不儲存聯絡資料。
 - **正式模式**：填好網址後，資料會 POST 到 Apps Script，並記下 `complete`。之前只走過預覽的瀏覽器會重新看到表單。設定步驟見 `docs/LEAD_CAPTURE_SETUP.md`。
-- 防垃圾提交：隱藏欄位（honeypot）、每個瀏覽器每小時最多 3 次、10 分鐘內相同手機和州屬視為重複。這些情況都靜默丟棄，不顯示錯誤。
-- 使用 `mode: 'no-cors'`，瀏覽器無法確認是否送達；失敗時也不會擋住客戶。上線後要用測試資料到 Sheet 裡確認。
+- 防垃圾提交：隱藏欄位（honeypot）、同一號碼每小時最多 3 次、10 分鐘內相同手機和州屬視為重複。這些情況都靜默丟棄，不顯示錯誤。
+- 資料在背景送出，不讓客戶等；斷網時先存在裝置上，連上後補送並刪除。每筆有 id，伺服器不會重複存。
 - 三語文案寫在檔案內的 `T`，**不在 `dict.ts`**，改文案時不要漏掉。
 
 ### 7.3 第二步 CaseSelect
@@ -516,11 +516,11 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 **上線前必做**
 - [ ] 真實產品型號、規格、價格。目前全是示意規格，價格都是 null。
-- [ ] 設定客戶資料接收：`src/lib/lead.ts` 的 `sheetWebhookUrl`、`webhookToken`、`privacyContact` 都是空的。沒設定就上線，客戶填的資料會遺失。
+- [x] 客戶資料接收已接好並實測（2026-12-24）：委託人部署了 Apps Script，網址和 token 放在 `.env.pages.local`（不進 GitHub，換電腦要重建，見 `docs/LEAD_CAPTURE_SETUP.md`）。只有 `scripts/publish-pages.sh` 的打包會送出資料，其他都是預覽模式。PDPA 聯絡方式用公司 WhatsApp。
 - [x] 委託人 2026-12-24 同意放到 GitHub Pages：`scripts/publish-pages.sh` 打包並推到 `gh-pages` 分支。推 `main` 不會更新公開版；每次更新公開版前先問委託人。
 - [ ] GitHub Pages 只當過渡：GitHub 規定不能拿來免費架設以商業交易為主的網站。委託人幾天後會買網域和資料庫，到時搬到一般主機，並拿掉 `noindex`。
 - [ ] 換資料庫時只要改 `src/lib/lead.ts` 的送出網址和接收端程式。資料庫密碼只能放在接收端，不能放進網頁。
-- [ ] 部署 Apps Script 時，把 `TEAM_EMAIL` 填在 Apps Script 裡。收件地址不要從網頁傳，也不要寫進前端。
+- [x] 新名單通知寄給部署 Apps Script 的帳號；要改收件人就填 Apps Script 裡的 `TEAM_EMAIL`。收件地址不要從網頁傳，也不要寫進前端。
 - [x] WhatsApp 已填（委託人 2026-12-24 提供），報價單最上面的按鈕會帶著整份配置開啟 WhatsApp。
 - [ ] `src/config/contact.ts` 的 email 還沒填。
 - [ ] 公司人員確認估算假設：電價 0.50 / 0.45、白天用電比例、停電負載、電器清單。

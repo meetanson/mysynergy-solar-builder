@@ -5,9 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -z "$(git status --porcelain)" ] || [ "${1:-}" = "--local" ] || { echo "有未提交的改動，先 commit"; exit 1; }
-npm run build
+grep -q '^VITE_LEAD_URL=https' .env.pages.local && grep -q '^VITE_LEAD_TOKEN=.' .env.pages.local || { echo '缺 .env.pages.local，見 docs/LEAD_CAPTURE_SETUP.md'; exit 1; }
+npx tsc -b
 out="${2:-$(mktemp -d)}"; mkdir -p "$out"
-cp -R dist/. "$out/"; touch "$out/.nojekyll"
+npx vite build --mode pages --outDir "$out" --emptyOutDir; touch "$out/.nojekyll"
 # 預覽期間不讓搜尋引擎收錄；正式網域上線時拿掉 / keep the preview out of search results
 sed -i.bak 's#<meta charset="UTF-8" />#<meta charset="UTF-8" /><meta name="robots" content="noindex" />#' "$out/index.html" && rm "$out/index.html.bak"
 grep -q noindex "$out/index.html"

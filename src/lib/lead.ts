@@ -1,18 +1,16 @@
-// Lead capture config. Fill these in to go live — see docs/LEAD_CAPTURE_SETUP.md
+import { CONTACT } from '../config/contact';
+
+/**
+ * 名單送去哪裡。兩個值放在 .env.pages.local（不進 GitHub），只有 scripts/publish-pages.sh 打包時會讀；
+ * 平常開發、測試和 claude.ai 預覽都是空的 = 預覽模式，不會把測試資料送進正式名單。
+ * Set in .env.pages.local and read only by the public build; empty everywhere else = preview mode.
+ * 打包後訪客看得到 token，只能擋隨手亂送的人。真正的檢查在 docs/lead-script.gs。
+ */
 export const LEAD_CONFIG = {
-  // Google Apps Script Web App URL that appends rows to the Google Sheet in Drive.
-  sheetWebhookUrl: '', // TODO: paste Apps Script deployment URL
-  // The backup email address lives in the Apps Script (TEAM_EMAIL), never here:
-  // this file ships to every visitor.
-  // Shared secret for webhook spam protection. Generate a long random string,
-  // paste the SAME value into the Apps Script (LEAD_TOKEN) — see setup doc.
-  // NOTE: anything shipped in front-end JS is visible to visitors, so this only
-  // stops casual/script-kiddie spam, not a determined attacker. Real protection
-  // = server-side checks in Apps Script (token + honeypot + rate limit) and,
-  // if spam persists, reCAPTCHA (documented, optional).
-  webhookToken: '', // TODO: paste shared token (same value in Apps Script)
-  // PDPA privacy contact for data access/deletion requests (TBD by Anson).
-  privacyContact: '', // TODO: e.g. 'privacy@example.com' or WhatsApp number
+  sheetWebhookUrl: import.meta.env.VITE_LEAD_URL ?? '',
+  webhookToken: import.meta.env.VITE_LEAD_TOKEN ?? '',
+  /** 客人要查閱或刪除資料時聯絡誰 / PDPA contact */
+  privacyContact: `WhatsApp ${CONTACT.whatsappLabel}`,
 };
 
 export const MY_STATES = [

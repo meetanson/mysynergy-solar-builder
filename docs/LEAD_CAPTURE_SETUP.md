@@ -8,7 +8,12 @@
 2. 貼上 `docs/lead-script.gs` 全部內容，把 `TOKEN` 換成一串長亂碼。通知預設寄給部署的帳號；要寄給別人就填 `TEAM_EMAIL`。
 3. 部署 → 新增部署作業 → 網頁應用程式 → 執行身分「我」→ 誰可以存取「所有人」→ 部署並授權 → 複製網址。
 4. 用瀏覽器打開網址，看到 `"status":"ready"` 就成功。
-5. 在 `src/lib/lead.ts` 填 `sheetWebhookUrl`（步驟 3）、`webhookToken`（步驟 2）、`privacyContact`（查閱或刪除資料時聯絡誰）。
+5. 在專案根目錄建 `.env.pages.local`（已設定不進 GitHub）：
+   ```
+   VITE_LEAD_URL=步驟 3 的網址
+   VITE_LEAD_TOKEN=步驟 2 的亂碼
+   ```
+   只有 `scripts/publish-pages.sh` 打包公開版時會讀。平常的 `npm run dev`、`npm run build` 都是預覽模式，不會送出資料。
 6. 自己填一次表單，確認 Sheet 多一列、收到通知，再刪掉測試資料。
 
 改了 Apps Script 之後，要到「管理部署作業 → 編輯 → 新版本」重新部署，網址才不會變。
