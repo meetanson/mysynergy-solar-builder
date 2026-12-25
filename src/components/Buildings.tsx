@@ -13,7 +13,7 @@ export const H = 300;
 export const GROUND = 262;
 export const GEO: Record<CaseType, Geo> = {
   residential: { roof: { tl: [116, 96], tr: [268, 96], bl: [74, 154], br: [310, 154] }, wall: { x: 84, y: 154, w: 216, h: 108 }, equipX: 322 },
-  commercial: { roof: { tl: [46, 124], tr: [292, 124], bl: [14, 178], br: [326, 178] }, wall: { x: 22, y: 178, w: 294, h: 84 }, equipX: 336 },
+  commercial: { roof: { tl: [46, 124], tr: [292, 124], bl: [14, 178], br: [326, 178] }, wall: { x: 22, y: 178, w: 294, h: 84 }, equipX: 329 },
 };
 
 const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];

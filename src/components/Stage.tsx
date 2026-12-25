@@ -176,7 +176,7 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
 
       <div className="relative h-72 shrink-0 overflow-hidden sm:h-80 lg:h-auto lg:min-h-48 lg:flex-1 lg:shrink short:!min-h-40">
         <Tilt className="h-full w-full" max={4}>
-          <Scene caseType={caseType} summary={summary} intensity={intensity} mode={mode} power={power} />
+          <Scene caseType={caseType} summary={summary} intensity={intensity} mode={mode} power={power} readout={!warning} />
         </Tilt>
         <div className="absolute inset-x-3 top-3 z-10 flex flex-col items-start gap-1.5 sm:inset-x-4">
           <div role="group" aria-label={t('modeLabel')} className="flex rounded-full bg-surface p-0.5 text-sm">

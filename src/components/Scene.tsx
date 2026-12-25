@@ -7,6 +7,17 @@ import { Backdrop, Building, GEO, GROUND, H, PanelTile, SceneDefs, W, onRoof, po
 
 const DROP = { type: 'spring', stiffness: 360, damping: 14, mass: 0.9 } as const;
 
+/** 畫不下時的數量，加底色才不會和樹疊在一起 / how many there are when not all fit, on a tag so it reads over the trees */
+function Count({ x, y, n }: { x: number; y: number; n: number }) {
+  const w = 12 + String(n).length * 7;
+  return (
+    <g>
+      <rect x={x - w} y={y} width={w} height={14} rx={7} fill="#FEF3C7" />
+      <text x={x - w / 2} y={y + 10.7} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#92400E" style={{ fontVariantNumeric: 'tabular-nums' }}>×{n}</text>
+    </g>
+  );
+}
+
 interface Props {
   caseType: CaseType;
   summary: Summary;
@@ -14,9 +25,11 @@ interface Props {
   intensity: number;
   mode: SceneMode;
   power: PowerSource;
+  /** 上面有警告時收起讀數，不然會露出半截 / off while a warning covers that corner */
+  readout: boolean;
 }
 
-export function Scene({ caseType, summary, intensity, mode, power }: Props) {
+export function Scene({ caseType, summary, intensity, mode, power, readout }: Props) {
   const reduce = useReducedMotion();
   const g = GEO[caseType];
   const cfg = CASE_TYPES[caseType];
@@ -79,8 +92,7 @@ export function Scene({ caseType, summary, intensity, mode, power }: Props) {
 
       {/* 太陽、月亮 / sun and moon */}
       <g style={{ opacity: night ? 1 : 0, transition: 'opacity 700ms ease-out' }}>
-        <circle cx={398} cy={44} r={14} fill="#F4F1E4" />
-        <circle cx={404} cy={40} r={12} fill="#122341" />
+        <path d="M397.34 30.02A14 14 0 1 0 410.66 49.98A12 12 0 0 1 397.34 30.02Z" fill="#F4F1E4" />
       </g>
       <g style={{ opacity: night ? 0 : 1, transition: 'opacity 700ms ease-out' }}>
       <motion.circle cx={398} cy={44} r={90} fill="url(#sunGlow)" initial={{ opacity: sunGlow }} animate={{ opacity: sunGlow }} transition={{ duration: 0.8 }} />
@@ -131,7 +143,7 @@ export function Scene({ caseType, summary, intensity, mode, power }: Props) {
         </g>
       )}
       {/* 即時讀數 / live readout */}
-      {fromSolar && (
+      {fromSolar && readout && (
         <g>
           <path d={`M${onRoof(caseType, 0.86, 0.3).join(' ')}L${g.roof.tr[0] + 14} ${g.roof.tr[1] - 16}H${g.roof.tr[0] + 22}`} stroke="#0E7490" strokeWidth="1" fill="none" />
           <circle cx={onRoof(caseType, 0.86, 0.3)[0]} cy={onRoof(caseType, 0.86, 0.3)[1]} r="2.4" fill="#FFFFFF" stroke="#0E7490" strokeWidth="1.2" />
@@ -206,13 +218,10 @@ export function Scene({ caseType, summary, intensity, mode, power }: Props) {
           </motion.g>
         ))}
       </AnimatePresence>
-      {invUnits.length > 3 && (
-        <text x={g.equipX + 70} y={invY - 3} textAnchor="end" fontSize="11" fontWeight="600" fill={night ? '#FDE68A' : '#92400E'} style={{ fontVariantNumeric: 'tabular-nums' }}>
-          ×{invUnits.length}
-        </text>
-      )}
+      {invUnits.length > 3 && <Count x={rackX - 3} y={invY - 16} n={invUnits.length} />}
+      {/* 從第一台逆變器的左邊寫起：置中會壓到門柱，廠房還會和電池的字疊在一起 / starts at the first inverter: centred text ran into the gatepost and the battery's label */}
       {hasInverter && (
-        <text x={g.equipX + (invShown.length * 24 - 4) / 2} y={GROUND + 13} textAnchor="middle" fontSize="11" fontWeight="600" fill={night ? '#F4F4F5' : '#27272A'} style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={g.equipX} y={GROUND + 13} fontSize="11" fontWeight="600" fill={night ? '#F4F4F5' : '#27272A'} style={{ fontVariantNumeric: 'tabular-nums' }}>
           {summary.inverterKw}kW
         </text>
       )}
@@ -254,13 +263,9 @@ export function Scene({ caseType, summary, intensity, mode, power }: Props) {
           );
         })}
       </AnimatePresence>
-      {batteryPacks > 10 && (
-        <text x={rackX + rackW + 3} y={GROUND - cellsShown * (cellH + cellGap) - 4} textAnchor="end" fontSize="11" fontWeight="600" fill={night ? '#FDE68A' : '#92400E'} style={{ fontVariantNumeric: 'tabular-nums' }}>
-          ×{batteryPacks}
-        </text>
-      )}
+      {batteryPacks > 10 && <Count x={rackX + rackW + 2} y={GROUND - cellsShown * (cellH + cellGap) - 19} n={batteryPacks} />}
       {cellsShown > 0 && (
-        <text x={caseType === 'commercial' ? W - 1 : rackX + rackW / 2} y={GROUND + 13} textAnchor={caseType === 'commercial' ? 'end' : 'middle'} fontSize="11" fontWeight="600" fill={night ? '#F4F4F5' : '#27272A'} style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={caseType === 'commercial' ? rackX + rackW + 2 : rackX + rackW / 2} y={GROUND + 13} textAnchor={caseType === 'commercial' ? 'end' : 'middle'} fontSize="11" fontWeight="600" fill={night ? '#F4F4F5' : '#27272A'} style={{ fontVariantNumeric: 'tabular-nums' }}>
           {summary.batteryKwh}kWh
         </text>
       )}
