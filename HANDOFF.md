@@ -44,11 +44,11 @@
 
 | 項目 | 版本 / 設定 |
 |---|---|
-| 建置工具 | Vite 5.4.11（`base: './'`，開發埠 5173） |
+| 建置工具 | Vite 6.4.6（`base: './'`，開發埠 5173）。打包時會在頁面加上安全規則，見 `vite.config.ts` 的 `contentPolicy()` |
 | UI | React 18.3.1 + TypeScript 5.6.3（strict） |
 | 樣式 | Tailwind CSS 3.4.15 + PostCSS + autoprefixer |
 | 動畫 | Framer Motion 11.11.17（根元件包 `<MotionConfig reducedMotion="user">`） |
-| 字型 | Google Fonts：Inter（英文、數字）+ Noto Sans SC（中文），字重 400 / 500 / 600 |
+| 字型 | Inter（英文、數字）放在 `src/assets/inter-latin.woff2`，中文用裝置自己的字型。不連 Google Fonts |
 | Node | 開發機器使用 v24 |
 
 ```bash
@@ -61,7 +61,7 @@ npm test          # Vitest 單元測試（計算、三語文案、元件資料�
 
 repo 裡沒有 `.claude/launch.json`。要用 Claude Code 桌面版預覽，需自行建立（執行 `npm run dev`，port 5173）。
 
-`package.json` 的 dependencies 只有 `framer-motion`、`react`、`react-dom`。devDependencies 有 `@types/react`、`@types/react-dom`、`@vitejs/plugin-react`、`autoprefixer`、`postcss`、`tailwindcss`、`typescript`、`vite`、`vitest`。
+`package.json` 的 dependencies 只有 `border-beam`、`framer-motion`、`qrcode-generator`、`react`、`react-dom`。devDependencies 有 `@types/react`、`@types/react-dom`、`@vitejs/plugin-react`、`autoprefixer`、`postcss`、`tailwindcss`、`typescript`、`vite`、`vitest`。
 
 ---
 
@@ -545,6 +545,11 @@ QuoteEntry = { id: number; caseType; qty; bill }
 16. **太陽和月亮主題**（12-24，委託人提出）：
     - 委託人回報 Safari 開 Adaptive Dark Mode 後看不清字，並提議依瀏覽時間換主題。兩個網站同一天一起改。
     - 首頁的太陽 / 月亮在平板寬度移到右上角，不再壓到標題。
+
+17. **防攻擊保護**（12-25）：
+    - 頁面只准執行自己的程式，也只准連自己的網址。就算有人塞進別的程式，瀏覽器也不會執行，資料也送不出去。規則由 `vite.config.ts` 在打包時加上，開發時不加。
+    - 設了 `VITE_LEAD_URL` 時會自動放行 Google Apps Script。以後要用別的外部服務（例如流量統計），要在 `contentPolicy()` 加上它的網址，否則會被擋下。
+    - 打包和測試工具更新到沒有已知漏洞的版本，`npm audit` 為 0。訪客下載的套件版本沒有變。
 
 ---
 
