@@ -3,9 +3,9 @@
 - **專案名稱**：太陽能套餐自選組裝器（mysynergy-solar-builder）
 - **公司全名**：MY SYNERGY O2 SOLAR POWER SDN. BHD.（一律全大寫，寫在 `src/config/contact.ts` 的 `COMPANY`）。logo 圖是「老鷹 + SYNERGY」，不等於公司全名
 - **文件日期**：2026-12-23
-- **目前版本**：`main`。推到 `main` 後，正式網址 https://solar.singersolar.asia 會自動更新（Render）
+- **目前版本**：`main`。推到 `main` 後，正式網址 https://solar.mysynergy.com.my 會自動更新（Render）。網域在 2026-12-25 由 singersolar.asia 換成 mysynergy.com.my，官網的網址寫在 `src/config/contact.ts`
 - **原始碼（唯一依據）**：https://github.com/meetanson/mysynergy-solar-builder ，`main` 分支
-- **目前狀態**：已上線，和官網 https://singersolar.asia 同一套外觀。價格還沒設定；正式網址沒有接收名單的網址，所以不顯示聯絡表單（見第 7.2 節）
+- **目前狀態**：已上線，和官網 https://mysynergy.com.my 同一套外觀。價格還沒設定；正式網址沒有接收名單的網址，所以不顯示聯絡表單（見第 7.2 節）
 - **讀者**：接手這個專案的 AI 或工程師。本文件說明架構、規則和決策；細節與程式不一致時，以 `main` 的程式碼為準。
 
 ---

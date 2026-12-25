@@ -138,7 +138,7 @@ src/
 
 ## 部署
 
-正式網址是 https://solar.singersolar.asia ，推到 `main` 後 Render 會自動打包更新。
+正式網址是 https://solar.mysynergy.com.my ，推到 `main` 後 Render 會自動打包更新。
 
 官網連過來時網址會帶 `?lang=en|zh|ms&case=residential|commercial&bill=450`，客人不用再選一次。
 
