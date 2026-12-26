@@ -142,4 +142,4 @@ src/
 
 官網連過來時網址會帶 `?lang=en|zh|ms&case=residential|commercial&bill=450`，客人不用再選一次。
 
-分享到 WhatsApp 或 Facebook 的預覽圖是 `public/og.jpg`（1200×630）。
+分享到 WhatsApp 或 Facebook 的預覽圖是 `public/og.jpg`（1200×630）。圖左下角印著網址，換網域時這張圖也要換。
