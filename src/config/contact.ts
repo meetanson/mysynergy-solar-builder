@@ -4,7 +4,7 @@ export const COMPANY = 'MY SYNERGY O2 SOLAR POWER SDN. BHD.';
 export const SSM = '202201044084';
 
 /** 官網，依語言開對應的頁面 / main website, in the visitor's language */
-export const SITE = { en: 'https://singersolar.asia/', zh: 'https://singersolar.asia/zh/', ms: 'https://singersolar.asia/bm/' } as const;
+export const SITE = { en: 'https://mysynergy.com.my/', zh: 'https://mysynergy.com.my/zh/', ms: 'https://mysynergy.com.my/bm/' } as const;
 
 /**
  * 聯絡方式：填好後「聯絡我們」卡片才會出現 / contact details — the "Contact us" step turns on once these are filled.

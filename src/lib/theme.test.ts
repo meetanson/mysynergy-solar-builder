@@ -6,7 +6,7 @@ describe('theme', () => {
     expect([0, 6, 7, 12, 18, 19, 23].map(themeAt)).toEqual(['night', 'night', 'day', 'day', 'day', 'night', 'night']);
   });
   it('only passes a theme on when the visitor picked one', () => {
-    expect(withTheme('https://singersolar.asia/zh/', null)).toBe('https://singersolar.asia/zh/');
-    expect(withTheme('https://singersolar.asia/zh/', 'night')).toBe('https://singersolar.asia/zh/?theme=night');
+    expect(withTheme('https://mysynergy.com.my/zh/', null)).toBe('https://mysynergy.com.my/zh/');
+    expect(withTheme('https://mysynergy.com.my/zh/', 'night')).toBe('https://mysynergy.com.my/zh/?theme=night');
   });
 });

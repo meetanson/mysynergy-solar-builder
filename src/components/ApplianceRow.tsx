@@ -148,7 +148,6 @@ export function ApplianceChips() {
               <button
                 type="button"
                 aria-pressed={on}
-                aria-label={t('loadToggle', { name, kw: kwLabel })}
                 onClick={() => setCount(chip.key, on ? 0 : 1)}
                 className={`ui flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-3 text-left hover:bg-zinc-50 active:bg-zinc-100 lg:flex-none ${
                   on ? 'text-amber-deep hover:bg-amber-soft' : 'text-zinc-600'

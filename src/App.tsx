@@ -22,7 +22,8 @@ import { useBackClose } from './lib/useBackClose';
 import { useDialog } from './lib/useDialog';
 import { useBuild } from './state/useBuild';
 
-const Workbench = lazy(() => import('./Workbench'));
+const loadWorkbench = () => import('./Workbench');
+const Workbench = lazy(loadWorkbench);
 
 function ImpactSheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
   const { t } = useT();
@@ -111,6 +112,12 @@ export default function App({ onNext }: { onNext?: () => void }) {
     window.scrollTo(0, 0);
   }, [caseType, leadDone]);
 
+  // 首頁看完之前先抓好組裝頁，選了地點就不用等 / fetch the build page while the visitor reads, so picking a site does not wait
+  useEffect(() => {
+    const id = window.setTimeout(() => void loadWorkbench().catch(() => {}), 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+
   const showToast = useCallback((message: string, undo?: () => void) => {
     window.clearTimeout(toastTimer.current);
     const action = undo && { label: t('undo'), run: () => { undo(); setToast(null); } };
@@ -174,7 +181,7 @@ export default function App({ onNext }: { onNext?: () => void }) {
           <button
             type="button"
             onClick={backToCases}
-            aria-label={caseType ? t('changeCase') : t('appName')}
+            aria-label={caseType ? `${t('appName')}: ${t('changeCase')}` : t('appName')}
             className="ui flex min-h-11 min-w-0 items-center gap-3 rounded-lg pr-2 hover:bg-zinc-100 active:bg-zinc-200/70"
           >
             <Logo className="h-9 w-auto shrink-0" />

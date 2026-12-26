@@ -3,9 +3,9 @@
 - **專案名稱**：太陽能套餐自選組裝器（mysynergy-solar-builder）
 - **公司全名**：MY SYNERGY O2 SOLAR POWER SDN. BHD.（一律全大寫，寫在 `src/config/contact.ts` 的 `COMPANY`）。logo 圖是「老鷹 + SYNERGY」，不等於公司全名
 - **文件日期**：2026-12-23
-- **目前版本**：`main`。推到 `main` 後，正式網址 https://solar.singersolar.asia 會自動更新（Render）
+- **目前版本**：`main`。推到 `main` 後，正式網址 https://solar.mysynergy.com.my 會自動更新（Render）。網域在 2026-12-25 由 singersolar.asia 換成 mysynergy.com.my，官網的網址寫在 `src/config/contact.ts`
 - **原始碼（唯一依據）**：https://github.com/meetanson/mysynergy-solar-builder ，`main` 分支
-- **目前狀態**：已上線，和官網 https://singersolar.asia 同一套外觀。價格還沒設定；正式網址沒有接收名單的網址，所以不顯示聯絡表單（見第 7.2 節）
+- **目前狀態**：已上線，和官網 https://mysynergy.com.my 同一套外觀。價格還沒設定；正式網址沒有接收名單的網址，所以不顯示聯絡表單（見第 7.2 節）
 - **讀者**：接手這個專案的 AI 或工程師。本文件說明架構、規則和決策；細節與程式不一致時，以 `main` 的程式碼為準。
 
 ---
@@ -44,11 +44,11 @@
 
 | 項目 | 版本 / 設定 |
 |---|---|
-| 建置工具 | Vite 5.4.11（`base: './'`，開發埠 5173） |
+| 建置工具 | Vite 6.4.6（`base: './'`，開發埠 5173）。打包時會在頁面加上安全規則，見 `vite.config.ts` 的 `contentPolicy()` |
 | UI | React 18.3.1 + TypeScript 5.6.3（strict） |
 | 樣式 | Tailwind CSS 3.4.15 + PostCSS + autoprefixer |
 | 動畫 | Framer Motion 11.11.17（根元件包 `<MotionConfig reducedMotion="user">`） |
-| 字型 | Google Fonts：Inter（英文、數字）+ Noto Sans SC（中文），字重 400 / 500 / 600 |
+| 字型 | Inter（英文、數字）放在 `src/assets/inter-latin.woff2`，中文用裝置自己的字型。不連 Google Fonts |
 | Node | 開發機器使用 v24 |
 
 ```bash
@@ -61,7 +61,7 @@ npm test          # Vitest 單元測試（計算、三語文案、元件資料�
 
 repo 裡沒有 `.claude/launch.json`。要用 Claude Code 桌面版預覽，需自行建立（執行 `npm run dev`，port 5173）。
 
-`package.json` 的 dependencies 只有 `framer-motion`、`react`、`react-dom`。devDependencies 有 `@types/react`、`@types/react-dom`、`@vitejs/plugin-react`、`autoprefixer`、`postcss`、`tailwindcss`、`typescript`、`vite`、`vitest`。
+`package.json` 的 dependencies 只有 `border-beam`、`framer-motion`、`qrcode-generator`、`react`、`react-dom`。devDependencies 有 `@types/react`、`@types/react-dom`、`@vitejs/plugin-react`、`autoprefixer`、`postcss`、`tailwindcss`、`typescript`、`vite`、`vitest`。
 
 ---
 
@@ -373,9 +373,9 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - **時段**：白天有太陽，光暈隨 `intensity = min(1, kwp / 案件上限)` 變化；晚上和停電是夜景加月亮。供電來源由 `scenePower()` 決定，家裡有電窗戶才亮，停電又沒電池時全暗。
 - **屋頂**：座標在 `GEO`，板子位置用**雙線性插值** `onRoof(caseType, u, v)` 算出，**從屋簷那一排開始鋪**。超出格數時顯示「+N」徽章。
 - **板子**：深藍漸層；tier > 1 顏色更深並加琥珀邊框。從 y−90 以 spring（stiffness 360、damping 14、mass 0.9）落下。
-- **設備**：控制器最多畫 3 個；逆變器最多畫 3 台，電池最多畫 10 格，超過時顯示「×N」。下方標示總 kW 和總 kWh。
+- **設備**：控制器最多畫 3 個；逆變器最多畫 3 台，電池最多畫 10 格，超過時用淺黃小標籤顯示「×N」。下方標示總 kW 和總 kWh：kW 從第一台逆變器的左邊寫起，置中的話會壓到門柱，廠房還會和 kWh 疊在一起。
 - **電流**：白天有板子**而且**有逆變器時，屋頂 → 逆變器 → 房子和電池；晚上或停電改由電池 → 逆變器 → 房子。流速 `2.2 − 1.7 × intensity` 秒，沿線有光點。
-- **科技感**：屋頂旁的即時 kW 讀數（`summary.peakKw`）、板子數量改變時掃描光掃過一次。減少動態時光點、掃描光和舞台金色光邊都停用。
+- **科技感**：屋頂旁的即時 kW 讀數（`summary.peakKw`，有警告蓋在上面時收起）、板子數量改變時掃描光掃過一次。減少動態時光點、掃描光和舞台金色光邊都停用。
 - SVG 是 `aria-hidden`，資訊由文字提供。
 
 ### 7.7 ApplianceRow（白天用電模擬）
@@ -545,6 +545,16 @@ QuoteEntry = { id: number; caseType; qty; bill }
 16. **太陽和月亮主題**（12-24，委託人提出）：
     - 委託人回報 Safari 開 Adaptive Dark Mode 後看不清字，並提議依瀏覽時間換主題。兩個網站同一天一起改。
     - 首頁的太陽 / 月亮在平板寬度移到右上角，不再壓到標題。
+
+17. **防攻擊保護**（12-25）：
+    - 頁面只准執行自己的程式，也只准連自己的網址。就算有人塞進別的程式，瀏覽器也不會執行，資料也送不出去。規則由 `vite.config.ts` 在打包時加上，開發時不加。
+    - 設了 `VITE_LEAD_URL` 時會自動放行 Google Apps Script。以後要用別的外部服務（例如流量統計），要在 `contentPolicy()` 加上它的網址，否則會被擋下。
+    - 打包和測試工具更新到沒有已知漏洞的版本，`npm audit` 為 0。訪客下載的套件版本沒有變。
+
+18. **更新套件後重新走一遍**（12-25）：
+    - 示意圖：廠房的 kW 和 kWh 不再疊字，手機上也不會被邊緣切到；月亮改成真的彎月，旁邊不再有一塊深色圓。
+    - 電器和左上角按鈕的名稱和看到的字一致，用語音操作按得到；底部那列有自己的名稱。
+    - 首頁停留 1.5 秒後先抓好組裝頁的程式，選地點後不用等。
 
 ---
 
