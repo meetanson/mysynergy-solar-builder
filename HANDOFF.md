@@ -86,6 +86,7 @@ mysynergy-solar-builder/
    ├─ lib/calc.ts             summarize()、gainPerTap()、fmtGain()、round()、formatMoney()
    ├─ lib/impact.ts           computeImpact()、recommendInverter()、recommend()、fmtTime()
    ├─ lib/lead.ts             ★ LEAD_CONFIG、州屬清單、validateLead()、invalidFields()、spamGuard()、submitLead()
+   ├─ lib/leadSettings.ts     打包前檢查 VITE_LEAD_URL 和 VITE_LEAD_TOKEN，填錯就停止打包
    ├─ lib/scenePower.ts       白天 / 晚上 / 停電時的供電來源（場景用）
    ├─ lib/cn.ts               合併 className
    ├─ lib/useDialog.ts        對話框共用：焦點進入、Tab 鎖定、Esc、鎖捲動、關閉後焦點返回
@@ -344,9 +345,9 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - 送出時一次標出所有有問題的欄位：錯誤寫在欄位下方，加 `aria-invalid` 和 `aria-describedby`，焦點移到第一個錯誤；修改該欄位後，它的錯誤就消失。
 - 欄位：名字（至少 2 個字）、馬來西亞或新加坡手機號碼、州屬或 Singapore、同意條款。另有可展開的 PDPA 說明。
 - **沒設接收網址時**：`LEAD_CONFIG.sheetWebhookUrl` 是空字串，`hasLeadGate()` 回傳 false，整個表單跳過，不問也不儲存任何聯絡資料。
-- **正式模式**：填好網址後，資料會 POST 到 Apps Script，並記下 `complete`。之前只走過預覽的瀏覽器會重新看到表單。設定步驟見 `docs/LEAD_CAPTURE_SETUP.md`。
+- **正式模式**：Render 設好 `VITE_LEAD_URL` 和 `VITE_LEAD_TOKEN` 後，資料會 POST 到 Apps Script，並記下 `complete`。之前只走過預覽的瀏覽器會重新看到表單。設定步驟見 `docs/LEAD_CAPTURE_SETUP.md`。
 - 防垃圾提交：隱藏欄位（honeypot）、同一號碼每小時最多 3 次、10 分鐘內相同手機和州屬視為重複。這些情況都靜默丟棄，不顯示錯誤。
-- 資料在背景送出，不讓客戶等；斷網時先存在裝置上，連上後補送並刪除。每筆有 id，伺服器不會重複存。
+- 資料在背景送出，不讓客戶等；斷網或 token 剛換過時先存在裝置上，之後補送並刪除。每筆有 id，伺服器不會重複存。
 - 三語文案寫在檔案內的 `T`，**不在 `dict.ts`**，改文案時不要漏掉。
 
 ### 7.3 第二步 CaseSelect
@@ -562,9 +563,8 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 **上線前必做**
 - [ ] 真實產品型號、規格、價格。目前全是示意規格，價格都是 null。
-- [x] 客戶資料接收已接好並實測（2026-12-24）：委託人部署了 Apps Script，網址和 token 放在 `.env.pages.local`（不進 GitHub，換電腦要重建，見 `docs/LEAD_CAPTURE_SETUP.md`）。只有 `scripts/publish-pages.sh` 的打包會送出資料，其他都是預覽模式。PDPA 聯絡方式用公司 WhatsApp。
-- [x] 委託人 2026-12-24 同意放到 GitHub Pages：`scripts/publish-pages.sh` 打包並推到 `gh-pages` 分支。推 `main` 不會更新公開版；每次更新公開版前先問委託人。
-- [ ] GitHub Pages 只當過渡：GitHub 規定不能拿來免費架設以商業交易為主的網站。委託人幾天後會買網域和資料庫，到時搬到一般主機，並拿掉 `noindex`。
+- [ ] 正式網站接收名單：照 `docs/LEAD_CAPTURE_SETUP.md` 在 Google 貼上新程式、產生新 token，再到 Render 設 `VITE_LEAD_URL` 和 `VITE_LEAD_TOKEN` 並重新打包，聯絡表單就會出現在第一步。2026-12-24 在 GitHub Pages 舊版實測過整條流程，但當時的 token 已經公開，不能再用。
+- [ ] 關掉 GitHub Pages 舊版網站並刪除 `gh-pages` 分支（要委託人同意）。它已經被 Render 取代，裡面還有舊的 token；GitHub 也規定不能拿來免費架設以商業交易為主的網站。打包發布的程式已移除，避免新的 token 又進到公開分支。
 - [ ] 換資料庫時只要改 `src/lib/lead.ts` 的送出網址和接收端程式。資料庫密碼只能放在接收端，不能放進網頁。
 - [x] 新名單通知寄給部署 Apps Script 的帳號；要改收件人就填 Apps Script 裡的 `TEAM_EMAIL`。收件地址不要從網頁傳，也不要寫進前端。
 - [x] WhatsApp 已填（委託人 2026-12-24 提供），報價單最上面的按鈕會帶著整份配置開啟 WhatsApp。
@@ -574,12 +574,9 @@ QuoteEntry = { id: number; caseType; qty; bill }
 - [ ] 確認條款和 PDPA 說明的內容。
 - [x] 已移除「預覽版」徽章，顏色和官網一致。正式 logo 已換上（`Header.tsx` 的 `Logo`，取自委託人的 PDF）。
 
-- [ ] 正式網址要收名單的話：在 Render 的環境變數加 `VITE_LEAD_URL` 和 `VITE_LEAD_TOKEN`（內容和 `.env.pages.local` 一樣），重新部署後聯絡表單就會出現在第一步。
-
 **功能缺口（要做之前先問委託人）**
 - [x] 展覽共用平板：網址加 `?booth` 開啟展覽模式（`src/config/booth.ts`、`src/components/Session.tsx`）。多了「下一位」按鈕；2 分鐘沒人碰會詢問，再 20 秒自動清空；每次載入都從第一頁開始。還沒送出的名單會留在裝置上，連網後補送。一般網址不受影響。
 - [x] 展覽模式的報價單同時有 QR code（`src/components/ScanCode.tsx`，精簡版配置）和 WhatsApp 按鈕：平板上 QR code 在左，手機上按鈕排在前面。在共用平板上按按鈕，打開的是平板自己的 WhatsApp。訊息開頭寫「在展览」，同事看得出名單來源。加長 `scanGreeting` 或配件名稱後，要重新確認掃得到。
-- [ ] 自訂網域：委託人已買網域，要用子網域。`scripts/publish-pages.sh` 會保留 `gh-pages` 上的 `CNAME` 檔。
 - [ ] 電價仍是單一費率，沒有 TNB 級距、EEI、AFA 或 SELCO。中壓以上的工廠最大需量費不會因太陽能減少，組裝器會高估，畫面已提醒；要準確就得加一題問低壓或中壓。
 - [ ] 政府補助資料整理自 2026-12-24 的新聞，已上線，公司仍要對照 SEDA 或 TNB 公告確認。
 - [ ] 日發電只用固定 3.5 小時，沒有考慮屋頂方位、遮蔭或季節。

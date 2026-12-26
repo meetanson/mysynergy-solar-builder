@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { leadSettingsProblem } from './src/lib/leadSettings';
 
 async function fingerprint(script: string) {
   const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(script)));
@@ -32,8 +33,9 @@ function contentPolicy(leadUrl = ''): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  base: './',
-  plugins: [react(), contentPolicy(loadEnv(mode, '.', 'VITE_').VITE_LEAD_URL)],
-  server: { port: 5173 },
-}));
+export default defineConfig(({ mode, command }) => {
+  const { VITE_LEAD_URL: leadUrl, VITE_LEAD_TOKEN: leadToken } = loadEnv(mode, '.', 'VITE_');
+  const problem = command === 'build' && leadSettingsProblem(leadUrl, leadToken);
+  if (problem) throw new Error(problem);
+  return { base: './', plugins: [react(), contentPolicy(leadUrl)], server: { port: 5173 } };
+});
