@@ -1,10 +1,11 @@
 import { CONTACT } from '../config/contact';
 
 /**
- * 名單送去哪裡。兩個值放在 .env.pages.local（不進 GitHub），只有 scripts/publish-pages.sh 打包時會讀；
- * 平常開發、測試和 claude.ai 預覽都是空的 = 預覽模式，不會把測試資料送進正式名單。
- * Set in .env.pages.local and read only by the public build; empty everywhere else = preview mode.
+ * 名單送去哪裡。兩個值是 Render 的環境變數，打包時讀進來，不進 GitHub；
+ * 平常開發、測試和預覽都是空的 = 預覽模式，不會把測試資料送進正式名單。
+ * Environment variables on Render, read at build time; empty everywhere else = preview mode.
  * 打包後訪客看得到 token，只能擋隨手亂送的人。真正的檢查在 docs/lead-script.gs。
+ * 設定和更換 token 的步驟：docs/LEAD_CAPTURE_SETUP.md
  */
 export const LEAD_CONFIG = {
   sheetWebhookUrl: import.meta.env.VITE_LEAD_URL ?? '',
@@ -102,7 +103,7 @@ function writeQueue(q: Lead[]) {
   } catch { /* private mode */ }
 }
 
-/** true = the server answered (saved or refused); false = try again later */
+/** true = 已存好，或資料不合格不會再收 / saved or refused for good；false = 先留著，下次再送（斷網、忙線、token 剛換過）/ keep it and try again */
 async function post(lead: Lead): Promise<boolean> {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 12000);
