@@ -96,7 +96,7 @@ mysynergy-solar-builder/
    ├─ i18n/dict.ts            zh / en / ms 三組文案
    ├─ i18n/warningText.ts     把 Warning 轉成文案（Stage 和 QuoteSummary 共用）
    ├─ i18n/LanguageContext.tsx  useT() → { lang, setLang, t, l }
-   ├─ **/*.test.ts            Vitest：calc、impact、scenePower、lead、components、dict、useBuild
+   ├─ **/*.test.ts            Vitest：address（正式網址）、calc、impact、scenePower、lead、components、dict、useBuild
    └─ components/
       ├─ Steps.tsx            流程進度：聯絡資料 → 選案件 → 組裝 → 報價
       ├─ LeadGate.tsx         第一步：聯絡資料 + 條款 + PDPA（文案寫在檔案內）
